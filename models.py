@@ -1,3 +1,6 @@
+
+
+
 # models.py
 from extensions import db
 from datetime import datetime
@@ -183,6 +186,23 @@ class Post(db.Model):
 
     def __repr__(self):
         return f'<Post {self.id}>'
+
+# ------------------------------
+# Reaction model for posts
+# ------------------------------
+class Reaction(db.Model):
+    __tablename__ = 'reactions'
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    post_id = db.Column(db.Integer, db.ForeignKey('posts.id'), nullable=False)
+    reaction = db.Column(db.String(10), nullable=False)  # like, love, laugh, wow, sad
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<Reaction {self.reaction} by {self.user_id} on {self.post_id}>'
+
+# Add relationship to Post
+Post.reactions = db.relationship('Reaction', backref='post', lazy=True, cascade='all, delete-orphan')
 
 # ------------------------------
 # Comment model

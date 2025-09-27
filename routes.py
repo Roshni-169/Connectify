@@ -1,9 +1,48 @@
 # ...existing code...
-
+from flask import Blueprint
 # Create the Blueprint first
 main = Blueprint('main', __name__, template_folder='../templates')
 
 # ...existing code...
+
+# API endpoint for feed sorting
+@main.route('/api/feed')
+def api_feed():
+    sort = request.args.get('sort', 'newest')
+    offset = int(request.args.get('offset', 0))
+    limit = int(request.args.get('limit', 10))
+    posts_query = Post.query.filter(
+        (Post.publish_at == None) | (Post.publish_at <= datetime.utcnow())
+    ).join(User)
+    posts = posts_query.all()
+    if sort == 'most_liked':
+        posts = sorted(posts, key=lambda p: len(p.likes), reverse=True)
+    elif sort == 'most_commented':
+        posts = sorted(posts, key=lambda p: len(p.comments), reverse=True)
+    else:
+        posts = sorted(posts, key=lambda p: p.created_at, reverse=True)
+    paginated_posts = posts[offset:offset+limit]
+    posts_json = []
+    valid_reactions = ['like', 'love', 'laugh', 'wow', 'sad']
+    for post in paginated_posts:
+        # Count reactions for this post
+        reaction_counts = {r: 0 for r in valid_reactions}
+        for r in getattr(post, 'reactions', []):
+            if r.reaction in reaction_counts:
+                reaction_counts[r.reaction] += 1
+        posts_json.append({
+            'id': post.id,
+            'content': post.content,
+            'author_username': post.author.username if post.author else 'Unknown',
+            'created_at': post.created_at.strftime('%B %d, %Y at %I:%M %p'),
+            'mood': post.mood,
+            'media_url': post.media_url,
+            'likes': len(post.likes),
+            'comments': len(post.comments),
+            'shares': len(post.shares),
+            'reactions': reaction_counts
+        })
+    return jsonify({'posts': posts_json, 'has_more': offset + limit < len(posts)})
 
 # Trending posts endpoint (must be after Blueprint definition)
 @main.route('/api/trending_posts')
@@ -23,8 +62,9 @@ def api_trending_posts():
             } for post in posts
         ]
     })
+from flask import Blueprint
 from flask_wtf.csrf import generate_csrf, CSRFError
-from flask import Blueprint, render_template, request, redirect, url_for, session, flash, jsonify, current_app
+from flask import render_template, request, redirect, url_for, session, flash, jsonify, current_app
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
 from itsdangerous import URLSafeTimedSerializer
@@ -36,7 +76,7 @@ import os
 import uuid
 from flask_login import current_user, login_required
 
-from flask import request, jsonify, current_app,session
+
 
 
 
@@ -53,20 +93,7 @@ MAX_AVATAR_SIZE = 5 * 1024 * 1024  # 5MB
 main = Blueprint('main', __name__, template_folder='../templates')
 
 # ------------------------------
-# Utility functions
-# ------------------------------
-def allowed_file(filename):
-    return '.' in filename and \
-           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-def save_image(file):
-    if file and allowed_file(file.filename):
-        filename = str(uuid.uuid4()) + '.' + file.filename.rsplit('.', 1)[1].lower()
-        filepath = os.path.join(current_app.config.get('UPLOAD_FOLDER', ''), 'images', filename)
-        os.makedirs(os.path.dirname(filepath), exist_ok=True)
-        file.save(filepath)
-        return filename
-    return None
 
 # ... (rest of your utility functions)
 
@@ -744,23 +771,26 @@ def notifications():
 
 @main.route('/like_post/<int:post_id>', methods=['POST'])
 def like_post(post_id):
+    print('LIKE POST DEBUG:', {
+        'user_id': session.get('user_id'),
+        'method': request.method,
+        'headers': dict(request.headers),
+        'form': request.form.to_dict(),
+        'json': request.get_json(silent=True)
+    })
     if 'user_id' not in session:
         return jsonify({'error': 'Please log in to like a post'}), 401
-        
     post = Post.query.get_or_404(post_id)
     user_id = session['user_id']
-
     existing_like = Like.query.filter_by(user_id=user_id, post_id=post_id).first()
-
     if existing_like:
         db.session.delete(existing_like)
         db.session.commit()
-        return jsonify({'liked': False, 'likes_count': post.likes.count()})
+        return jsonify({'liked': False, 'likes_count': len(post.likes)})
     else:
         new_like = Like(user_id=user_id, post_id=post_id)
         db.session.add(new_like)
         db.session.commit()
-        
         # Create notification for post owner
         if post.author and post.author.id != user_id:
             notification = Notification(
@@ -771,8 +801,7 @@ def like_post(post_id):
             )
             db.session.add(notification)
             db.session.commit()
-        
-        return jsonify({'liked': True, 'likes_count': post.likes.count()})
+        return jsonify({'liked': True, 'likes_count': len(post.likes)})
 
 @main.route('/add_comment/<int:post_id>', methods=['POST'])
 def add_comment(post_id):
@@ -821,36 +850,43 @@ def share_post(post_id):
         
     post = Post.query.get_or_404(post_id)
     user_id = session['user_id']
+    data = request.get_json(silent=True) or {}
+    target_user_id = data.get('target_user_id')
+    if not target_user_id:
+        return jsonify({'error': 'No user selected to share with.'}), 400
+    if str(target_user_id) == str(user_id):
+        return jsonify({'error': 'You cannot share a post with yourself.'}), 400
 
     existing_share = Share.query.filter_by(user_id=user_id, post_id=post_id).first()
-
     if existing_share:
         return jsonify({'error': 'You have already shared this post'}), 400
-    else:
-        new_share = Share(user_id=user_id, post_id=post_id)
-        db.session.add(new_share)
+    # Optionally, check if already shared with this user
 
-        shared_post = Post(
-            content=f"Shared: {post.content}",
-            user_id=user_id,
-            original_post_id=post_id
+    new_share = Share(user_id=user_id, post_id=post_id)
+    db.session.add(new_share)
+
+    shared_post = Post(
+        content=f"Shared: {post.content}",
+        user_id=target_user_id,
+        original_post_id=post_id
+    )
+    db.session.add(shared_post)
+
+    db.session.commit()
+
+    # Create notification for target user
+    target_user = User.query.get(target_user_id)
+    if target_user:
+        notification = Notification(
+            user_id=target_user.id,
+            message=f"{session.get('username')} shared a post with you",
+            type='share',
+            related_id=post_id
         )
-        db.session.add(shared_post)
-
+        db.session.add(notification)
         db.session.commit()
-        
-        # Create notification for post owner
-        if post.author and post.author.id != user_id:
-            notification = Notification(
-                user_id=post.author.id,
-                message=f"{session.get('username')} shared your post",
-                type='share',
-                related_id=post_id
-            )
-            db.session.add(notification)
-            db.session.commit()
-            
-        return jsonify({'success': True, 'shares_count': post.shares.count()})
+
+    return jsonify({'success': True, 'shares_count': len(post.shares)})
 
 # ------------------------------
 # DEBUG / SAMPLE DATA ROUTES

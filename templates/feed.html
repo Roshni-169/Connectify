@@ -1,3 +1,144 @@
+<style>
+/* Emoji Reactions Bar */
+.reactions-bar {
+    display: flex;
+    gap: 0.7rem;
+    margin: 0.5rem 0 0.2rem 0;
+    align-items: center;
+}
+.reaction-btn {
+    background: none;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: transform 0.1s;
+    position: relative;
+    outline: none;
+}
+.reaction-btn:active {
+    transform: scale(1.2);
+}
+.reaction-count {
+    font-size: 0.95rem;
+    color: var(--gray-700);
+    margin-left: 2px;
+    vertical-align: middle;
+}
+</style>
+<style>
+/* Live New Posts Notification Bar */
+#new-posts-bar {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1100;
+    background: var(--primary);
+    color: #fff;
+    text-align: center;
+    padding: 12px 0;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    letter-spacing: 0.5px;
+    transition: top 0.3s, opacity 0.3s;
+}
+#new-posts-bar:hover {
+    background: var(--primary-dark);
+}
+</style>
+<!-- Live New Posts Notification Bar -->
+<div id="new-posts-bar">New posts available! Click to refresh.</div>
+<script>
+// Live New Posts Notification Bar logic
+let latestPostId = null;
+function getLatestPostId() {
+    const firstPost = document.querySelector('.post');
+    return firstPost ? firstPost.id.replace('post-', '') : null;
+}
+function checkForNewPosts() {
+    fetch(`/api/feed?sort=${feedSort}&offset=0&limit=1`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.posts && data.posts.length) {
+                const newId = data.posts[0].id;
+                if (latestPostId && newId != latestPostId) {
+                    document.getElementById('new-posts-bar').style.display = 'block';
+                }
+            }
+        });
+}
+document.getElementById('new-posts-bar').onclick = function() {
+    this.style.display = 'none';
+    loadFeedPosts({reset:true});
+    setTimeout(() => {
+        latestPostId = getLatestPostId();
+    }, 500);
+};
+// Initialize latestPostId after first load
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => { latestPostId = getLatestPostId(); }, 1000);
+    setInterval(checkForNewPosts, 30000); // check every 30s
+});
+</script>
+<style>
+/* Back to Top Button */
+#back-to-top-btn {
+    display: none;
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 1200;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+    opacity: 0.85;
+}
+#back-to-top-btn:hover {
+    background: var(--primary-dark);
+    opacity: 1;
+}
+</style>
+<!-- Back to Top Button -->
+<button id="back-to-top-btn" title="Back to Top">↑</button>
+<script>
+// Back to Top Button logic
+const backToTopBtn = document.getElementById('back-to-top-btn');
+window.addEventListener('scroll', function() {
+    if (window.scrollY > 400) {
+        backToTopBtn.style.display = 'block';
+    } else {
+        backToTopBtn.style.display = 'none';
+    }
+});
+backToTopBtn.onclick = function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+</script>
+<style>
+/* New post animation */
+.post.new-post-animate {
+    animation: fadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes fadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
 {% extends "base.html" %}
 
 {% block title %}Feed | Connectify{% endblock %}
@@ -1016,13 +1157,164 @@ video.post-media {
                 </form>
             </div>
 
-            <div class="posts" id="posts-container">
+            <div style="display:flex; justify-content: flex-end; align-items:center; gap:1rem; margin-bottom:1rem;">
+                <label for="sort-feed" style="font-weight:500;">Sort by:</label>
+                <select id="sort-feed" style="padding:6px 12px; border-radius:8px; border:1px solid var(--gray-300);">
+                    <option value="newest">Newest</option>
+                    <option value="most_liked">Most Liked</option>
+                    <option value="most_commented">Most Commented</option>
+                </select>
+            </div>
+
+                        <div class="posts" id="posts-container" style="position:relative;"></div>
+<script>
+// Infinite scroll feed logic
+document.addEventListener('DOMContentLoaded', function() {
+    const sortFeed = document.getElementById('sort-feed');
+    const postsContainer = document.getElementById('posts-container');
+
+    let feedOffset = 0;
+    const FEED_LIMIT = 10;
+    let feedSort = sortFeed ? sortFeed.value : 'newest';
+    let feedLoading = false;
+    let feedHasMore = true;
+
+    function renderPosts(posts, append = false) {
+        const html = posts.map(post => {
+            // Default: reactions are empty or zero
+            const reactions = post.reactions || { 'like': 0, 'love': 0, 'laugh': 0, 'wow': 0, 'sad': 0 };
+            return `
+            <div class="post new-post-animate" id="post-${post.id}">
+                <div class="post-header">
+                    <a href="/user/${post.author_username}" class="user-profile-link">
+                        <div class="post-user">${post.author_username[0].toUpperCase()}</div>
+                        <div class="post-user-info">
+                            <h3>${post.author_username}</h3>
+                            <span>${post.created_at}</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="post-content">
+                    <p>${post.content}</p>
+                    ${post.mood ? `<div class="post-mood mood-${post.mood}">${post.mood}</div>` : ''}
+                    ${post.media_url ? (post.media_url.match(/\.(mp4|mov|avi)$/) ? `<video controls class="post-media"><source src="/static/uploads/images/${post.media_url}" type="video/mp4"></video>` : `<img src="/static/uploads/images/${post.media_url}" class="post-media">`) : ''}
+                </div>
+                <div class="reactions-bar" data-post-id="${post.id}">
+                  <button class="reaction-btn" data-reaction="like" title="Like">👍 <span class="reaction-count">${reactions.like || 0}</span></button>
+                  <button class="reaction-btn" data-reaction="love" title="Love">❤️ <span class="reaction-count">${reactions.love || 0}</span></button>
+                  <button class="reaction-btn" data-reaction="laugh" title="Haha">😂 <span class="reaction-count">${reactions.laugh || 0}</span></button>
+                  <button class="reaction-btn" data-reaction="wow" title="Wow">😮 <span class="reaction-count">${reactions.wow || 0}</span></button>
+                  <button class="reaction-btn" data-reaction="sad" title="Sad">😢 <span class="reaction-count">${reactions.sad || 0}</span></button>
+                </div>
+                <div class="post-footer">
+                    <div class="post-action like-btn" data-post-id="${post.id}"><i class="fas fa-heart"></i> <span class="like-text">Like</span> <span class="like-count">${post.likes}</span></div>
+                    <div class="post-action comment-btn" data-post-id="${post.id}"><i class="fas fa-comment"></i> Comment <span class="comment-count">${post.comments}</span></div>
+                    <div class="post-action share-btn" data-post-id="${post.id}"><i class="fas fa-share"></i> Share <span class="share-count">${post.shares}</span></div>
+                </div>
+            </div>
+            `;
+        }).join('');
+// Emoji Reactions AJAX logic
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('reaction-btn')) {
+        const btn = e.target;
+        const postId = btn.closest('.reactions-bar').getAttribute('data-post-id');
+        const reaction = btn.getAttribute('data-reaction');
+        fetch(`/react_post/${postId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ reaction })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success && data.reactions) {
+                // Update all counts for this post
+                const bar = btn.closest('.reactions-bar');
+                ['like','love','laugh','wow','sad'].forEach(type => {
+                    const countSpan = bar.querySelector(`.reaction-btn[data-reaction="${type}"] .reaction-count`);
+                    if (countSpan) countSpan.textContent = data.reactions[type] || 0;
+                });
+            }
+        });
+    }
+});
+        if (append) {
+            // Insert and trigger animation
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            Array.from(temp.children).forEach(el => {
+                postsContainer.appendChild(el);
+                setTimeout(() => el.classList.remove('new-post-animate'), 700);
+            });
+        } else {
+            postsContainer.innerHTML = html;
+            // Remove animation after initial load
+            postsContainer.querySelectorAll('.new-post-animate').forEach(el => {
+                setTimeout(() => el.classList.remove('new-post-animate'), 700);
+            });
+        }
+    }
+
+    function loadFeedPosts({reset=false} = {}) {
+        if (feedLoading || !feedHasMore) return;
+        feedLoading = true;
+        if (reset) {
+            feedOffset = 0;
+            feedHasMore = true;
+            postsContainer.innerHTML = '';
+        }
+        fetch(`/api/feed?sort=${feedSort}&offset=${feedOffset}&limit=${FEED_LIMIT}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.posts && data.posts.length) {
+                    renderPosts(data.posts, !reset && feedOffset > 0);
+                    feedOffset += data.posts.length;
+                    feedHasMore = data.has_more;
+                } else {
+                    feedHasMore = false;
+                }
+            })
+            .finally(() => { feedLoading = false; });
+    }
+
+    // Initial load
+    loadFeedPosts();
+
+    // Sort change
+    if (sortFeed) {
+        sortFeed.addEventListener('change', function() {
+            feedSort = this.value;
+            loadFeedPosts({reset:true});
+        });
+    }
+
+    // Infinite scroll
+    window.addEventListener('scroll', function() {
+        if (!feedHasMore || feedLoading) return;
+        const scrollY = window.scrollY || window.pageYOffset;
+        const windowH = window.innerHeight;
+        const docH = document.documentElement.scrollHeight;
+        if (scrollY + windowH > docH - 300) {
+            loadFeedPosts();
+        }
+    });
+});
+</script>
                 {% if posts %}
                     {% for post in posts %}
                     <div class="post" id="post-{{ post.id }}">
                         <div class="post-header">
                             <a href="{{ url_for('main.user_profile', username=post.author.username) }}" class="user-profile-link">
-                                <div class="post-user">{{ post.author.username[0]|upper if post.author else 'U' }}</div>
+                                <div class="post-user">
+                                    {% if post.author and post.author.profile_picture %}
+                                        <img src="{{ post.author.get_avatar_url() }}" alt="{{ post.author.username }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;">
+                                    {% else %}
+                                        {{ post.author.username[0]|upper if post.author else 'U' }}
+                                    {% endif %}
+                                </div>
                                 <div class="post-user-info">
                                     <h3>{{ post.author.username if post.author else 'Unknown User' }}</h3>
                                     <span>{{ post.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
@@ -1068,48 +1360,234 @@ video.post-media {
                             {% endif %}
                         </div>
                         <div class="post-footer">
-                            <div class="post-action like-btn {% if post.is_liked %}liked{% endif %}" data-post-id="{{ post.id }}">
+                            <div class="post-action like-btn {% if post.is_liked %}liked{% endif %}" data-post-id="{{ post.id }}" title="Like">
                                 <i class="fas fa-heart"></i> <span class="like-text">{{ 'Liked' if post.is_liked else 'Like' }}</span> <span class="like-count">{{ post.like_count() }}</span>
                             </div>
-                            <div class="post-action comment-btn" data-post-id="{{ post.id }}">
-                                <i class="fas fa-comment"></i> Comment <span class="comment-count">{{ post.comment_count() }}</span>
+                            <div class="post-action comment-btn" data-post-id="{{ post.id }}" title="Comment">
+                                <i class="fas fa-comment"></i> <span class="comment-count">{{ post.comment_count() }}</span>
                             </div>
-                            <div class="post-action share-btn" data-post-id="{{ post.id }}">
-                                <i class="fas fa-share"></i> Share <span class="share-count">{{ post.share_count() }}</span>
+                            <div class="post-action share-btn" data-post-id="{{ post.id }}" title="Share">
+                                <i class="fas fa-share"></i> <span class="share-count">{{ post.share_count() }}</span>
                             </div>
-                            <div class="post-action" data-post-id="{{ post.id }}">
-                                <i class="fas fa-paper-plane"></i> Send
+                            <div class="post-action" data-post-id="{{ post.id }}" title="Send">
+                                <i class="fas fa-paper-plane"></i>
                             </div>
                             {% if post.publish_at and post.publish_at > now %}
                             <span class="badge badge-warning" style="margin-left:10px; background:var(--warning); color:white; border-radius:12px; padding:2px 10px; font-size:0.8rem;">Pending</span>
                             {% endif %}
                         </div>
+<button id="dark-mode-toggle" class="btn btn-secondary" style="position:fixed;top:20px;right:20px;z-index:2000;">🌙 Dark Mode</button>
+<script>
+// Dark mode toggle
+const darkModeBtn = document.getElementById('dark-mode-toggle');
+if (darkModeBtn) {
+    darkModeBtn.onclick = function() {
+        document.body.classList.toggle('dark-mode');
+        if (document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('theme', 'dark');
+            this.textContent = '☀️ Light Mode';
+        } else {
+            localStorage.setItem('theme', 'light');
+            this.textContent = '🌙 Dark Mode';
+        }
+    };
+    // On load
+    if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-mode');
+        darkModeBtn.textContent = '☀️ Light Mode';
+    }
+}
+</script>
+<style>
+body.dark-mode {
+    background: #18191a;
+    color: #e4e6eb;
+}
+body.dark-mode .post, body.dark-mode .create-post, body.dark-mode .sidebar-section {
+    background: #242526;
+    color: #e4e6eb;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+body.dark-mode .post-action, body.dark-mode .btn {
+    color: #e4e6eb;
+}
+body.dark-mode .post-action:hover {
+    background: #3a3b3c;
+    color: #4cc9f0;
+}
+body.dark-mode .post-action.liked i {
+    color: #f94144;
+}
+body.dark-mode .btn-primary {
+    background: #3a0ca3;
+    color: #fff;
+}
+body.dark-mode .btn-primary:hover {
+    background: #4361ee;
+}
+body.dark-mode .sidebar-section {
+    background: #242526;
+    color: #e4e6eb;
+}
+body.dark-mode .modal-content {
+    background: #242526;
+    color: #e4e6eb;
+}
+    .post-action {
+        transition: background 0.2s, color 0.2s, transform 0.1s;
+    }
+    .post-action:active {
+        transform: scale(0.95);
+    }
+    .post-action.liked i {
+        animation: heart-burst 0.3s;
+    }
+    @keyframes heart-burst {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.3); }
+        100% { transform: scale(1); }
+    }
+</style>
 <!-- Trending Posts Section -->
 <div class="sidebar-section" id="trending-posts-section">
     <h3><i class="fas fa-fire"></i> Trending</h3>
     <ul id="trending-posts-list" style="list-style:none; padding:0;"></ul>
 </div>
 <script>
-// Like button AJAX
+// Like & Share button AJAX (robust, no layout change)
 document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.like-btn').forEach(function(btn) {
         btn.addEventListener('click', function() {
+            if (this.classList.contains('like-loading')) return; // Prevent double click
+            this.classList.add('like-loading');
+            this.style.pointerEvents = 'none';
             const postId = this.getAttribute('data-post-id');
             fetch(`/like_post/${postId}`, {
                 method: 'POST',
                 headers: {
-                    'X-CSRF-Token': '{{ csrf_token() }}'
+                    'X-CSRFToken': '{{ csrf_token() }}'
                 }
             })
-            .then(res => res.json())
-            .then(data => {
+            .then(async res => {
+                let data;
+                let rawText = '';
+                try { data = await res.json(); } catch (e) { data = {}; rawText = await res.text(); }
+                if (!res.ok) {
+                    if (data && data.error) {
+                        showNotification(data.error, 'error');
+                    } else if (rawText) {
+                        showNotification(rawText.slice(0, 200), 'error');
+                    } else {
+                        showNotification('An error occurred while liking the post.', 'error');
+                    }
+                    return;
+                }
                 if (data.liked !== undefined) {
                     this.classList.toggle('liked', data.liked);
                     this.querySelector('.like-text').textContent = data.liked ? 'Liked' : 'Like';
                     this.querySelector('.like-count').textContent = data.likes_count;
+                } else if (data.error) {
+                    showNotification(data.error, 'error');
                 }
+            })
+            .catch(() => showNotification('An error occurred while liking the post.', 'error'))
+            .finally(() => {
+                this.classList.remove('like-loading');
+                this.style.pointerEvents = '';
             });
         });
+    });
+    // Share modal logic
+    const shareModal = document.createElement('div');
+    shareModal.id = 'share-modal';
+    shareModal.style.display = 'none';
+    shareModal.innerHTML = `
+        <div class="modal-backdrop" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.4);z-index:1000;"></div>
+        <div class="modal-content" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:2rem;border-radius:10px;z-index:1001;min-width:300px;max-width:90vw;">
+            <h4>Select user to share with</h4>
+            <input type="text" id="share-user-search" placeholder="Search user..." style="width:100%;margin-bottom:10px;">
+            <div id="share-user-list" style="max-height:200px;overflow:auto;margin-bottom:10px;"></div>
+            <button id="share-cancel-btn" class="btn btn-secondary">Cancel</button>
+        </div>
+    `;
+    document.body.appendChild(shareModal);
+
+    let currentSharePostId = null;
+    let selectedUserId = null;
+
+    function openShareModal(postId) {
+        currentSharePostId = postId;
+        selectedUserId = null;
+        shareModal.style.display = '';
+        document.getElementById('share-user-search').value = '';
+        document.getElementById('share-user-list').innerHTML = '<div>Type to search users...</div>';
+    }
+    function closeShareModal() {
+        shareModal.style.display = 'none';
+        currentSharePostId = null;
+        selectedUserId = null;
+    }
+    shareModal.querySelector('.modal-backdrop').onclick = closeShareModal;
+    shareModal.querySelector('#share-cancel-btn').onclick = closeShareModal;
+
+    document.querySelectorAll('.share-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const postId = this.getAttribute('data-post-id');
+            openShareModal(postId);
+        });
+    });
+
+    // User search in share modal
+    document.getElementById('share-user-search').addEventListener('input', function() {
+        const q = this.value.trim();
+        const listDiv = document.getElementById('share-user-list');
+        if (!q) { listDiv.innerHTML = '<div>Type to search users...</div>'; return; }
+        fetch(`/api/search?q=${encodeURIComponent(q)}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.users && data.users.length) {
+                    listDiv.innerHTML = data.users.map(u => `<div class="share-user-item" data-user-id="${u.id}" style="padding:5px;cursor:pointer;">${u.username}</div>`).join('');
+                    listDiv.querySelectorAll('.share-user-item').forEach(function(item) {
+                        item.onclick = function() {
+                            selectedUserId = this.getAttribute('data-user-id');
+                            // Confirm share
+                            fetch(`/share_post/${currentSharePostId}`, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRFToken': '{{ csrf_token() }}',
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ target_user_id: selectedUserId })
+                            })
+                            .then(async res => {
+                                let data;
+                                let rawText = '';
+                                try { data = await res.json(); } catch (e) { data = {}; rawText = await res.text(); }
+                                if (!res.ok) {
+                                    if (data && data.error) {
+                                        showNotification(data.error, 'error');
+                                    } else if (rawText) {
+                                        showNotification(rawText.slice(0, 200), 'error');
+                                    } else {
+                                        showNotification('An error occurred while sharing the post.', 'error');
+                                    }
+                                    return;
+                                }
+                                if (data.success) {
+                                    document.querySelector(`.share-btn[data-post-id='${currentSharePostId}'] .share-count`).textContent = data.shares_count;
+                                    showNotification('Post shared successfully!', 'success');
+                                    closeShareModal();
+                                } else {
+                                    showNotification(data.error || 'Error sharing post', 'error');
+                                }
+                            })
+                            .catch(() => showNotification('An error occurred while sharing the post.', 'error'));
+                        };
+                    });
+                } else {
+                    listDiv.innerHTML = '<div>No users found.</div>';
+                }
+            });
     });
 
     // Search bar AJAX
@@ -1464,37 +1942,7 @@ document.querySelectorAll('.comment-form').forEach(form => {
     });
 });
 
-// Share functionality - FIXED
-function sharePost(postId) {
-    fetch(`/share_post/${postId}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': '{{ csrf_token() }}'
-        }
-    })
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Network response was not ok');
-        }
-        return response.json();
-    })
-    .then(data => {
-        if (data.success) {
-            const shareBtn = document.querySelector(`.share-btn[data-post-id="${postId}"]`);
-            const shareCount = shareBtn.querySelector('.share-count');
-            
-            shareCount.textContent = data.shares_count;
-            showNotification('Post shared successfully!', 'success');
-        } else {
-            showNotification(data.error || 'Error sharing post', 'error');
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showNotification('An error occurred while sharing the post.', 'error');
-    });
-}
+// ...existing code...
 
 // Follow functionality
 document.querySelectorAll('.follow-btn, .unfollow-btn').forEach(btn => {
