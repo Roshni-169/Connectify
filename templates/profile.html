@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Connectify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 5px 10px rgba(0, 0, 0, 0.05);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        /* Profile Header */
+        .profile-header {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .profile-header:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .avatar-container {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            color: white;
+            font-weight: bold;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .profile-avatar:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .avatar-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: var(--transition);
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+
+        .profile-info {
+            flex: 1;
+        }
+
+        .profile-info h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .verified-badge {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .profile-info p {
+            color: var(--gray-600);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            max-width: 600px;
+        }
+
+        .profile-stats {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .profile-stat {
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 0.5rem;
+            border-radius: var(--radius);
+        }
+
+        .profile-stat:hover {
+            background-color: var(--gray-100);
+        }
+
+        .profile-stat h3 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            color: var(--primary);
+        }
+
+        .profile-stat span {
+            font-size: 0.9rem;
+            color: var(--gray-600);
+        }
+
+        .profile-actions {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            background-color: var(--gray-100);
+            color: var(--gray-700);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-300);
+            color: var(--gray-800);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--gray-400);
+        }
+
+        /* Bio Edit */
+        .profile-bio p {
+            margin-bottom: 0.5rem;
+        }
+
+        #bio-edit-form {
+            display: none;
+            margin-top: 1rem;
+        }
+
+        #bio-edit-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            margin-bottom: 10px;
+            font-family: inherit;
+        }
+
+        /* Avatar Upload Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--gray-800);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-600);
+        }
+
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            background-color: var(--gray-200);
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .avatar-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .avatar-option-btn {
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            background-color: var(--gray-100);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .avatar-option-btn:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        #avatar-upload-form {
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* Default Avatar Selection */
+        .default-avatars {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .default-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 3px solid transparent;
+        }
+
+        .default-avatar:hover {
+            transform: scale(1.1);
+            border-color: var(--primary);
+        }
+
+        .default-avatar.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+        }
+
+        /* Profile Content */
+        .profile-content {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .profile-sidebar {
+            flex: 0 0 280px;
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .profile-details {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .profile-details:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .profile-details h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-details h3 i {
+            color: var(--primary);
+        }
+
+        .detail-item {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .detail-item .label {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--gray-800);
+            font-size: 0.9rem;
+        }
+
+        .detail-item .value {
+            color: var(--gray-600);
+            font-size: 0.9rem;
+        }
+
+        .edit-detail {
+            margin-top: 0.5rem;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        /* Profile Feed */
+        .profile-feed {
+            flex: 1;
+        }
+
+        .filter-options {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .filter-options:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .filter-options h3 {
+            font-size: 1.2rem;
+            color: var(--gray-800);
+        }
+
+        .mood-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .mood-filter {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition);
+            background-color: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .mood-filter.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .mood-filter:hover:not(.active) {
+            background-color: var(--gray-200);
+        }
+
+        .posts {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .post {
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .post:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 0.75rem;
+        }
+
+        .post-user {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            font-weight: 600;
+            color: white;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .post-user-info h3 {
+            font-size: 1rem;
+            margin-bottom: 2px;
+            color: var(--gray-800);
+        }
+
+        .post-user-info span {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+        }
+
+        .post-content {
+            margin-bottom: 1rem;
+        }
+
+        .post-content p {
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            color: var(--gray-800);
+        }
+
+        .post-image {
+            width: 100%;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            max-height: 400px;
+            object-fit: cover;
+        }
+
+        .post-mood {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .mood-happy { background-color: rgba(76, 201, 240, 0.2); color: var(--success); }
+        .mood-chill { background-color: rgba(67, 97, 238, 0.2); color: var(--primary); }
+        .mood-sad { background-color: rgba(249, 199, 79, 0.2); color: var(--warning); }
+        .mood-inspired { background-color: rgba(247, 37, 133, 0.2); color: var(--accent); }
+
+        .post-footer {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--gray-200);
+            padding-top: 1rem;
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            color: var(--gray-600);
+            cursor: pointer;
+            transition: var(--transition);
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border-radius: var(--radius);
+        }
+
+        .post-action:hover {
+            color: var(--primary);
+            background-color: var(--gray-100);
+        }
+
+        .post-action i {
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .profile-content {
+                flex-direction: column;
+            }
+            
+            .profile-sidebar {
+                flex: 1;
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+                padding: 1.5rem;
+            }
+            
+            .profile-stats {
+                justify-content: center;
+            }
+            
+            .profile-actions {
+                position: static;
+                justify-content: center;
+                margin-top: 1rem;
+            }
+            
+            .filter-options {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .mood-filters {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .post-footer {
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            
+            .post-action {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .profile-avatar {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .profile-stats {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .profile-stat {
+                flex: 1;
+                min-width: 80px;
+            }
+            
+            .mood-filters {
+                overflow-x: auto;
+                justify-content: flex-start;
+                padding-bottom: 5px;
+            }
+            
+            .default-avatars {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | Connectify</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CSS remains the same */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-content">
+            <div class="profile-header">
+                <div class="avatar-container">
+                    <div class="profile-avatar" id="profile-avatar">
+                        {{ user.username[0]|upper }}
+                        <div class="avatar-overlay">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-info">
+                    <h2>{{ user.username }}</h2>
+                    
+                    <!-- Bio Section -->
+                    <div class="profile-bio" id="profile-bio">
+                        {% if user.bio %}
+                            <p id="bio-text">{{ user.bio }}</p>
+                            <a href="#" id="edit-bio-link">Edit Bio</a>
+                        {% else %}
+                            <p class="text-muted">No bio yet. <a href="#" id="edit-bio-link">Add a bio</a></p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Avatar upload form -->
+                    <form id="avatar-upload-form" method="POST" action="{{ url_for('main.update_avatar') }}" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="file" id="avatar-file" name="avatar" accept="image/*" style="display: none;">
+                        <input type="hidden" id="avatar-color" name="avatar_color" value="">
+                        <div class="form-actions">
+                            <button type="button" class="btn btn-secondary" id="cancel-avatar">Cancel</button>
+                            <button type="submit" class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </form>
+                    
+                    <!-- Edit Bio Form -->
+                    <div id="bio-edit-form" style="display: none;">
+                        <textarea id="bio-textarea" rows="3" placeholder="Tell us about yourself...">{{ user.bio or '' }}</textarea>
+                        <div>
+                            <button type="button" id="save-bio" class="btn btn-primary">Save Bio</button>
+                            <button type="button" id="cancel-edit-bio" class="btn btn-secondary">Cancel</button>
+                        </div>
+                    </div>
+                    
+                    <div class="profile-stats">
+                        <div class="profile-stat">
+                            <h3>{{ user.posts|length }}</h3>
+                            <span>Posts</span>
+                        </div>
+                        <div class="profile-stat">
+                            <h3>{{ user.get_followers_count() }}</h3>
+                            <span>Followers</span>
+                        </div>
+                        <div class="profile-stat">
+                            <h3>{{ user.get_following_count() }}</h3>
+                            <span>Following</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn" onclick="openAvatarModal()">
+                        <i class="fas fa-camera"></i> Edit Avatar
+                    </button>
+                </div>
+            </div>
+
+            <div class="profile-content">
+                <!-- Sidebar -->
+                <div class="profile-sidebar">
+                    <div class="profile-details">
+                        <h3><i class="fas fa-info-circle"></i> Details</h3>
+                        <div class="detail-item">
+                            <div class="label">Email</div>
+                            <div class="value">{{ user.email }}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="label">Joined</div>
+                            <div class="value">{{ user.created_at.strftime('%B %d, %Y') }}</div>
+                        </div>
+                        {% if user.location %}
+                        <div class="detail-item">
+                            <div class="label">Location</div>
+                            <div class="value">{{ user.location }}</div>
+                        </div>
+                        {% endif %}
+                        {% if user.last_login %}
+                        <div class="detail-item">
+                            <div class="label">Last Login</div>
+                            <div class="value">{{ user.last_login.strftime('%B %d, %Y at %H:%M') }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="profile-details">
+                        <h3><i class="fas fa-users"></i> Groups</h3>
+                        {% if user.groups_joined %}
+                            {% for group in user.groups_joined %}
+                            <div class="detail-item">
+                                <div class="value">{{ group.name }}</div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="detail-item">
+                                <div class="value">Not joined any groups yet</div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Feed -->
+                <div class="profile-feed">
+                    <div class="filter-options">
+                        <h3>Your Posts</h3>
+                        <div class="mood-filters">
+                            <div class="mood-filter active" data-filter="all">All</div>
+                            <div class="mood-filter" data-filter="happy">Happy</div>
+                            <div class="mood-filter" data-filter="chill">Chill</div>
+                            <div class="mood-filter" data-filter="sad">Sad</div>
+                            <div class="mood-filter" data-filter="inspired">Inspired</div>
+                        </div>
+                    </div>
+
+                    <div class="posts">
+                        {% for post in posts %}
+                        <div class="post" data-mood="{{ post.mood or '' }}">
+                            <div class="post-header">
+                                <div class="post-user">
+                                    {{ user.username[0]|upper }}
+                                </div>
+                                <div class="post-user-info">
+                                    <h3>{{ user.username }}</h3>
+                                    <span>{{ post.created_at.strftime('%B %d, %Y at %H:%M') }}</span>
+                                </div>
+                            </div>
+                            <div class="post-content">
+                                <p>{{ post.content }}</p>
+                                {% if post.media_url %}
+                                    <img src="{{ url_for('static', filename='uploads/images/' + post.media_url) }}" alt="Post image" class="post-image">
+                                {% endif %}
+                            </div>
+                            {% if post.mood %}
+                                <div class="post-mood mood-{{ post.mood }}">
+                                    <i class="fas fa-smile"></i> {{ post.mood|capitalize }}
+                                </div>
+                            {% endif %}
+                            <div class="post-footer">
+                                <div class="post-action"><i class="far fa-heart"></i> {{ post.likes|length }}</div>
+                                <div class="post-action"><i class="far fa-comment"></i> {{ post.comments|length }}</div>
+                                <div class="post-action"><i class="far fa-share-square"></i> {{ post.shares|length }}</div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="post">
+                            <div class="post-content">
+                                <p>You haven't created any posts yet.</p>
+                                <p>Share your thoughts with the community!</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar modal -->
+    <div class="modal" id="avatar-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Customize Your Avatar</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="avatar-preview" id="avatar-preview">
+                {{ user.username[0]|upper }}
+            </div>
+            
+            <div class="avatar-options">
+                <h4>Choose an Avatar Style</h4>
+                <div class="default-avatars">
+                    <div class="default-avatar selected" data-color="#4361ee" style="background-color: #4361ee;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="default-avatar" data-color="#f72585" style="background-color: #f72585;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="default-avatar" data-color="#4cc9f0" style="background-color: #4cc9f0;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="default-avatar" data-color="#f9c74f" style="background-color: #f9c74f;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="default-avatar" data-color="#90be6d" style="background-color: #90be6d;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="default-avatar" data-color="#577590" style="background-color: #577590;">
+                        <i class="fas fa-check"></i>
+                    </div>
+                </div>
+                
+                <div class="image-upload-option">
+                    <p>Or upload your own image</p>
+                    <label for="avatar-upload" class="upload-btn">
+                        <i class="fas fa-upload"></i> Choose Image
+                    </label>
+                    <input type="file" id="avatar-upload" accept="image/*">
+                    <p id="selected-file-name" style="margin-top: 8px; font-size: 14px; color: #65676b;"></p>
+                </div>
+            </div>
+            
+            <div id="avatar-feedback" class="feedback-message"></div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-avatar">Cancel</button>
+                <button type="button" class="btn btn-primary" id="save-avatar-btn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Bio edit functionality
+        const editBioLink = document.getElementById('edit-bio-link');
+        const bioEditForm = document.getElementById('bio-edit-form');
+        const cancelEditBio = document.getElementById('cancel-edit-bio');
+        const saveBio = document.getElementById('save-bio');
+        const bioTextarea = document.getElementById('bio-textarea');
+        const profileBio = document.getElementById('profile-bio');
+        const bioText = document.getElementById('bio-text');
+
+        // Show bio edit form
+        if (editBioLink) {
+            editBioLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                profileBio.style.display = 'none';
+                bioEditForm.style.display = 'block';
+                bioTextarea.value = bioText ? bioText.textContent : '';
+            });
+        }
+
+        // Cancel bio editing
+        if (cancelEditBio) {
+            cancelEditBio.addEventListener('click', function() {
+                bioEditForm.style.display = 'none';
+                profileBio.style.display = 'block';
+            });
+        }
+
+        // Save bio
+        if (saveBio) {
+            saveBio.addEventListener('click', function() {
+                const newBio = bioTextarea.value.trim();
+                if (newBio) {
+                    if (bioText) {
+                        bioText.textContent = newBio;
+                    }
+                    alert('Bio updated successfully!');
+                }
+                bioEditForm.style.display = 'none';
+                profileBio.style.display = 'block';
+            });
+        }
+
+        // Avatar modal functionality
+        const avatarModal = document.getElementById('avatar-modal');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const cancelAvatarBtn = document.getElementById('cancel-avatar');
+        const saveAvatarBtn = document.getElementById('save-avatar-btn');
+        const avatarPreview = document.getElementById('avatar-preview');
+        const avatarUpload = document.getElementById('avatar-upload');
+        const selectedFileName = document.getElementById('selected-file-name');
+        const feedbackElement = document.getElementById('avatar-feedback');
+        
+        let selectedColor = '#4361ee';
+        let selectedFile = null;
+
+        // Open avatar modal
+        function openAvatarModal() {
+            avatarModal.style.display = 'flex';
+            // Reset to default selected color
+            selectDefaultAvatar(document.querySelector('.default-avatar.selected'));
+        }
+
+        // Close avatar modal
+        function closeAvatarModal() {
+            avatarModal.style.display = 'none';
+            // Reset feedback message
+            feedbackElement.style.display = 'none';
+            feedbackElement.className = 'feedback-message';
+            // Reset file selection
+            avatarUpload.value = '';
+            selectedFileName.textContent = '';
+            selectedFile = null;
+            
+            // Reset button state
+            saveAvatarBtn.disabled = false;
+            saveAvatarBtn.textContent = 'Save Changes';
+        }
+
+        // Click on profile avatar to open modal
+        document.getElementById('profile-avatar').addEventListener('click', openAvatarModal);
+        
+        // Close modal buttons
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', closeAvatarModal);
+        }
+        
+        if (cancelAvatarBtn) {
+            cancelAvatarBtn.addEventListener('click', closeAvatarModal);
+        }
+
+        // Close modal when clicking outside
+        avatarModal.addEventListener('click', function(e) {
+            if (e.target === avatarModal) {
+                closeAvatarModal();
+            }
+        });
+
+        // Default avatar selection
+        document.querySelectorAll('.default-avatar').forEach(avatar => {
+            avatar.addEventListener('click', function() {
+                selectDefaultAvatar(this);
+            });
+        });
+
+        // Function to select a default avatar
+        function selectDefaultAvatar(element) {
+            // Remove selected class from all avatars
+            document.querySelectorAll('.default-avatar').forEach(avatar => {
+                avatar.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked avatar
+            element.classList.add('selected');
+            
+            // Get the color from data attribute
+            selectedColor = element.getAttribute('data-color');
+            
+            // Update preview
+            avatarPreview.style.backgroundColor = selectedColor;
+            avatarPreview.style.backgroundImage = 'none';
+            avatarPreview.textContent = '{{ user.username[0]|upper }}';
+            
+            // Reset file selection
+            avatarUpload.value = '';
+            selectedFileName.textContent = '';
+            selectedFile = null;
+        }
+
+        // Handle file upload
+        avatarUpload.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                selectedFile = e.target.files[0];
+                selectedFileName.textContent = selectedFile.name;
+                
+                // Remove selected class from all color avatars
+                document.querySelectorAll('.default-avatar').forEach(avatar => {
+                    avatar.classList.remove('selected');
+                });
+                
+                // Preview the image
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    avatarPreview.style.backgroundImage = `url(${e.target.result})`;
+                    avatarPreview.style.backgroundColor = 'transparent';
+                    avatarPreview.textContent = '';
+                };
+                reader.readAsDataURL(selectedFile);
+            }
+        });
+
+        // Save avatar changes
+        saveAvatarBtn.addEventListener('click', function() {
+            const formData = new FormData();
+            
+            if (selectedFile) {
+                console.log("DEBUG: Uploading file:", selectedFile.name);
+                formData.append('avatar', selectedFile);
+            } else {
+                console.log("DEBUG: Using color:", selectedColor);
+                formData.append('avatar_color', selectedColor);
+            }
+            
+            // Show loading state
+            saveAvatarBtn.disabled = true;
+            saveAvatarBtn.textContent = 'Saving...';
+            
+            // Send to server
+            fetch('/update_avatar', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                console.log("DEBUG: Response status:", response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log("DEBUG: Response data:", data);
+                if (data.success) {
+                    if (data.avatar_url) {
+                        // Update with uploaded image
+                        document.getElementById('profile-avatar').style.backgroundImage = `url(${data.avatar_url})`;
+                        document.getElementById('profile-avatar').style.backgroundColor = 'transparent';
+                        document.getElementById('profile-avatar').innerHTML = '<div class="avatar-overlay"><i class="fas fa-camera"></i> Change</div>';
+                    } else if (data.avatar_color) {
+                        // Update with color
+                        document.getElementById('profile-avatar').style.backgroundImage = 'none';
+                        document.getElementById('profile-avatar').style.backgroundColor = data.avatar_color;
+                        document.getElementById('profile-avatar').innerHTML = '{{ user.username[0]|upper }}<div class="avatar-overlay"><i class="fas fa-camera"></i> Change</div>';
+                    }
+                    
+                    // Show success message
+                    feedbackElement.textContent = data.message || 'Avatar updated successfully!';
+                    feedbackElement.className = 'feedback-message success';
+                    feedbackElement.style.display = 'block';
+                    
+                    // Close modal after a delay
+                    setTimeout(closeAvatarModal, 1500);
+                } else {
+                    // Show error message
+                    feedbackElement.textContent = data.error || 'An error occurred while updating your avatar.';
+                    feedbackElement.className = 'feedback-message error';
+                    feedbackElement.style.display = 'block';
+                    
+                    // Reset button state
+                    saveAvatarBtn.disabled = false;
+                    saveAvatarBtn.textContent = 'Save Changes';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                feedbackElement.textContent = 'An error occurred while updating your avatar.';
+                feedbackElement.className = 'feedback-message error';
+                feedbackElement.style.display = 'block';
+                
+                // Reset button state
+                saveAvatarBtn.disabled = false;
+                saveAvatarBtn.textContent = 'Save Changes';
+            });
+        });
+    });
+</script>
+</body>
+</html>

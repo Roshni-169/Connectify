@@ -1,0 +1,26 @@
+<div class="comment" id="comment-{{ comment.id }}">
+    <div class="comment-header">
+        <div class="comment-user">
+            {% if comment.user.username %}
+                {{ comment.user.username[0]|upper }}
+            {% else %}
+                <i class="fas fa-user"></i>
+            {% endif %}
+        </div>
+        <div class="comment-user-info">
+            <h4>{{ comment.user.username }}</h4>
+            <span>{{ comment.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+        </div>
+    </div>
+    <div class="comment-content">
+        <p>{{ comment.content }}</p>
+    </div>
+    <div class="comment-actions">
+        <a href="#" class="comment-action like-comment" data-comment-id="{{ comment.id }}">
+            <i class="far fa-heart"></i> Like
+        </a>
+        <a href="#" class="comment-action reply-comment" data-comment-id="{{ comment.id }}">
+            <i class="far fa-comment"></i> Reply
+        </a>
+    </div>
+</div>

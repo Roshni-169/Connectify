@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Content Moderation | Connectify{% endblock %}
+
+{% block styles %}
+<style>
+    .moderation-container {
+        background-color: white;
+        border-radius: 12px;
+        padding: 2rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    
+    .moderation-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .report-card {
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        background-color: #f8f9fa;
+    }
+    
+    .report-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+    
+    .report-content {
+        margin-bottom: 1rem;
+    }
+    
+    .report-actions {
+        display: flex;
+        gap: 1rem;
+    }
+    
+    .btn-resolve {
+        background-color: #4cc9f0;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    .btn-dismiss {
+        background-color: #adb5bd;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    .btn-delete {
+        background-color: #f94144;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    
+    .post-preview {
+        background-color: white;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #adb5bd;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        display: block;
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 0.25em 0.4em;
+        font-size: 75%;
+        font-weight: 700;
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        vertical-align: baseline;
+        border-radius: 0.25rem;
+    }
+    
+    .badge-warning {
+        color: #212529;
+        background-color: #ffc107;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="moderation-container">
+        <div class="moderation-header">
+            <h2><i class="fas fa-shield-alt"></i> Content Moderation</h2>
+            <p>Review and manage reported content</p>
+        </div>
+        
+        {% if reports %}
+            {% for report in reports %}
+            <div class="report-card">
+                <div class="report-header">
+                    <div>
+                        <h4>Report #{{ report.id }}</h4>
+                        <p>Reported by: {{ report.reporter.username }} on {{ report.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    </div>
+                    <div class="report-status">
+                        <span class="badge badge-warning">Pending</span>
+                    </div>
+                </div>
+                
+                <div class="report-content">
+                    <p><strong>Reason:</strong> {{ report.reason }}</p>
+                    
+                    <div class="post-preview">
+                        <h5>Reported Post:</h5>
+                        <p><strong>Author:</strong> {{ report.post.user.username }}</p>
+                        <p><strong>Content:</strong> {{ report.post.content }}</p>
+                        <p><strong>Posted:</strong> {{ report.post.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    </div>
+                </div>
+                
+                <div class="report-actions">
+                    <button class="btn-resolve" onclick="resolveReport({{ report.id }})">
+                        <i class="fas fa-check"></i> Mark as Resolved
+                    </button>
+                    <button class="btn-dismiss" onclick="dismissReport({{ report.id }})">
+                        <i class="fas fa-times"></i> Dismiss Report
+                    </button>
+                    <button class="btn-delete" onclick="deletePost({{ report.post.id }}, {{ report.id }})">
+                        <i class="fas fa-trash"></i> Delete Post
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-check-circle"></i>
+                <h3>No pending reports</h3>
+                <p>All content reports have been reviewed and resolved.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function resolveReport(reportId) {
+        fetch(`/admin/resolve_report/${reportId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while resolving the report.');
+        });
+    }
+    
+    function dismissReport(reportId) {
+        fetch(`/admin/dismiss_report/${reportId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while dismissing the report.');
+        });
+    }
+    
+    function deletePost(postId, reportId) {
+        if (confirm('Are you sure you want to delete this post? This action cannot be undone.')) {
+            fetch(`/admin/delete_post/${postId}?report_id=${reportId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting the post.');
+            });
+        }
+    }
+</script>
+{% endblock %}

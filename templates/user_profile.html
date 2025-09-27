@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.username }}'s Profile | Connectify{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <div class="avatar-large">
+                {{ user.username[0]|upper }}
+            </div>
+        </div>
+        <div class="profile-info">
+            <h1>{{ user.username }}</h1>
+            <p class="profile-bio">{{ user.bio or "This user hasn't written a bio yet." }}</p>
+            <p class="profile-location"><i class="fas fa-map-marker-alt"></i> {{ user.location or "Unknown location" }}</p>
+            <div class="profile-stats">
+                <div class="stat">
+                    <span class="stat-number">{{ user.posts|length }}</span>
+                    <span class="stat-label">Posts</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">{{ user.followers.count() }}</span>
+                    <span class="stat-label">Followers</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">{{ user.followed.count() }}</span>
+                    <span class="stat-label">Following</span>
+                </div>
+            </div>
+            {% if user.id != current_user.id %}
+                <div class="profile-actions">
+                    {% if is_following %}
+                        <a href="{{ url_for('main.unfollow', username=user.username) }}" class="btn btn-outline">Unfollow</a>
+                    {% else %}
+                        <a href="{{ url_for('main.follow', username=user.username) }}" class="btn btn-primary">Follow</a>
+                    {% endif %}
+                    <a href="{{ url_for('main.chat') }}?user={{ user.id }}" class="btn btn-outline">Message</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <h2>Posts by {{ user.username }}</h2>
+        <div class="posts">
+            {% for post in posts %}
+            <div class="post">
+                <div class="post-header">
+                    <div class="post-user">{{ post.author.username[0]|upper }}</div>
+                    <div class="post-user-info">
+                        <h3><a href="{{ url_for('main.user_profile', username=post.author.username) }}">{{ post.author.username }}</a></h3>
+                        <span>{{ post.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                    </div>
+                </div>
+                <div class="post-content">
+                    <p>{{ post.content }}</p>
+                    {% if post.mood %}
+                    <div class="post-mood mood-{{ post.mood }}">
+                        {% if post.mood == 'happy' %}😊 {% endif %}
+                        {% if post.mood == 'excited' %}😆 {% endif %}
+                        {% if post.mood == 'chill' %}😌 {% endif %}
+                        {% if post.mood == 'inspired' %}💡 {% endif %}
+                        {% if post.mood == 'sad' %}😢 {% endif %}
+                        {{ post.mood|capitalize }}
+                    </div>
+                    {% endif %}
+                    {% if post.media_url %}
+                        {% if post.media_url.endswith(('.mp4', '.mov', '.avi')) %}
+                        <video controls class="post-media">
+                            <source src="{{ url_for('static', filename='uploads/images/' + post.media_url) }}" type="video/mp4">
+                        </video>
+                        {% else %}
+                        <img src="{{ url_for('static', filename='uploads/images/' + post.media_url) }}" class="post-media">
+                        {% endif %}
+                    {% endif %}
+                </div>
+                <div class="post-footer">
+                    <div class="post-action like-btn" data-post-id="{{ post.id }}">
+                        <i class="fas fa-heart"></i> Like <span class="like-count">{{ post.like_count() }}</span>
+                    </div>
+                    <div class="post-action comment-btn" data-post-id="{{ post.id }}">
+                        <i class="fas fa-comment"></i> Comment <span class="comment-count">{{ post.comment_count() }}</span>
+                    </div>
+                    <div class="post-action share-btn" data-post-id="{{ post.id }}">
+                        <i class="fas fa-share"></i> Share <span class="share-count">{{ post.share_count() }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-feather"></i>
+                <h3>No posts yet</h3>
+                <p>{{ user.username }} hasn't shared any posts yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.profile-header {
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.avatar-large {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    font-weight: bold;
+}
+
+.profile-info h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.profile-bio {
+    color: var(--gray-700);
+    margin-bottom: 1rem;
+}
+
+.profile-location {
+    color: var(--gray-600);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.profile-stats {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: var(--gray-600);
+}
+
+.profile-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.profile-content h2 {
+    margin-bottom: 1.5rem;
+    color: var(--gray-800);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: var(--gray-500);
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    margin-bottom: 0.5rem;
+    color: var(--gray-600);
+}
+</style>
+{% endblock %}

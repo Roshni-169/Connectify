@@ -1,0 +1,1149 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Connectify{% endblock %}
+
+{% block styles %}
+<style>
+:root {
+    --primary: #4361ee;
+    --primary-dark: #3a0ca3;
+    --accent: #f72585;
+    --success: #4cc9f0;
+    --warning: #f9c74f;
+    --danger: #f94144;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --gray-100: #f8f9fa;
+    --gray-200: #e9ecef;
+    --gray-300: #dee2e6;
+    --gray-400: #ced4da;
+    --gray-500: #adb5bd;
+    --gray-600: #6c757d;
+    --gray-700: #495057;
+    --gray-800: #343a40;
+    --gray-900: #212529;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1), 0 5px 10px rgba(0,0,0,0.05);
+    --radius: 8px;
+    --transition: all 0.3s ease;
+}
+
+/* Admin Dashboard Styles */
+.admin-container {
+    display: flex;
+    min-height: calc(100vh - 80px);
+}
+
+.admin-sidebar {
+    width: 250px;
+    background-color: var(--gray-800);
+    color: white;
+    padding: 1.5rem 1rem;
+    position: fixed;
+    height: calc(100vh - 80px);
+    overflow-y: auto;
+}
+
+.admin-sidebar h2 {
+    font-size: 1.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gray-700);
+}
+
+.admin-nav {
+    list-style: none;
+    padding: 0;
+}
+
+.admin-nav li {
+    margin-bottom: 0.5rem;
+}
+
+.admin-nav a {
+    display: block;
+    color: var(--gray-300);
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    transition: var(--transition);
+}
+
+.admin-nav a:hover,
+.admin-nav a.active {
+    background-color: var(--primary);
+    color: white;
+}
+
+.admin-nav i {
+    width: 20px;
+    margin-right: 10px;
+}
+
+.admin-main {
+    flex: 1;
+    margin-left: 250px;
+    padding: 2rem;
+}
+
+.admin-section {
+    display: none;
+    background-color: white;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 2rem;
+}
+
+.admin-section.active {
+    display: block;
+}
+
+.admin-section h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+/* Table Styles */
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.admin-table th {
+    background-color: var(--gray-100);
+    font-weight: 600;
+}
+
+.admin-table tr:hover {
+    background-color: var(--gray-50);
+}
+
+/* Action Buttons */
+.btn-action {
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius);
+    font-size: 0.8rem;
+    cursor: pointer;
+    margin-right: 0.5rem;
+    border: none;
+    transition: var(--transition);
+}
+
+.btn-edit {
+    background-color: var(--primary);
+    color: white;
+}
+
+.btn-edit:hover {
+    background-color: var(--primary-dark);
+}
+
+.btn-delete {
+    background-color: var(--danger);
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #d0342c;
+}
+
+.btn-warning {
+    background-color: var(--warning);
+    color: var(--dark);
+}
+
+.btn-warning:hover {
+    background-color: #e6b301;
+}
+
+.btn-success {
+    background-color: var(--success);
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #2bb4e0;
+}
+
+/* Stats Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background-color: white;
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+}
+
+.stat-card h4 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    color: var(--gray-600);
+}
+
+.stat-card .number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+/* Forms */
+.admin-form {
+    background-color: var(--gray-100);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    margin-bottom: 1.5rem;
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.form-group {
+    flex: 1;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius);
+    font-family: inherit;
+}
+
+.form-group textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Search and Filters */
+.search-box {
+    display: flex;
+    margin-bottom: 1.5rem;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius) 0 0 var(--radius);
+    border-right: none;
+}
+
+.search-box button {
+    padding: 0 1.5rem;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    cursor: pointer;
+}
+
+.filter-options {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.filter-options select {
+    padding: 0.5rem;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .admin-sidebar {
+        width: 200px;
+    }
+    
+    .admin-main {
+        margin-left: 200px;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-container {
+        flex-direction: column;
+    }
+    
+    .admin-sidebar {
+        width: 100%;
+        position: static;
+        height: auto;
+    }
+    
+    .admin-main {
+        margin-left: 0;
+    }
+    
+    .form-row {
+        flex-direction: column;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Badges */
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background-color: rgba(76, 201, 240, 0.2);
+    color: var(--success);
+}
+
+.badge-warning {
+    background-color: rgba(249, 199, 79, 0.2);
+    color: var(--warning);
+}
+
+.badge-danger {
+    background-color: rgba(249, 65, 68, 0.2);
+    color: var(--danger);
+}
+
+.badge-info {
+    background-color: rgba(67, 97, 238, 0.2);
+    color: var(--primary);
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    width: 90%;
+    max-width: 500px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.modal-header h3 {
+    margin: 0;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+    <!-- Admin Sidebar -->
+    <div class="admin-sidebar">
+        <h2><i class="fas fa-crown"></i> Admin Dashboard</h2>
+        <ul class="admin-nav">
+            <li><a href="#dashboard" class="active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#users" data-section="users"><i class="fas fa-users"></i> User Management</a></li>
+            <li><a href="#posts" data-section="posts"><i class="fas fa-file-alt"></i> Post Moderation</a></li>
+            <li><a href="#groups" data-section="groups"><i class="fas fa-layer-group"></i> Group Management</a></li>
+            <li><a href="#reports" data-section="reports"><i class="fas fa-flag"></i> Reports & Complaints</a></li>
+            <li><a href="#analytics" data-section="analytics"><i class="fas fa-chart-line"></i> Analytics</a></li>
+            <li><a href="#settings" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
+        </ul>
+    </div>
+
+    <!-- Admin Main Content -->
+    <div class="admin-main">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="admin-section active">
+            <h3>Dashboard Overview</h3>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Total Users</h4>
+                    <div class="number">1,254</div>
+                    <div class="change">+12 this week</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Total Posts</h4>
+                    <div class="number">8,742</div>
+                    <div class="change">+124 today</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Groups</h4>
+                    <div class="number">342</div>
+                    <div class="change">+3 this week</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Pending Reports</h4>
+                    <div class="number">27</div>
+                    <div class="change">-5 since yesterday</div>
+                </div>
+            </div>
+            
+            <div class="admin-form">
+                <h4>Quick Actions</h4>
+                <div class="form-row">
+                    <button class="btn btn-primary"><i class="fas fa-user-plus"></i> Add New User</button>
+                    <button class="btn btn-success"><i class="fas fa-eye"></i> View Recent Reports</button>
+                    <button class="btn btn-warning"><i class="fas fa-chart-bar"></i> Generate Report</button>
+                </div>
+            </div>
+            
+            <h4>Recent Activity</h4>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>admin_user</td>
+                        <td>Deleted post</td>
+                        <td>Post #3242</td>
+                        <td>10 minutes ago</td>
+                    </tr>
+                    <tr>
+                        <td>jane_doe</td>
+                        <td>Created group</td>
+                        <td>Photography Enthusiasts</td>
+                        <td>2 hours ago</td>
+                    </tr>
+                    <tr>
+                        <td>moderator_alex</td>
+                        <td>Banned user</td>
+                        <td>spam_account</td>
+                        <td>5 hours ago</td>
+                    </tr>
+                    <tr>
+                        <td>john_smith</td>
+                        <td>Reported post</td>
+                        <td>Post #1872</td>
+                        <td>Yesterday</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- User Management Section -->
+        <div id="users" class="admin-section">
+            <h3>User Management</h3>
+            
+            <div class="search-box">
+                <input type="text" placeholder="Search users...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            
+            <div class="filter-options">
+                <select>
+                    <option>All Users</option>
+                    <option>Admins</option>
+                    <option>Moderators</option>
+                    <option>Regular Users</option>
+                    <option>Suspended</option>
+                </select>
+                <select>
+                    <option>Sort by: Newest</option>
+                    <option>Sort by: Oldest</option>
+                    <option>Sort by: Name</option>
+                    <option>Sort by: Activity</option>
+                </select>
+            </div>
+            
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>admin_user</td>
+                        <td>admin@connectify.com</td>
+                        <td><span class="badge badge-info">Admin</span></td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>Jan 12, 2023</td>
+                        <td>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-warning"><i class="fas fa-lock"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>jane_doe</td>
+                        <td>jane@example.com</td>
+                        <td><span class="badge badge-info">Moderator</span></td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>Feb 3, 2023</td>
+                        <td>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-warning"><i class="fas fa-lock"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>john_smith</td>
+                        <td>john@example.com</td>
+                        <td><span class="badge">User</span></td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>Mar 15, 2023</td>
+                        <td>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-warning"><i class="fas fa-lock"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>spam_account</td>
+                        <td>spam@example.com</td>
+                        <td><span class="badge">User</span></td>
+                        <td><span class="badge badge-danger">Suspended</span></td>
+                        <td>Apr 2, 2023</td>
+                        <td>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-success"><i class="fas fa-unlock"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="admin-form">
+                <h4>Add New User</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new-username">Username</label>
+                        <input type="text" id="new-username">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-email">Email</label>
+                        <input type="email" id="new-email">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="new-password">Password</label>
+                        <input type="password" id="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="new-role">Role</label>
+                        <select id="new-role">
+                            <option value="user">User</option>
+                            <option value="moderator">Moderator</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary">Create User</button>
+            </div>
+        </div>
+
+        <!-- Post Moderation Section -->
+        <div id="posts" class="admin-section">
+            <h3>Post Moderation</h3>
+            
+            <div class="search-box">
+                <input type="text" placeholder="Search posts...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            
+            <div class="filter-options">
+                <select>
+                    <option>All Posts</option>
+                    <option>Reported Posts</option>
+                    <option>Pending Review</option>
+                    <option>Deleted Posts</option>
+                </select>
+                <select>
+                    <option>Sort by: Newest</option>
+                    <option>Sort by: Oldest</option>
+                    <option>Sort by: Most Reported</option>
+                </select>
+            </div>
+            
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Content</th>
+                        <th>Author</th>
+                        <th>Date</th>
+                        <th>Reports</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>3242</td>
+                        <td>Check out this amazing offer!!!</td>
+                        <td>spam_account</td>
+                        <td>Today, 10:15 AM</td>
+                        <td>5</td>
+                        <td><span class="badge badge-danger">Deleted</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3189</td>
+                        <td>Just had the best coffee at downtown...</td>
+                        <td>jane_doe</td>
+                        <td>Yesterday, 3:45 PM</td>
+                        <td>2</td>
+                        <td><span class="badge badge-warning">Under Review</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3124</td>
+                        <td>My new photography project is coming along...</td>
+                        <td>john_smith</td>
+                        <td>Apr 10, 2023</td>
+                        <td>0</td>
+                        <td><span class="badge badge-success">Approved</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Group Management Section -->
+        <div id="groups" class="admin-section">
+            <h3>Group Management</h3>
+            
+            <div class="search-box">
+                <input type="text" placeholder="Search groups...">
+                <button><i class="fas fa-search"></i></button>
+            </div>
+            
+            <div class="filter-options">
+                <select>
+                    <option>All Groups</option>
+                    <option>Public Groups</option>
+                    <option>Private Groups</option>
+                    <option>Pending Approval</option>
+                </select>
+                <select>
+                    <option>Sort by: Newest</option>
+                    <option>Sort by: Oldest</option>
+                    <option>Sort by: Most Members</option>
+                </select>
+            </div>
+            
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Group Name</th>
+                        <th>Creator</th>
+                        <th>Members</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>101</td>
+                        <td>Web Developers</td>
+                        <td>admin_user</td>
+                        <td>128</td>
+                        <td>Public</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>102</td>
+                        <td>Photography Enthusiasts</td>
+                        <td>jane_doe</td>
+                        <td>84</td>
+                        <td>Public</td>
+                        <td><span class="badge badge-success">Active</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>103</td>
+                        <td>Exclusive Club</td>
+                        <td>john_smith</td>
+                        <td>15</td>
+                        <td>Private</td>
+                        <td><span class="badge badge-warning">Pending</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-check"></i></button>
+                            <button class="btn-action btn-delete"><i class="fas fa-times"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="admin-form">
+                <h4>Create New Group</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="group-name">Group Name</label>
+                        <input type="text" id="group-name">
+                    </div>
+                    <div class="form-group">
+                        <label for="group-type">Group Type</label>
+                        <select id="group-type">
+                            <option value="public">Public</option>
+                            <option value="private">Private</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="group-description">Description</label>
+                    <textarea id="group-description"></textarea>
+                </div>
+                <button class="btn btn-primary">Create Group</button>
+            </div>
+        </div>
+
+        <!-- Reports & Complaints Section -->
+        <div id="reports" class="admin-section">
+            <h3>Reports & Complaints</h3>
+            
+            <div class="filter-options">
+                <select>
+                    <option>All Reports</option>
+                    <option>Unresolved</option>
+                    <option>Resolved</option>
+                    <option>Post Reports</option>
+                    <option>User Reports</option>
+                </select>
+                <select>
+                    <option>Sort by: Newest</option>
+                    <option>Sort by: Oldest</option>
+                    <option>Sort by: Priority</option>
+                </select>
+            </div>
+            
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Report Type</th>
+                        <th>Reported By</th>
+                        <th>Target</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>501</td>
+                        <td>Spam Post</td>
+                        <td>jane_doe</td>
+                        <td>Post #3242</td>
+                        <td>Today, 10:05 AM</td>
+                        <td><span class="badge badge-success">Resolved</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>500</td>
+                        <td>Inappropriate Content</td>
+                        <td>john_smith</td>
+                        <td>Post #3189</td>
+                        <td>Yesterday, 5:30 PM</td>
+                        <td><span class="badge badge-warning">In Progress</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>499</td>
+                        <td>Harassment</td>
+                        <td>user123</td>
+                        <td>spam_account</td>
+                        <td>Apr 12, 2023</td>
+                        <td><span class="badge badge-danger">Pending</span></td>
+                        <td>
+                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Analytics Section -->
+        <div id="analytics" class="admin-section">
+            <h3>Platform Analytics</h3>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4>Daily Active Users</h4>
+                    <div class="number">542</div>
+                    <div class="change">+12% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Weekly Posts</h4>
+                    <div class="number">1,245</div>
+                    <div class="change">+8% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <h4>Engagement Rate</h4>
+                    <div class="number">24.3%</div>
+                    <div class="change">+2.1% from last week</div>
+                </div>
+                <div class="stat-card">
+                    <h4>New Signups</h4>
+                    <div class="number">87</div>
+                    <div class="change">+15% from last week</div>
+                </div>
+            </div>
+            
+            <div class="admin-form">
+                <h4>Generate Report</h4>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="report-type">Report Type</label>
+                        <select id="report-type">
+                            <option value="user-activity">User Activity</option>
+                            <option value="post-activity">Post Activity</option>
+                            <option value="group-growth">Group Growth</option>
+                            <option value="reports">Reports Analysis</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="date-range">Date Range</label>
+                        <select id="date-range">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30">Last 30 Days</option>
+                            <option value="90">Last 90 Days</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary"><i class="fas fa-download"></i> Generate Report</button>
+            </div>
+            
+            <h4>Top Content</h4>
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Post ID</th>
+                        <th>Content</th>
+                        <th>Author</th>
+                        <th>Likes</th>
+                        <th>Comments</th>
+                        <th>Shares</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>3056</td>
+                        <td>Check out this sunset at the beach! 🌅</td>
+                        <td>jane_doe</td>
+                        <td>245</td>
+                        <td>36</td>
+                        <td>18</td>
+                    </tr>
+                    <tr>
+                        <td>2987</td>
+                        <td>Just released my new website design portfolio</td>
+                        <td>john_smith</td>
+                        <td>187</td>
+                        <td>24</td>
+                        <td>12</td>
+                    </tr>
+                    <tr>
+                        <td>2912</td>
+                        <td>My journey to becoming a full-stack developer</td>
+                        <td>dev_user</td>
+                        <td>163</td>
+                        <td>29</td>
+                        <td>9</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="admin-section">
+            <h3>Admin Settings</h3>
+            
+            <div class="admin-form">
+                <h4>Platform Settings</h4>
+                <div class="form-group">
+                    <label for="site-name">Site Name</label>
+                    <input type="text" id="site-name" value="Connectify">
+                </div>
+                <div class="form-group">
+                    <label for="site-description">Site Description</label>
+                    <textarea id="site-description">A social platform for connecting with friends and communities</textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="user-registration">User Registration</label>
+                        <select id="user-registration">
+                            <option value="enabled">Enabled</option>
+                            <option value="disabled">Disabled</option>
+                            <option value="invite">Invite Only</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="post-approval">Post Approval</label>
+                        <select id="post-approval">
+                            <option value="auto">Automatic</option>
+                            <option value="manual">Manual Approval</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary">Save Settings</button>
+            </div>
+            
+            <div class="admin-form">
+                <h4>Admin Permissions</h4>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" checked> User Management
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" checked> Content Moderation
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" checked> Group Management
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" checked> Report Handling
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" checked> Analytics Access
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" checked> Settings Modification
+                    </label>
+                </div>
+                <button class="btn btn-primary">Update Permissions</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals for various actions -->
+<div class="modal" id="userModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit User</h3>
+            <button class="close-modal">&times;</button>
+        </div>
+        <div class="form-group">
+            <label for="edit-username">Username</label>
+            <input type="text" id="edit-username">
+        </div>
+        <div class="form-group">
+            <label for="edit-email">Email</label>
+            <input type="email" id="edit-email">
+        </div>
+        <div class="form-group">
+            <label for="edit-role">Role</label>
+            <select id="edit-role">
+                <option value="user">User</option>
+                <option value="moderator">Moderator</option>
+                <option value="admin">Admin</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+                <option value="banned">Banned</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn">Cancel</button>
+            <button class="btn btn-primary">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// Admin dashboard functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Section navigation
+    const navLinks = document.querySelectorAll('.admin-nav a');
+    const sections = document.querySelectorAll('.admin-section');
+    
+    navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Remove active class from all links and sections
+            navLinks.forEach(navLink => navLink.classList.remove('active'));
+            sections.forEach(section => section.classList.remove('active'));
+            
+            // Add active class to clicked link
+            this.classList.add('active');
+            
+            // Show corresponding section
+            const sectionId = this.getAttribute('data-section');
+            document.getElementById(sectionId).classList.add('active');
+        });
+    });
+    
+    // Modal functionality
+    const modals = document.querySelectorAll('.modal');
+    const closeModalButtons = document.querySelectorAll('.close-modal, .modal-actions .btn');
+    
+    // Open modals (example for user edit)
+    const editButtons = document.querySelectorAll('.btn-edit');
+    editButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            document.getElementById('userModal').style.display = 'block';
+        });
+    });
+    
+    // Close modals
+    closeModalButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            modals.forEach(modal => modal.style.display = 'none');
+        });
+    });
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', (e) => {
+        modals.forEach(modal => {
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+    
+    // Search functionality
+    const searchBoxes = document.querySelectorAll('.search-box input');
+    searchBoxes.forEach(input => {
+        input.addEventListener('keyup', function() {
+            const table = this.closest('.admin-section').querySelector('table');
+            const filter = this.value.toLowerCase();
+            const rows = table.querySelectorAll('tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        });
+    });
+    
+    // Filter functionality
+    const filterSelects = document.querySelectorAll('.filter-options select');
+    filterSelects.forEach(select => {
+        select.addEventListener('change', function() {
+            // In a real application, this would make an API call to filter data
+            console.log(`Filter changed to: ${this.value}`);
+        });
+    });
+    
+    // Form submissions
+    const forms = document.querySelectorAll('.admin-form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Form would be submitted in a real application');
+        });
+    });
+});
+</script>
+{% endblock %}

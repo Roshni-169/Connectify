@@ -1,0 +1,2022 @@
+{% extends "base.html" %}
+
+{% block title %}Feed | Connectify{% endblock %}
+
+{% block styles %}
+<style>
+:root {
+    --primary: #4361ee;
+    --primary-dark: #3a0ca3;
+    --accent: #f72585;
+    --success: #4cc9f0;
+    --warning: #f9c74f;
+    --danger: #f94144;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --gray-100: #f8f9fa;
+    --gray-200: #e9ecef;
+    --gray-300: #dee2e6;
+    --gray-400: #ced4da;
+    --gray-500: #adb5bd;
+    --gray-600: #6c757d;
+    --gray-700: #495057;
+    --gray-800: #343a40;
+    --gray-900: #212529;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1), 0 5px 10px rgba(0,0,0,0.05);
+    --radius: 8px;
+    --transition: all 0.3s ease;
+}
+
+/* Layout fixes */
+body {
+    background-color: var(--gray-100);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.6;
+    color: var(--gray-900);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+/* Main Content Layout */
+.main-content { 
+    display: flex; 
+    padding: 2rem 0; 
+    gap: 2rem; 
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.sidebar { 
+    flex: 0 0 280px; 
+    position: sticky; 
+    top: 100px; 
+    height: fit-content; 
+    align-self: flex-start;
+}
+
+.feed { 
+    flex: 1; 
+    min-width: 0; /* Prevents flex item from overflowing */
+}
+
+/* Sidebar sections */
+.sidebar-section { 
+    background-color: white; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    box-shadow: var(--shadow-sm); 
+    margin-bottom: 1.5rem; 
+    transition: var(--transition); 
+}
+
+.sidebar-section:hover { 
+    box-shadow: var(--shadow-md); 
+}
+
+.sidebar-section h3 { 
+    font-size: 1.1rem; 
+    margin-bottom: 1rem; 
+    color: var(--gray-800); 
+    display: flex; 
+    align-items: center; 
+    gap: 0.5rem; 
+}
+
+.sidebar-section h3 i { 
+    color: var(--primary); 
+}
+
+/* Groups and mood lists */
+.groups-list, .mood-list { 
+    list-style: none; 
+    padding: 0; 
+}
+
+.groups-list li, .mood-list li { 
+    margin-bottom: 0.8rem; 
+}
+
+.groups-list a, .mood-list a { 
+    text-decoration: none; 
+    color: var(--gray-700); 
+    display: flex; 
+    align-items: center; 
+    padding: 0.5rem; 
+    border-radius: var(--radius); 
+    transition: var(--transition); 
+    gap: 0.5rem; 
+}
+
+.groups-list a:hover, .mood-list a:hover { 
+    background-color: var(--gray-100); 
+    color: var(--primary); 
+}
+
+.groups-list i, .mood-list i { 
+    width: 20px; 
+    text-align: center; 
+}
+
+.mood-color { 
+    width: 12px; 
+    height: 12px; 
+    border-radius: 50%; 
+    margin-right: 10px; 
+}
+
+.mood-happy { background-color: var(--success); }
+.mood-chill { background-color: var(--primary); }
+.mood-sad { background-color: var(--warning); }
+.mood-inspired { background-color: var(--accent); }
+
+/* Feed content */
+.create-post { 
+    background-color: white; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    box-shadow: var(--shadow-sm); 
+    margin-bottom: 2rem; 
+    transition: var(--transition); 
+}
+
+.create-post:hover { 
+    box-shadow: var(--shadow-md); 
+}
+
+.create-post textarea { 
+    width: 100%; 
+    min-height: 100px; 
+    border: 1px solid var(--gray-300); 
+    border-radius: var(--radius); 
+    padding: 1rem; 
+    margin-bottom: 1rem; 
+    resize: vertical; 
+    font-family: inherit; 
+    transition: var(--transition); 
+}
+
+.create-post textarea:focus { 
+    border-color: var(--primary); 
+    outline: none; 
+    box-shadow: 0 0 0 3px rgba(67,97,238,0.1); 
+}
+
+.post-options { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 0.75rem; 
+    margin-bottom: 1rem; 
+}
+
+.post-option { 
+    display: flex; 
+    align-items: center; 
+    background-color: var(--gray-100); 
+    padding: 0.5rem 1rem; 
+    border-radius: 20px; 
+    cursor: pointer; 
+    transition: var(--transition); 
+    gap: 0.5rem; 
+    font-size: 0.9rem; 
+}
+
+.post-option:hover { 
+    background-color: var(--gray-200); 
+}
+
+.post-option i { 
+    color: var(--primary); 
+}
+
+.post-actions { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    gap: 1rem; 
+}
+
+.mood-selector, .time-capsule-selector { 
+    display: flex; 
+    align-items: center; 
+    gap: 0.5rem; 
+}
+
+.mood-selector select, .time-capsule-selector select { 
+    padding: 8px 12px; 
+    border: 1px solid var(--gray-300); 
+    border-radius: var(--radius); 
+    font-family: inherit; 
+    transition: var(--transition); 
+}
+
+.mood-selector select:focus, .time-capsule-selector select:focus { 
+    border-color: var(--primary); 
+    outline: none; 
+    box-shadow: 0 0 0 3px rgba(67,97,238,0.1); 
+}
+
+.btn { 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 0.5rem; 
+    padding: 8px 16px; 
+    border: none; 
+    border-radius: var(--radius); 
+    font-weight: 500; 
+    cursor: pointer; 
+    transition: var(--transition); 
+    text-decoration: none; 
+}
+
+.btn-primary { 
+    background-color: var(--primary); 
+    color: white; 
+}
+
+.btn-primary:hover { 
+    background-color: var(--primary-dark); 
+    transform: translateY(-1px); 
+    box-shadow: var(--shadow-md); 
+}
+
+.posts { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 1.5rem; 
+}
+
+.post { 
+    background-color: white; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    box-shadow: var(--shadow-sm); 
+    transition: var(--transition); 
+}
+
+.post:hover { 
+    box-shadow: var(--shadow-md); 
+}
+
+.post-header { 
+    display: flex; 
+    align-items: center; 
+    margin-bottom: 1rem; 
+    gap: 0.75rem; 
+}
+
+.post-user { 
+    width: 40px; 
+    height: 40px; 
+    border-radius: 50%; 
+    background-color: var(--gray-200); 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    flex-shrink: 0; 
+    font-weight: 600; 
+}
+
+.post-user-info h3 { 
+    font-size: 1rem; 
+    margin-bottom: 2px; 
+    color: var(--gray-800); 
+}
+
+.post-user-info span { 
+    font-size: 0.8rem; 
+    color: var(--gray-500); 
+}
+
+.post-content p { 
+    line-height: 1.6; 
+    margin-bottom: 1rem; 
+    color: var(--gray-800); 
+}
+
+.post-media { 
+    max-width: 100%; 
+    border-radius: 8px; 
+    margin-top: 10px; 
+}
+
+video.post-media { 
+    max-height: 400px; 
+}
+
+.post-mood { 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 0.5rem; 
+    padding: 4px 12px; 
+    border-radius: 20px; 
+    font-size: 0.8rem; 
+    margin-bottom: 1rem; 
+    font-weight: 500; 
+}
+
+.mood-happy { background-color: rgba(76,201,240,0.2); color: var(--success); }
+.mood-chill { background-color: rgba(67,97,238,0.2); color: var(--primary); }
+.mood-sad { background-color: rgba(249,199,79,0.2); color: var(--warning); }
+.mood-inspired { background-color: rgba(247,37,133,0.2); color: var(--accent); }
+
+.post-footer { 
+    display: flex; 
+    justify-content: space-between; 
+    border-top: 1px solid var(--gray-200); 
+    padding-top: 1rem; 
+}
+
+.post-action { 
+    display: flex; 
+    align-items: center; 
+    color: var(--gray-600); 
+    cursor: pointer; 
+    transition: var(--transition); 
+    gap: 0.5rem; 
+    padding: 0.5rem; 
+    border-radius: var(--radius); 
+}
+
+.post-action:hover { 
+    color: var(--primary); 
+    background-color: var(--gray-100); 
+}
+
+.post-action.liked i { 
+    color: var(--danger); 
+}
+
+.post-action i { 
+    font-size: 0.9rem; 
+}
+
+/* Additional CSS for new functionality */
+.liked {
+    color: #e0245e;
+}
+
+.comment {
+    border-top: 1px solid #eee;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.comment-form {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.comment-form textarea {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.edit-post-form {
+    display: none;
+    margin-top: 10px;
+}
+
+.edit-post-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+/* Group management styles */
+.group-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.group-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.group-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.group-members {
+    color: var(--gray-600);
+    font-size: 0.9rem;
+}
+
+/* Follow button styles */
+.follow-btn, .unfollow-btn {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.follow-btn {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+}
+
+.follow-btn:hover {
+    background-color: var(--primary-dark);
+}
+
+.unfollow-btn {
+    background-color: var(--gray-200);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+}
+
+.unfollow-btn:hover {
+    background-color: var(--gray-300);
+}
+
+/* Time capsule styles */
+.time-capsule-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    background: var(--gray-100);
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.time-capsule-option:hover {
+    background: var(--gray-200);
+}
+
+.time-capsule-option.selected {
+    background: rgba(67, 97, 238, 0.1);
+    border: 1px solid var(--primary);
+}
+
+/* Modal styles */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 500px;
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+/* User profile link styles */
+.user-profile-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.user-profile-link:hover {
+    color: var(--primary);
+}
+
+/* Online status indicator */
+.online-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--success);
+    margin-left: 5px;
+}
+
+.offline-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--gray-400);
+    margin-left: 5px;
+}
+
+/* Wellness Reminder */
+.wellness-reminder { 
+    position: fixed; 
+    bottom: 20px; 
+    right: 20px; 
+    background-color: white; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    box-shadow: var(--shadow-lg); 
+    max-width: 300px; 
+    transform: translateY(150%); 
+    transition: transform 0.5s ease; 
+    z-index: 1000; 
+}
+
+.wellness-reminder.show { 
+    transform: translateY(0); 
+}
+
+.wellness-reminder h3 { 
+    display: flex; 
+    align-items: center; 
+    margin-bottom: 1rem; 
+    color: var(--primary); 
+    gap: 0.5rem; 
+}
+
+.wellness-reminder p { 
+    margin-bottom: 1rem; 
+    line-height: 1.6; 
+    color: var(--gray-700); 
+}
+
+.wellness-actions { 
+    display: flex; 
+    justify-content: flex-end; 
+}
+
+/* Responsive */
+@media (max-width: 992px) { 
+    .main-content { 
+        flex-direction: column; 
+    } 
+    .sidebar { 
+        flex: 1; 
+        position: static; 
+        width: 100%;
+    } 
+}
+
+@media (max-width: 768px) { 
+    .post-options { 
+        flex-direction: column; 
+        gap: 0.5rem; 
+    } 
+    .post-actions { 
+        flex-direction: column; 
+        align-items: stretch; 
+        gap: 1rem; 
+    } 
+    .mood-selector, .time-capsule-selector { 
+        width: 100%; 
+        justify-content: space-between; 
+    } 
+    .post-footer { 
+        flex-wrap: wrap; 
+        gap: 0.5rem; 
+    } 
+    .post-action { 
+        flex: 1; 
+        justify-content: center; 
+    } 
+}
+
+/* New styles for enhanced features */
+.sidebar-section .user-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: var(--radius);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.sidebar-section .user-item:hover {
+    background-color: var(--gray-100);
+}
+
+.sidebar-section .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--gray-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.sidebar-section .user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar-section .user-name {
+    font-weight: 500;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-section .user-status {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+}
+
+.chat-notification {
+    position: relative;
+}
+
+.chat-notification::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--danger);
+}
+
+.empty-feed {
+    text-align: center;
+    padding: 3rem;
+    color: var(--gray-500);
+}
+
+.empty-feed i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: var(--gray-300);
+}
+
+.empty-feed h3 {
+    margin-bottom: 0.5rem;
+    color: var(--gray-600);
+}
+
+.empty-feed p {
+    margin-bottom: 1.5rem;
+}
+
+/* Real-time notification styles */
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: var(--danger);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* Animation for new content */
+@keyframes highlight {
+    0% { background-color: rgba(67, 97, 238, 0.1); }
+    100% { background-color: transparent; }
+}
+
+.new-content {
+    animation: highlight 2s ease;
+}
+
+/* Search container styles */
+.search-container {
+    background-color: white;
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid var(--gray-300);
+    border-radius: 20px;
+    outline: none;
+    font-size: 0.9rem;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    margin-top: 5px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.search-result-item {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--gray-200);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-result-item:hover {
+    background: var(--gray-100);
+}
+
+.search-result-item img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-result, .post-result, .group-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.no-results {
+    padding: 15px;
+    text-align: center;
+    color: var(--gray-500);
+}
+
+/* Notification styles */
+.notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1100;
+}
+
+.notification {
+    padding: 12px 20px;
+    margin-bottom: 10px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+    max-width: 350px;
+}
+
+.notification.success {
+    background-color: rgba(76, 201, 240, 0.1);
+    border-left: 4px solid var(--success);
+    color: var(--success);
+}
+
+.notification.error {
+    background-color: rgba(249, 65, 68, 0.1);
+    border-left: 4px solid var(--danger);
+    color: var(--danger);
+}
+
+.notification.info {
+    background-color: rgba(67, 97, 238, 0.1);
+    border-left: 4px solid var(--primary);
+    color: var(--primary);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Edit/Delete buttons */
+.edit-delete-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+}
+
+.edit-post-btn, .delete-post-btn {
+    background: none;
+    border: none;
+    color: var(--gray-600);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    transition: var(--transition);
+}
+
+.edit-post-btn:hover {
+    color: var(--primary);
+    background-color: var(--gray-100);
+}
+
+.delete-post-btn:hover {
+    color: var(--danger);
+    background-color: var(--gray-100);
+}
+
+/* Create group section */
+.create-group-section {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="main-content">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3><i class="fas fa-users"></i> Your Groups</h3>
+                <ul class="groups-list">
+                    <li><a href="#" data-group-id="1"><i class="fas fa-code"></i> Web Developers</a></li>
+                    <li><a href="#" data-group-id="2"><i class="fas fa-camera"></i> Photography</a></li>
+                    <li><a href="#" data-group-id="3"><i class="fas fa-running"></i> Fitness Community</a></li>
+                    <li><a href="#" id="discover-groups"><i class="fas fa-plus"></i> Discover More</a></li>
+                </ul>
+            </div>
+            
+            <!-- Online Users Section -->
+            <div class="sidebar-section">
+                <h3><i class="fas fa-circle"></i> Online Now</h3>
+                <div id="online-users-list">
+                    <!-- Online users will be loaded here dynamically -->
+                </div>
+            </div>
+
+            <!-- Group Management Section -->
+            <div class="sidebar-section" id="group-management">
+                <h3><i class="fas fa-layer-group"></i> Manage Groups</h3>
+                <div id="user-groups-list">
+                    <!-- User's groups will be loaded here dynamically -->
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="create-group-btn">
+                    <i class="fas fa-plus"></i> Create New Group
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-filter"></i> Filter by Mood</h3>
+                <ul class="mood-list">
+                    <li><a href="#" data-mood="happy"><span class="mood-color mood-happy"></span> Happy</a></li>
+                    <li><a href="#" data-mood="chill"><span class="mood-color mood-chill"></span> Chill</a></li>
+                    <li><a href="#" data-mood="inspired"><span class="mood-color mood-inspired"></span> Inspired</a></li>
+                    <li><a href="#" data-mood="sad"><span class="mood-color mood-sad"></span> Reflective</a></li>
+                    <li><a href="#" id="show-all-posts"><i class="fas fa-eye"></i> Show All</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3><i class="fas fa-heart"></i> Wellness Tip</h3>
+                <p>Remember to take breaks from scrolling. Your mental health is important! 💙</p>
+            </div>
+        </div>
+
+        <!-- Feed -->
+        <div class="feed">
+            <!-- Search Container -->
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search users, posts, groups...">
+                    <button id="search-btn" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                </div>
+                <div id="search-results" class="search-results"></div>
+            </div>
+
+            <div class="create-post">
+                <form method="POST" action="{{ url_for('main.create_post') }}" enctype="multipart/form-data" id="post-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <textarea name="content" placeholder="What's on your mind?" required></textarea>
+                    <div class="post-options">
+                        <div class="post-option" id="media-option">
+                            <i class="fas fa-image"></i>
+                            <span>Photo/Video</span>
+                            <input type="file" name="media" accept="image/*,video/*" style="display: none;" id="media-upload">
+                        </div>
+                        <div class="post-option" id="mood-option">
+                            <i class="fas fa-smile"></i><span>Mood</span>
+                        </div>
+                        <div class="post-option" id="time-capsule-option">
+                            <i class="fas fa-clock"></i><span>Time Capsule</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Mood Selector (initially hidden) -->
+                    <div class="mood-selector" id="mood-selector" style="display: none;">
+                        <label for="mood">Mood:</label>
+                        <select name="mood" id="mood">
+                            <option value="">How are you feeling?</option>
+                            <option value="happy">😊 Happy</option>
+                            <option value="excited">😆 Excited</option>
+                            <option value="chill">😌 Chill</option>
+                            <option value="inspired">💡 Inspired</option>
+                            <option value="sad">😢 Sad</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Time Capsule Selector (initially hidden) -->
+                    <div class="time-capsule-selector" id="time-capsule-selector" style="display: none;">
+                        <label for="time-capsule">Schedule Post:</label>
+                        <select name="time-capsule" id="time-capsule">
+                            <option value="">Post now</option>
+                            <option value="1h">In 1 hour</option>
+                            <option value="3h">In 3 hours</option>
+                            <option value="6h">In 6 hours</option>
+                            <option value="12h">In 12 hours</option>
+                            <option value="24h">In 24 hours</option>
+                        </select>
+                    </div>
+                    
+                    <div class="post-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i> Post
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="posts" id="posts-container">
+                {% if posts %}
+                    {% for post in posts %}
+                    <div class="post" id="post-{{ post.id }}">
+                        <div class="post-header">
+                            <a href="{{ url_for('main.user_profile', username=post.author.username) }}" class="user-profile-link">
+                                <div class="post-user">{{ post.author.username[0]|upper if post.author else 'U' }}</div>
+                                <div class="post-user-info">
+                                    <h3>{{ post.author.username if post.author else 'Unknown User' }}</h3>
+                                    <span>{{ post.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                                </div>
+                            </a>
+                            {% if post.author.id == session['user_id'] %}
+                            <div class="edit-delete-actions">
+                                <button class="edit-post-btn" data-post-id="{{ post.id }}">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="delete-post-btn" data-post-id="{{ post.id }}">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                            {% else %}
+                                <button class="follow-btn {{ 'unfollow-btn' if post.is_following else 'follow-btn' }}" 
+                                        data-user-id="{{ post.author.id if post.author else '' }}" 
+                                        style="margin-left: auto;">
+                                    {{ 'Following' if post.is_following else 'Follow' }}
+                                </button>
+                            {% endif %}
+                        </div>
+                        <div class="post-content">
+                            <p>{{ post.content }}</p>
+                            {% if post.mood %}
+                            <div class="post-mood mood-{{ post.mood }}">
+                                {% if post.mood == 'happy' %}😊 {% endif %}
+                                {% if post.mood == 'excited' %}😆 {% endif %}
+                                {% if post.mood == 'chill' %}😌 {% endif %}
+                                {% if post.mood == 'inspired' %}💡 {% endif %}
+                                {% if post.mood == 'sad' %}😢 {% endif %}
+                                {{ post.mood|capitalize }}
+                            </div>
+                            {% endif %}
+                            {% if post.media_url %}
+                                {% if post.media_url.endswith(('.mp4', '.mov', '.avi')) %}
+                                <video controls class="post-media">
+                                    <source src="{{ url_for('static', filename='uploads/images/' + post.media_url) }}" type="video/mp4">
+                                </video>
+                                {% else %}
+                                <img src="{{ url_for('static', filename='uploads/images/' + post.media_url) }}" class="post-media">
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                        <div class="post-footer">
+                            <div class="post-action like-btn {% if post.is_liked %}liked{% endif %}" data-post-id="{{ post.id }}">
+                                <i class="fas fa-heart"></i> <span class="like-text">{{ 'Liked' if post.is_liked else 'Like' }}</span> <span class="like-count">{{ post.like_count() }}</span>
+                            </div>
+                            <div class="post-action comment-btn" data-post-id="{{ post.id }}">
+                                <i class="fas fa-comment"></i> Comment <span class="comment-count">{{ post.comment_count() }}</span>
+                            </div>
+                            <div class="post-action share-btn" data-post-id="{{ post.id }}">
+                                <i class="fas fa-share"></i> Share <span class="share-count">{{ post.share_count() }}</span>
+                            </div>
+                            <div class="post-action" data-post-id="{{ post.id }}">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </div>
+                            {% if post.publish_at and post.publish_at > now %}
+                            <span class="badge badge-warning" style="margin-left:10px; background:var(--warning); color:white; border-radius:12px; padding:2px 10px; font-size:0.8rem;">Pending</span>
+                            {% endif %}
+                        </div>
+<!-- Trending Posts Section -->
+<div class="sidebar-section" id="trending-posts-section">
+    <h3><i class="fas fa-fire"></i> Trending</h3>
+    <ul id="trending-posts-list" style="list-style:none; padding:0;"></ul>
+</div>
+<script>
+// Like button AJAX
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.like-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            const postId = this.getAttribute('data-post-id');
+            fetch(`/like_post/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-Token': '{{ csrf_token() }}'
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.liked !== undefined) {
+                    this.classList.toggle('liked', data.liked);
+                    this.querySelector('.like-text').textContent = data.liked ? 'Liked' : 'Like';
+                    this.querySelector('.like-count').textContent = data.likes_count;
+                }
+            });
+        });
+    });
+
+    // Search bar AJAX
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const searchResults = document.getElementById('search-results');
+    function doSearch() {
+        const q = searchInput.value.trim();
+        if (!q) { searchResults.style.display = 'none'; return; }
+        fetch(`/api/search?q=${encodeURIComponent(q)}`)
+            .then(res => res.json())
+            .then(data => {
+                let html = '';
+                if (data.users && data.users.length) {
+                    html += '<div><b>Users</b></div>';
+                    data.users.forEach(u => {
+                        html += `<div class='search-result-item user-result'><a href='/user/${u.username}'>${u.username}</a></div>`;
+                    });
+                }
+                if (data.posts && data.posts.length) {
+                    html += '<div><b>Posts</b></div>';
+                    data.posts.forEach(p => {
+                        html += `<div class='search-result-item post-result'><a href='#post-${p.id}'>${p.content.substring(0,40)}...</a></div>`;
+                    });
+                }
+                if (data.groups && data.groups.length) {
+                    html += '<div><b>Groups</b></div>';
+                    data.groups.forEach(g => {
+                        html += `<div class='search-result-item group-result'><a href='#'>${g.name}</a></div>`;
+                    });
+                }
+                if (!html) html = '<div class="no-results">No results found.</div>';
+                searchResults.innerHTML = html;
+                searchResults.style.display = 'block';
+            });
+    }
+    searchBtn.addEventListener('click', function(e) { e.preventDefault(); doSearch(); });
+    searchInput.addEventListener('input', function() { if (this.value.length > 1) doSearch(); else searchResults.style.display = 'none'; });
+    document.addEventListener('click', function(e) { if (!searchResults.contains(e.target) && e.target !== searchInput) searchResults.style.display = 'none'; });
+
+    // Trending posts (top 3 by likes)
+    fetch('/api/trending_posts').then(res => res.json()).then(data => {
+        const trendingList = document.getElementById('trending-posts-list');
+        if (data.posts && data.posts.length) {
+            trendingList.innerHTML = data.posts.map(p => `<li><a href="#post-${p.id}">${p.content.substring(0,30)}...</a> <span style='color:var(--danger);'>♥ ${p.likes}</span></li>`).join('');
+        } else {
+            trendingList.innerHTML = '<li>No trending posts yet.</li>';
+        }
+    });
+});
+</script>
+                        <div class="comments-section" id="comments-{{ post.id }}" style="display:none;">
+                            <div id="comments-list-{{ post.id }}">
+                                {% for comment in post.comments %}
+                                <div class="comment">
+                                    <a href="{{ url_for('main.user_profile', username=comment.user.username) }}" class="user-profile-link">
+                                        <strong>{{ comment.user.username }}</strong>
+                                    </a>
+                                    <p>{{ comment.content }}</p>
+                                    <span>{{ comment.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <form class="comment-form" data-post-id="{{ post.id }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                <textarea placeholder="Write a comment..." required></textarea>
+                                <button type="submit" class="btn btn-primary">Comment</button>
+                            </form>
+                        </div>
+                        {% if post.author.id == session['user_id'] %}
+                        <div class="edit-post-form" id="edit-form-{{ post.id }}">
+                            <textarea>{{ post.content }}</textarea>
+                            <div class="edit-actions">
+                                <button class="btn btn-primary save-edit-btn" data-post-id="{{ post.id }}">Save</button>
+                                <button class="btn cancel-edit-btn" data-post-id="{{ post.id }}">Cancel</button>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="empty-feed">
+                    <i class="fas fa-feather"></i>
+                    <h3>No posts yet</h3>
+                    <p>Be the first to share something with your community!</p>
+                    <p>Follow other users to see their posts in your feed.</p>
+                    <a href="{{ url_for('main.groups') }}" class="btn btn-primary">
+                        <i class="fas fa-users"></i> Discover People
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Wellness Reminder -->
+<div class="wellness-reminder" id="wellnessReminder">
+    <h3><i class="fas fa-heart"></i> Wellness Check</h3>
+    <p>You've been scrolling for a while. How about taking a short break? 😊</p>
+    <div class="wellness-actions">
+        <button class="btn" id="dismiss-wellness">I'll take a break</button>
+    </div>
+</div>
+
+<!-- Create Group Modal -->
+<div class="modal" id="createGroupModal">
+    <div class="modal-content">
+        <div class="create-group-section">
+            <h3><i class="fas fa-users"></i> Create New Group</h3>
+            <form id="create-group-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="form-group">
+                    <label for="group-name">Group Name</label>
+                    <input type="text" id="group-name" name="group-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="group-description">Description</label>
+                    <textarea id="group-description" name="group-description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="group-privacy">Privacy</label>
+                    <select id="group-privacy" name="group-privacy">
+                        <option value="public">Public</option>
+                        <option value="private">Private</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn" id="cancel-create-group">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Group</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Send Message Modal -->
+<div class="modal" id="sendMessageModal">
+    <div class="modal-content">
+        <div class="create-group-section">
+            <h3><i class="fas fa-paper-plane"></i> Send Message</h3>
+            <form id="send-message-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="form-group">
+                    <label for="message-recipient">To</label>
+                    <select id="message-recipient" required>
+                        <option value="">Select a user</option>
+                        <!-- Users will be populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message-content">Message</label>
+                    <textarea id="message-content" required placeholder="Write your message..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn" id="cancel-message">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Container -->
+<div class="notification-container" id="notification-container"></div>
+
+<script>
+// Initialize SocketIO for real-time features
+// const socket = io(); // Uncomment when you have SocketIO set up
+
+// Global variables
+let currentUserId = {{ session.user_id|tojson }};
+
+// Utility function to show notifications
+function showNotification(message, type) {
+    const notificationContainer = document.getElementById('notification-container');
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    
+    let icon = 'fa-info-circle';
+    if (type === 'success') icon = 'fa-check-circle';
+    if (type === 'error') icon = 'fa-exclamation-circle';
+    
+    notification.innerHTML = `
+        <i class="fas ${icon}"></i>
+        <span>${message}</span>
+    `;
+    
+    notificationContainer.appendChild(notification);
+    
+    // Remove notification after 5 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 5000);
+}
+
+// Post form submission with AJAX
+document.getElementById('post-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    
+    fetch('{{ url_for("main.create_post") }}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRF-Token': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Clear the form
+            this.reset();
+            
+            // Hide selectors
+            document.getElementById('mood-selector').style.display = 'none';
+            document.getElementById('time-capsule-selector').style.display = 'none';
+            
+            // Show success message
+            showNotification('Post created successfully!', 'success');
+            
+            // Reload the page to see the new post
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showNotification('Error: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while creating the post.', 'error');
+    });
+});
+
+// Media upload
+document.getElementById('media-option').addEventListener('click', () => {
+    document.getElementById('media-upload').click();
+});
+
+document.getElementById('media-upload').addEventListener('change', function(e) {
+    if (this.files.length > 0) {
+        document.querySelector('#media-option span').textContent = this.files[0].name;
+    }
+});
+
+// Mood selector toggle
+document.getElementById('mood-option').addEventListener('click', () => {
+    const moodSelector = document.getElementById('mood-selector');
+    moodSelector.style.display = moodSelector.style.display === 'none' ? 'flex' : 'none';
+});
+
+// Time capsule selector toggle
+document.getElementById('time-capsule-option').addEventListener('click', () => {
+    const timeCapsuleSelector = document.getElementById('time-capsule-selector');
+    timeCapsuleSelector.style.display = timeCapsuleSelector.style.display === 'none' ? 'flex' : 'none';
+});
+
+// Like functionality - FIXED
+function likePost(postId) {
+    fetch(`/like_post/${postId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.error) {
+            showNotification(data.error, 'error');
+            return;
+        }
+        
+        const likeBtn = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
+        const likeCount = likeBtn.querySelector('.like-count');
+        
+        likeCount.textContent = data.likes_count;
+        if (data.liked) {
+            likeBtn.classList.add('liked');
+        } else {
+            likeBtn.classList.remove('liked');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while liking the post.', 'error');
+    });
+}
+
+// Toggle comments
+document.querySelectorAll('.comment-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const comments = document.getElementById(`comments-${postId}`);
+        comments.style.display = comments.style.display === 'none' ? 'block' : 'none';
+    });
+});
+
+// Add comment
+document.querySelectorAll('.comment-form').forEach(form => {
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const postId = this.dataset.postId;
+        const content = this.querySelector('textarea').value;
+        if (!content) return;
+        
+        fetch(`/add_comment/${postId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: `content=${encodeURIComponent(content)}`
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const commentsList = document.getElementById(`comments-list-${postId}`);
+                const newComment = document.createElement('div');
+                newComment.className = 'comment';
+                newComment.innerHTML = `
+                    <a href="/user/${data.comment.username}" class="user-profile-link">
+                        <strong>${data.comment.username}</strong>
+                    </a>
+                    <p>${data.comment.content}</p>
+                    <span>Just now</span>
+                `;
+                commentsList.appendChild(newComment);
+                this.querySelector('textarea').value = '';
+                const count = document.querySelector(`.comment-btn[data-post-id="${postId}"] .comment-count`);
+                count.textContent = parseInt(count.textContent) + 1;
+            } else {
+                showNotification('Error adding comment', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while adding the comment.', 'error');
+        });
+    });
+});
+
+// Share functionality - FIXED
+function sharePost(postId) {
+    fetch(`/share_post/${postId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            const shareBtn = document.querySelector(`.share-btn[data-post-id="${postId}"]`);
+            const shareCount = shareBtn.querySelector('.share-count');
+            
+            shareCount.textContent = data.shares_count;
+            showNotification('Post shared successfully!', 'success');
+        } else {
+            showNotification(data.error || 'Error sharing post', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while sharing the post.', 'error');
+    });
+}
+
+// Follow functionality
+document.querySelectorAll('.follow-btn, .unfollow-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const userId = this.dataset.userId;
+        if (!userId) return;
+        
+        fetch(`/follow_user/${userId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (data.action === 'followed') {
+                    this.textContent = 'Following';
+                    this.classList.add('unfollow-btn');
+                    this.classList.remove('follow-btn');
+                    showNotification('You are now following this user', 'success');
+                } else {
+                    this.textContent = 'Follow';
+                    this.classList.add('follow-btn');
+                    this.classList.remove('unfollow-btn');
+                    showNotification('You have unfollowed this user', 'success');
+                }
+            } else {
+                showNotification(data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while following the user.', 'error');
+        });
+    });
+});
+
+// Edit post functionality
+document.querySelectorAll('.edit-post-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const postElement = document.getElementById(`post-${postId}`);
+        const postContent = postElement.querySelector('.post-content');
+        const editForm = document.getElementById(`edit-form-${postId}`);
+        
+        postContent.style.display = 'none';
+        editForm.style.display = 'block';
+    });
+});
+
+// Save edit functionality
+document.querySelectorAll('.save-edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const editForm = document.getElementById(`edit-form-${postId}`);
+        const newContent = editForm.querySelector('textarea').value;
+        
+        if (!newContent.trim()) {
+            showNotification('Post content cannot be empty', 'error');
+            return;
+        }
+        
+        fetch(`/edit_post/${postId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: `content=${encodeURIComponent(newContent)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const postElement = document.getElementById(`post-${postId}`);
+                const postContent = postElement.querySelector('.post-content');
+                
+                postContent.querySelector('p').textContent = newContent;
+                postContent.style.display = 'block';
+                editForm.style.display = 'none';
+                
+                showNotification('Post updated successfully', 'success');
+            } else {
+                showNotification('Error updating post: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while updating the post.', 'error');
+        });
+    });
+});
+
+// Cancel edit functionality
+document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const postElement = document.getElementById(`post-${postId}`);
+        const postContent = postElement.querySelector('.post-content');
+        const editForm = document.getElementById(`edit-form-${postId}`);
+        
+        postContent.style.display = 'block';
+        editForm.style.display = 'none';
+    });
+});
+
+// Delete post functionality
+document.querySelectorAll('.delete-post-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        
+        if (confirm('Are you sure you want to delete this post?')) {
+            fetch(`/delete_post/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById(`post-${postId}`).remove();
+                    showNotification('Post deleted successfully', 'success');
+                    
+                    // If no posts left, show empty message
+                    if (document.querySelectorAll('.post').length === 0) {
+                        const postsContainer = document.querySelector('.posts');
+                        postsContainer.innerHTML = `
+                            <div class="empty-feed">
+                                <i class="fas fa-feather"></i>
+                                <h3>No posts yet</h3>
+                                <p>Be the first to share something with your community!</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    showNotification('Error deleting post: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('An error occurred while deleting the post.', 'error');
+            });
+        }
+    });
+});
+
+// Search functionality
+document.getElementById('search-btn').addEventListener('click', performSearch);
+document.getElementById('search-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        performSearch();
+    }
+});
+
+function performSearch() {
+    const query = document.getElementById('search-input').value.trim();
+    if (!query) return;
+    
+    fetch(`/api/search?q=${encodeURIComponent(query)}`)
+    .then(response => response.json())
+    .then(data => {
+        displaySearchResults(data);
+    })
+    .catch(error => {
+        console.error('Search error:', error);
+        showNotification('An error occurred while searching.', 'error');
+    });
+}
+
+function displaySearchResults(results) {
+    const resultsContainer = document.getElementById('search-results');
+    resultsContainer.innerHTML = '';
+    
+    if (results.users.length === 0 && results.posts.length === 0 && results.groups.length === 0) {
+        resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
+    } else {
+        // Add users
+        results.users.forEach(user => {
+            const div = document.createElement('div');
+            div.className = 'search-result-item user-result';
+            div.innerHTML = `
+                <div class="user-avatar">${user.username[0].toUpperCase()}</div>
+                <div>
+                    <div class="user-name">${user.username}</div>
+                    <div class="user-type">User</div>
+                </div>
+            `;
+            div.addEventListener('click', () => {
+                window.location.href = `/user/${user.username}`;
+                resultsContainer.style.display = 'none';
+            });
+            resultsContainer.appendChild(div);
+        });
+        
+        // Add posts
+        results.posts.forEach(post => {
+            const div = document.createElement('div');
+            div.className = 'search-result-item post-result';
+            div.innerHTML = `
+                <i class="fas fa-file-alt"></i>
+                <div>
+                    <div class="post-content">${post.content.substring(0, 50)}...</div>
+                    <div class="post-type">Post by ${post.author_username}</div>
+                </div>
+            `;
+            div.addEventListener('click', () => {
+                // Scroll to post
+                const postElement = document.getElementById(`post-${post.id}`);
+                if (postElement) {
+                    postElement.scrollIntoView({ behavior: 'smooth' });
+                    postElement.classList.add('new-content');
+                    setTimeout(() => postElement.classList.remove('new-content'), 2000);
+                }
+                resultsContainer.style.display = 'none';
+            });
+            resultsContainer.appendChild(div);
+        });
+        
+        // Add groups
+        results.groups.forEach(group => {
+            const div = document.createElement('div');
+            div.className = 'search-result-item group-result';
+            div.innerHTML = `
+                <i class="fas fa-users"></i>
+                <div>
+                    <div class="group-name">${group.name}</div>
+                    <div class="group-type">Group • ${group.member_count} members</div>
+                </div>
+            `;
+            div.addEventListener('click', () => {
+                window.location.href = `/groups#group-${group.id}`;
+                resultsContainer.style.display = 'none';
+            });
+            resultsContainer.appendChild(div);
+        });
+    }
+    
+    resultsContainer.style.display = 'block';
+}
+
+// Hide search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-container')) {
+        document.getElementById('search-results').style.display = 'none';
+    }
+});
+
+// Group management
+document.getElementById('discover-groups').addEventListener('click', (e) => {
+    e.preventDefault();
+    window.location.href = '/groups';
+});
+
+// Create group modal
+document.getElementById('create-group-btn').addEventListener('click', () => {
+    document.getElementById('createGroupModal').style.display = 'block';
+});
+
+document.getElementById('cancel-create-group').addEventListener('click', () => {
+    document.getElementById('createGroupModal').style.display = 'none';
+});
+
+document.getElementById('create-group-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const groupName = document.getElementById('group-name').value;
+    const groupDescription = document.getElementById('group-description').value;
+    const groupPrivacy = document.getElementById('group-privacy').value;
+    
+    fetch('/create_group', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token() }}'
+        },
+        body: JSON.stringify({
+            name: groupName,
+            description: groupDescription,
+            privacy: groupPrivacy
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('createGroupModal').style.display = 'none';
+            showNotification(`Group "${groupName}" created successfully!`, 'success');
+            loadUserGroups();
+        } else {
+            showNotification('Error creating group: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error creating group:', error);
+        showNotification('Error creating group. Please try again.', 'error');
+    });
+});
+
+// Load online users
+function loadOnlineUsers() {
+    fetch('/api/online_users')
+    .then(response => response.json())
+    .then(data => {
+        const onlineUsersList = document.getElementById('online-users-list');
+        onlineUsersList.innerHTML = '';
+        
+        if (data.users && data.users.length > 0) {
+            data.users.forEach(user => {
+                const userElement = document.createElement('div');
+                userElement.className = 'user-item';
+                userElement.innerHTML = `
+                    <div class="user-avatar">${user.username[0].toUpperCase()}</div>
+                    <div class="user-info'>
+                        <div class="user-name">${user.username}</div>
+                        <div class="user-status">${user.is_online ? 'Online <span class="online-status"></span>' : 'Offline <span class="offline-status"></span>'}</div>
+                    </div>
+                    <a href="#" class="start-chat" data-user-id="${user.id}" title="Start Chat">
+                        <i class="fas fa-comment-dots"></i>
+                    </a>
+                `;
+                
+                onlineUsersList.appendChild(userElement);
+                
+                // Add event listener for chat
+                userElement.querySelector('.start-chat').addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openChatWithUser(user.id, user.username);
+                });
+            });
+        } else {
+            onlineUsersList.innerHTML = '<p>No users online</p>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading online users:', error);
+    });
+}
+
+// Load user's groups
+function loadUserGroups() {
+    fetch('/api/user_groups')
+    .then(response => response.json())
+    .then(data => {
+        const userGroupsList = document.getElementById('user-groups-list');
+        userGroupsList.innerHTML = '';
+        
+        if (data.groups && data.groups.length > 0) {
+            data.groups.forEach(group => {
+                const groupElement = document.createElement('div');
+                groupElement.className = 'group-card';
+                
+                groupElement.innerHTML = `
+                    <div class="group-header">
+                        <h4>${group.name}</h4>
+                        <div class="group-actions">
+                            <button class="btn btn-primary view-group-btn" data-group-id="${group.id}">View</button>
+                            <button class="btn leave-group-btn" data-group-id="${group.id}">Leave</button>
+                        </div>
+                    </div>
+                    <p class="group-members">${group.member_count} members</p>
+                `;
+                
+                userGroupsList.appendChild(groupElement);
+                
+                // Add event listeners
+                groupElement.querySelector('.view-group-btn').addEventListener('click', function() {
+                    window.location.href = `/groups#group-${group.id}`;
+                });
+                
+                groupElement.querySelector('.leave-group-btn').addEventListener('click', function() {
+                    leaveGroup(group.id);
+                });
+            });
+        } else {
+            userGroupsList.innerHTML = '<p>You are not a member of any groups</p>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading user groups:', error);
+    });
+}
+
+// Leave group function
+function leaveGroup(groupId) {
+    if (confirm('Are you sure you want to leave this group?')) {
+        fetch(`/leave_group/${groupId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('You have left the group', 'success');
+                loadUserGroups();
+            } else {
+                showNotification('Error leaving group: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error leaving group:', error);
+            showNotification('Error leaving group. Please try again.', 'error');
+        });
+    }
+}
+
+// Open chat with user
+function openChatWithUser(userId, username) {
+    // Populate recipient select
+    const recipientSelect = document.getElementById('message-recipient');
+    recipientSelect.innerHTML = `<option value="${userId}">${username}</option>`;
+    
+    document.getElementById('sendMessageModal').style.display = 'block';
+}
+
+// Send message modal
+document.getElementById('cancel-message').addEventListener('click', () => {
+    document.getElementById('sendMessageModal').style.display = 'none';
+});
+
+document.getElementById('send-message-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const recipient = document.getElementById('message-recipient').value;
+    const content = document.getElementById('message-content').value;
+    
+    if (!recipient || !content) {
+        showNotification('Please select a recipient and write a message', 'error');
+        return;
+    }
+    
+    // In a real app, you would send this to your server
+    showNotification(`Message would be sent to user ID ${recipient} with content: ${content}`, 'info');
+    document.getElementById('sendMessageModal').style.display = 'none';
+});
+
+// Remove Send button from all posts
+document.addEventListener('DOMContentLoaded', function() {
+    // Remove Send button from existing posts
+    document.querySelectorAll('.post-footer .post-action:nth-child(4)').forEach(btn => {
+        btn.remove();
+    });
+});
+
+// Wellness reminder
+document.addEventListener('DOMContentLoaded', function() {
+    const wellnessReminder = document.getElementById('wellnessReminder');
+    const dismissBtn = document.getElementById('dismiss-wellness');
+
+    // Show reminder after 30 seconds for testing (normally would be longer)
+    setTimeout(() => {
+        wellnessReminder.classList.add('show');
+    }, 30000);
+
+    // Dismiss button functionality
+    dismissBtn.addEventListener('click', () => {
+        wellnessReminder.classList.remove('show');
+    });
+
+    // Track inactivity
+    let inactivityTimer;
+    const resetTimer = () => {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(() => {
+            wellnessReminder.classList.add('show');
+        }, 300000); // 5 minutes
+    };
+    
+    window.addEventListener('load', resetTimer);
+    document.addEventListener('mousemove', resetTimer);
+    document.addEventListener('keypress', resetTimer);
+    document.addEventListener('scroll', resetTimer);
+
+    // Load online users and groups
+    loadOnlineUsers();
+    loadUserGroups();
+
+    // Mood filter functionality
+    document.querySelectorAll('.mood-list a').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const mood = this.dataset.mood;
+            
+            if (mood) {
+                filterPostsByMood(mood);
+            } else if (this.id === 'show-all-posts') {
+                showAllPosts();
+            }
+        });
+    });
+});
+
+// Filter posts by mood
+function filterPostsByMood(mood) {
+    document.querySelectorAll('.post').forEach(post => {
+        const hasMood = post.querySelector('.post-mood');
+        if (hasMood && hasMood.classList.contains(`mood-${mood}`)) {
+            post.style.display = 'block';
+        } else {
+            post.style.display = 'none';
+        }
+    });
+}
+
+// Show all posts
+function showAllPosts() {
+    document.querySelectorAll('.post').forEach(post => {
+        post.style.display = 'block';
+    });
+}
+
+// Initialize SocketIO connection
+// socket.on('connect', function() {
+//     console.log('Connected to server');
+//     // Join user's personal room
+//     socket.emit('join_user_room', { user_id: currentUserId });
+// });
+
+// socket.on('disconnect', function() {
+//     console.log('Disconnected from server');
+// });
+</script>
+{% endblock %}

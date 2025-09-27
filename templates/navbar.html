@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Connectify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        /* ---------------- Navbar styles ---------------- */
+        .navbar {
+            background-color: #4361ee;
+            color: white;
+            padding: 0.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1rem;
+        }
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-search input {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px 0 0 20px;
+            width: 200px;
+        }
+        .nav-search button {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0 20px 20px 0;
+            background-color: #3a0ca3;
+            color: white;
+            cursor: pointer;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+        }
+        .nav-link {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        .nav-link:hover { color: white; }
+        .nav-link i { font-size: 1.2rem; margin-bottom: 0.25rem; }
+        .nav-user { position: relative; }
+        .user-dropdown { display: flex; align-items: center; cursor: pointer; gap: 0.5rem; padding: 0.5rem; border-radius: 20px; }
+        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background-color: white; color: #4361ee; display: flex; justify-content: center; align-items: center; font-weight: bold; }
+        .dropdown-menu { display: none; position: absolute; top: 100%; right: 0; background: white; width: 180px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.15); padding: 0.5rem 0; }
+        .user-dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; text-decoration: none; color: #333; }
+        .dropdown-item:hover { background-color: #f1f1f1; }
+        .dropdown-divider { height: 1px; background: #e0e0e0; margin: 0.5rem 0; }
+
+        /* ---------------- Messages layout ---------------- */
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .messages-container { display: flex; gap: 2rem; flex-wrap: wrap; }
+        .conversations-list { flex: 1 1 250px; border: 1px solid #ccc; border-radius: 8px; padding: 1rem; height: 500px; overflow-y: auto; }
+        .conversation { display: flex; gap: 0.75rem; padding: 0.5rem 0; cursor: pointer; border-bottom: 1px solid #eee; }
+        .conversation:last-child { border-bottom: none; }
+        .conversation .avatar { width: 40px; height: 40px; border-radius: 50%; background-color: #4361ee; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; }
+        .conversation-info h4 { margin: 0; font-size: 0.9rem; }
+        .conversation-info p { margin: 0; font-size: 0.8rem; color: #555; }
+        .message-thread { flex: 2 1 600px; border: 1px solid #ccc; border-radius: 8px; display: flex; flex-direction: column; }
+        .message-header { background-color: #f1f1f1; padding: 1rem; border-bottom: 1px solid #ccc; }
+        .messages { flex: 1; padding: 1rem; overflow-y: auto; }
+        .message { margin-bottom: 0.75rem; max-width: 70%; padding: 0.5rem 1rem; border-radius: 15px; position: relative; }
+        .message.sent { background-color: #4361ee; color: white; margin-left: auto; }
+        .message.received { background-color: #e0e0e0; color: black; margin-right: auto; }
+        .message .time { font-size: 0.7rem; display: block; margin-top: 0.25rem; }
+        .message-input { display: flex; gap: 0.5rem; padding: 1rem; border-top: 1px solid #ccc; }
+        .message-input textarea { flex: 1; padding: 0.5rem; border-radius: 10px; border: 1px solid #ccc; resize: none; }
+        .message-input button { padding: 0.5rem 1rem; border-radius: 10px; border: none; background-color: #4361ee; color: white; cursor: pointer; }
+        @media (max-width: 768px) {
+            .messages-container { flex-direction: column; }
+            .conversations-list, .message-thread { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ---------------- Navbar ---------------- -->
+    <nav class="navbar"> 
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="{{ url_for('main.feed') }}" class="nav-logo">
+                    <i class="fas fa-globe-americas"></i>
+                    Connectify
+                </a>
+            </div>
+            <div class="nav-search">
+                <input type="text" placeholder="Search Connectify..." class="search-input">
+                <button class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('main.feed') }}" class="nav-link"><i class="fas fa-home"></i><span>Home</span></a>
+                <a href="{{ url_for('main.profile') }}" class="nav-link"><i class="fas fa-user"></i><span>Profile</span></a>
+                <a href="{{ url_for('main.messages') }}" class="nav-link"><i class="fas fa-envelope"></i><span>Messages</span></a>
+                <a href="{{ url_for('main.notifications') }}" class="nav-link"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="{{ url_for('main.groups') }}" class="nav-link"><i class="fas fa-users"></i><span>Groups</span></a>
+            </div>
+            <div class="nav-user">
+                <div class="user-dropdown">
+                    <div class="user-avatar">{{ session.username[0]|upper if session.username else 'U' }}</div>
+                    <span class="username">{{ session.username }}</span>
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu">
+                        <a href="{{ url_for('main.profile') }}" class="dropdown-item"><i class="fas fa-user"></i> Your Profile</a>
+                        <a href="#" class="dropdown-item"><i class="fas fa-cog"></i> Settings</a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ url_for('main.logout') }}" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Log Out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ---------------- Messages ---------------- -->
+    <div class="container">
+        <h2>Messages</h2>
+        <div class="messages-container">
+            <div class="conversations-list">
+                <h3>Conversations</h3>
+                <div class="conversation">
+                    <div class="avatar">JD</div>
+                    <div class="conversation-info">
+                        <h4>John Doe</h4>
+                        <p>Hey there! How are you?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="message-thread">
+                <div class="message-header"><h3>John Doe</h3></div>
+                <div class="messages">
+                    <div class="message received">
+                        <p>Hey there! How are you?</p>
+                        <span class="time">10:30 AM</span>
+                    </div>
+                    <div class="message sent">
+                        <p>I'm good, thanks! How about you?</p>
+                        <span class="time">10:32 AM</span>
+                    </div>
+                </div>
+                <div class="message-input">
+                    <textarea placeholder="Type a message..."></textarea>
+                    <button>Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Active nav link
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.nav-link').forEach(link => {
+                if(link.getAttribute('href') === currentPath) link.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

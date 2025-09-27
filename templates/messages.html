@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Connectify</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <style>
+        /* Add the CSS styles from the previous implementation here */
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    
+    <div class="container">
+        <h2>Messages</h2>
+        <div class="messages-container">
+            <div class="conversations-list">
+                <h3 style="padding: 15px; margin: 0; border-bottom: 1px solid #e0e0e0;">Conversations</h3>
+                {% if chat_users %}
+                    {% for chat in chat_users %}
+                    <div class="conversation" data-user-id="{{ chat.user.id }}" data-user-name="{{ chat.user.username }}">
+                        <div class="avatar">{{ chat.user.username[0]|upper }}</div>
+                        <div class="conversation-info">
+                            <h4>{{ chat.user.username }}</h4>
+                            <p>{{ chat.last_message }}</p>
+                        </div>
+                        <span class="unread-count" id="unread-{{ chat.user.id }}" style="display: none;">0</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="padding: 15px; color: #888;">No conversations yet</p>
+                {% endif %}
+            </div>
+            
+            <div class="message-thread">
+                <div class="message-header">
+                    <h3 id="chat-username">Select a conversation</h3>
+                </div>
+                
+                <div class="messages" id="chat-messages">
+                    <div class="no-conversation" id="no-conversation">
+                        Select a conversation to start chatting
+                    </div>
+                </div>
+                
+                <div class="typing-indicator" id="typing-indicator" style="display: none;"></div>
+                
+                <div class="message-input" id="message-input-container" style="display: none;">
+                    <textarea id="message-input" placeholder="Type a message..."></textarea>
+                    <button id="send-btn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        const userId = {{ session['user_id'] }};
+        let currentReceiverId = null;
+        let currentReceiverName = null;
+        let isTyping = false;
+        let typingTimer = null;
+        
+        // Join user's room
+        socket.on('connect', function() {
+            console.log('Connected to server');
+            socket.emit('join', { user_id: userId });
+        });
+        
+        // Handle received messages
+        socket.on('receive_message', function(data) {
+            // Check if message is for current conversation
+            if (currentReceiverId && (data.sender_id == currentReceiverId || data.sender_id == userId)) {
+                addMessageToChat(data.content, data.sender_id, data.timestamp, data.sender_id == userId);
+            }
+            
+            // Update unread count if not in current conversation
+            if (!currentReceiverId || data.sender_id != currentReceiverId) {
+                updateUnreadCount(data.sender_id);
+            }
+            
+            // Update conversation list with last message
+            updateConversationLastMessage(data.sender_id, data.content, data.timestamp);
+        });
+        
+        // Handle typing indicators
+        socket.on('typing', function(data) {
+            if (data.receiver_id == userId && data.sender_id == currentReceiverId) {
+                showTypingIndicator(data.sender_name);
+            }
+        });
+        
+        socket.on('stop_typing', function(data) {
+            if (data.receiver_id == userId && data.sender_id == currentReceiverId) {
+                hideTypingIndicator();
+            }
+        });
+        
+        // Handle message read receipts
+        socket.on('message_read', function(data) {
+            // Update UI to show messages as read if needed
+            if (data.sender_id == userId && data.receiver_id == currentReceiverId) {
+                markMessagesAsRead();
+            }
+        });
+        
+        // Send message function
+        function sendMessage() {
+            const messageInput = document.getElementById('message-input');
+            const content = messageInput.value.trim();
+            
+            if (content && currentReceiverId) {
+                socket.emit('send_message', {
+                    content: content,
+                    sender_id: userId,
+                    receiver_id: currentReceiverId
+                });
+                
+                // Clear input
+                messageInput.value = '';
+                
+                // Stop typing indicator
+                clearTimeout(typingTimer);
+                isTyping = false;
+                socket.emit('stop_typing', {
+                    sender_id: userId,
+                    sender_name: 'You',
+                    receiver_id: currentReceiverId
+                });
+            }
+        }
+        
+        // Add message to chat UI
+        function addMessageToChat(content, senderId, timestamp, isOwnMessage) {
+            // Hide no conversation message if it's visible
+            document.getElementById('no-conversation').style.display = 'none';
+            
+            const chatMessages = document.getElementById('chat-messages');
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${isOwnMessage ? 'sent' : 'received'}`;
+            
+            messageElement.innerHTML = `
+                <p>${content}</p>
+                <span class="time">${formatTime(timestamp)}</span>
+            `;
+            
+            chatMessages.appendChild(messageElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Emit read receipt if message is received
+            if (!isOwnMessage) {
+                socket.emit('message_read', {
+                    sender_id: senderId,
+                    receiver_id: userId
+                });
+                
+                // Reset unread count for this conversation
+                document.getElementById(`unread-${senderId}`).style.display = 'none';
+            }
+        }
+        
+        // Format time for display
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+        
+        // Update unread count for a conversation
+        function updateUnreadCount(senderId) {
+            const unreadElement = document.getElementById(`unread-${senderId}`);
+            if (unreadElement) {
+                let count = parseInt(unreadElement.textContent) || 0;
+                count++;
+                unreadElement.textContent = count;
+                unreadElement.style.display = 'flex';
+            }
+        }
+        
+        // Update conversation list with last message
+        function updateConversationLastMessage(userId, message, timestamp) {
+            const conversation = document.querySelector(`.conversation[data-user-id="${userId}"]`);
+            if (conversation) {
+                const messageElement = conversation.querySelector('p');
+                messageElement.textContent = message;
+                
+                // You could also update the timestamp if needed
+            }
+        }
+        
+        // Show typing indicator
+        function showTypingIndicator(senderName) {
+            const indicator = document.getElementById('typing-indicator');
+            indicator.textContent = `${senderName} is typing...`;
+            indicator.style.display = 'block';
+            
+            // Auto hide after 3 seconds
+            setTimeout(() => {
+                hideTypingIndicator();
+            }, 3000);
+        }
+        
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            document.getElementById('typing-indicator').style.display = 'none';
+        }
+        
+        // Mark messages as read in UI
+        function markMessagesAsRead() {
+            // Implementation depends on how you track read status in UI
+            // This might involve adding a visual indicator to messages
+        }
+        
+        // Load conversation history
+        function loadConversationHistory(receiverId) {
+            // Show loading state
+            document.getElementById('chat-messages').innerHTML = '<div class="no-conversation">Loading messages...</div>';
+            
+            // Make API call to get message history
+            fetch(`/api/messages/${receiverId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(messages => {
+                    const chatMessages = document.getElementById('chat-messages');
+                    chatMessages.innerHTML = '';
+                    
+                    if (messages.length === 0) {
+                        chatMessages.innerHTML = '<div class="no-conversation">No messages yet. Start the conversation!</div>';
+                    } else {
+                        messages.forEach(message => {
+                            addMessageToChat(
+                                message.content, 
+                                message.sender_id, 
+                                message.timestamp, 
+                                message.sender_id == userId
+                            );
+                        });
+                    }
+                    
+                    // Show message input
+                    document.getElementById('message-input-container').style.display = 'flex';
+                    
+                    // Reset unread count for this conversation
+                    document.getElementById(`unread-${receiverId}`).style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Error loading messages:', error);
+                    document.getElementById('chat-messages').innerHTML = '<div class="no-conversation">Error loading messages</div>';
+                });
+        }
+        
+        // Handle typing events
+        function handleTyping() {
+            if (!isTyping) {
+                isTyping = true;
+                socket.emit('typing', {
+                    sender_id: userId,
+                    sender_name: 'You',
+                    receiver_id: currentReceiverId
+                });
+            }
+            
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(() => {
+                isTyping = false;
+                socket.emit('stop_typing', {
+                    sender_id: userId,
+                    sender_name: 'You',
+                    receiver_id: currentReceiverId
+                });
+            }, 1000);
+        }
+        
+        // Event listeners
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        
+        document.getElementById('message-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            } else {
+                handleTyping();
+            }
+        });
+        
+        // Conversation click handlers
+        document.querySelectorAll('.conversation').forEach(conv => {
+            conv.addEventListener('click', function() {
+                // Remove active class from all conversations
+                document.querySelectorAll('.conversation').forEach(c => {
+                    c.classList.remove('active');
+                });
+                
+                // Add active class to clicked conversation
+                this.classList.add('active');
+                
+                // Update current receiver
+                currentReceiverId = this.dataset.userId;
+                currentReceiverName = this.dataset.userName;
+                
+                // Update chat header
+                document.getElementById('chat-username').textContent = this.querySelector('h4').textContent;
+                
+                // Load conversation history
+                loadConversationHistory(currentReceiverId);
+            });
+        });
+        
+        // Initialize with first conversation if available
+        const firstConversation = document.querySelector('.conversation');
+        if (firstConversation) {
+            firstConversation.click();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome to Connectify - Connect with Friends{% endblock %}
+
+{% block content %}
+<div class="landing-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="gradient-text">Connect</span> with Friends, 
+                <span class="gradient-text">Share</span> Your World
+            </h1>
+            <p class="hero-subtitle">
+                Join Connectify - the social platform where you can share moments, 
+                express yourself, and stay connected with your community.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('main.signup') }}" class="btn btn-primary btn-large">
+                    <i class="fas fa-user-plus"></i> Get Started
+                </a>
+                <a href="{{ url_for('main.login') }}" class="btn btn-outline btn-large">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="floating-cards">
+                <div class="card card-1">
+                    <div class="card-header">
+                        <div class="user-avatar">JD</div>
+                        <div class="user-info">
+                            <strong>John Doe</strong>
+                            <span>2 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        Just visited the most amazing place! 🌄 #Travel #Adventure
+                    </div>
+                    <div class="card-reactions">
+                        <span><i class="fas fa-heart"></i> 42</span>
+                        <span><i class="fas fa-comment"></i> 8</span>
+                    </div>
+                </div>
+                <div class="card card-2">
+                    <div class="card-header">
+                        <div class="user-avatar">SA</div>
+                        <div class="user-info">
+                            <strong>Sarah A.</strong>
+                            <span>5 hours ago</span>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        Feeling creative today! Working on a new art project 🎨
+                    </div>
+                    <div class="card-reactions">
+                        <span><i class="fas fa-heart"></i> 28</span>
+                        <span><i class="fas fa-comment"></i> 3</span>
+                    </div>
+                </div>
+                <div class="card card-3">
+                    <div class="card-header">
+                        <div class="user-avatar">MJ</div>
+                        <div class="user-info">
+                            <strong>Mike J.</strong>
+                            <span>Yesterday</span>
+                        </div>
+                    </div>
+                    <div class="card-content">
+                        Best coffee shop in town! ☕ #SundayVibes
+                    </div>
+                    <div class="card-reactions">
+                        <span><i class="fas fa-heart"></i> 15</span>
+                        <span><i class="fas fa-comment"></i> 2</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <h2 class="section-title">Why Choose Connectify?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>Time Capsules</h3>
+                <p>Create posts that unlock at a future date and surprise your future self or friends.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-smile"></i>
+                </div>
+                <h3>Mood-based Sharing</h3>
+                <p>Express your current mood and filter content based on how you're feeling.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>Interest Groups</h3>
+                <p>Join communities of people who share your passions and interests.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-hourglass-end"></i>
+                </div>
+                <h3>24-Hour Stories</h3>
+                <p>Share moments that disappear after a day, perfect for spontaneous updates.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h3>Scheduled Messages</h3>
+                <p>Plan your communications and send messages at the perfect time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h3>Wellness Reminders</h3>
+                <p>Stay mindful of your social media usage with gentle wellness prompts.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <h2 class="section-title">What Our Users Say</h2>
+        <div class="testimonials-container">
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    "Connectify changed how I stay in touch with friends. The time capsule feature is genius!"
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">EM</div>
+                    <div class="author-info">
+                        <strong>Emma M.</strong>
+                        <span>Photographer</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    "I love how I can filter content based on my mood. It's exactly what I needed!"
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">DR</div>
+                    <div class="author-info">
+                        <strong>David R.</strong>
+                        <span>Graphic Designer</span>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial">
+                <div class="testimonial-content">
+                    "The groups feature helped me find an amazing community of book lovers!"
+                </div>
+                <div class="testimonial-author">
+                    <div class="author-avatar">SL</div>
+                    <div class="author-info">
+                        <strong>Sophia L.</strong>
+                        <span>Writer</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Join Our Community?</h2>
+            <p>Sign up today and start connecting in a whole new way</p>
+            <a href="{{ url_for('main.signup') }}" class="btn btn-primary btn-large">
+                Create Your Account
+            </a>
+        </div>
+    </section>
+</div>
+
+<style>
+.landing-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Hero Section */
+.hero-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4rem 0;
+    gap: 3rem;
+}
+
+.hero-content {
+    flex: 1;
+    max-width: 500px;
+}
+
+.hero-title {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    color: var(--dark);
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--gray-600);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-large {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+.hero-visual {
+    flex: 1;
+    position: relative;
+    min-height: 400px;
+}
+
+.floating-cards {
+    position: relative;
+    height: 400px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.2rem;
+    box-shadow: var(--shadow-lg);
+    position: absolute;
+    width: 280px;
+    transition: transform 0.3s ease;
+}
+
+.card-1 {
+    top: 0;
+    left: 0;
+    transform: rotate(-5deg);
+    z-index: 3;
+}
+
+.card-2 {
+    top: 40px;
+    left: 160px;
+    transform: rotate(2deg);
+    z-index: 2;
+}
+
+.card-3 {
+    top: 80px;
+    left: 320px;
+    transform: rotate(3deg);
+    z-index: 1;
+}
+
+.card:hover {
+    transform: translateY(-5px) rotate(0deg);
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    margin-right: 0.75rem;
+}
+
+.user-info strong {
+    display: block;
+    font-size: 0.9rem;
+}
+
+.user-info span {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+}
+
+.card-content {
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.card-reactions {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.9rem;
+    color: var(--gray-500);
+}
+
+.card-reactions i {
+    margin-right: 0.3rem;
+    color: var(--accent);
+}
+
+/* Features Section */
+.features-section {
+    padding: 6rem 0;
+    background-color: var(--gray-100);
+    border-radius: 20px;
+    margin: 4rem 0;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 3rem;
+    color: var(--dark);
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.feature-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.feature-icon {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    color: white;
+    font-size: 1.8rem;
+}
+
+.feature-card h3 {
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    color: var(--dark);
+}
+
+.feature-card p {
+    color: var(--gray-600);
+    line-height: 1.6;
+}
+
+/* Testimonials Section */
+.testimonials-section {
+    padding: 6rem 0;
+}
+
+.testimonials-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.testimonial {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    border-top: 4px solid var(--primary);
+}
+
+.testimonial-content {
+    font-style: italic;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    color: var(--gray-700);
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    margin-right: 1rem;
+}
+
+.author-info strong {
+    display: block;
+}
+
+.author-info span {
+    font-size: 0.9rem;
+    color: var(--gray-500);
+}
+
+/* CTA Section */
+.cta-section {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    padding: 5rem 2rem;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    margin: 4rem 0;
+}
+
+.cta-content h2 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+.cta-content p {
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+    opacity: 0.9;
+}
+
+/* Responsive Design */
+@media (max-width: 900px) {
+    .hero-section {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .hero-title {
+        font-size: 2.8rem;
+    }
+    
+    .hero-actions {
+        justify-content: center;
+    }
+    
+    .floating-cards {
+        height: 300px;
+        margin-top: 3rem;
+    }
+    
+    .card {
+        width: 220px;
+    }
+    
+    .card-2 {
+        left: 120px;
+    }
+    
+    .card-3 {
+        left: 240px;
+    }
+}
+
+@media (max-width: 600px) {
+    .hero-title {
+        font-size: 2.2rem;
+    }
+    
+    .floating-cards {
+        height: 500px;
+    }
+    
+    .card {
+        position: relative;
+        margin: 1rem auto;
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .card-1, .card-2, .card-3 {
+        position: relative;
+        left: 0;
+        top: 0;
+        transform: none;
+        margin-bottom: 1.5rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .testimonials-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .hero-actions {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
