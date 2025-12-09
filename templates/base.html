@@ -11,31 +11,6 @@
     <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
 
     <style>
-        :root {
-            --primary: #4361ee;
-            --primary-dark: #3a0ca3;
-            --accent: #f72585;
-            --success: #4cc9f0;
-            --warning: #f9c74f;
-            --danger: #f94144;
-            --light: #f8f9fa;
-            --dark: #212529;
-            --gray-100: #f8f9fa;
-            --gray-200: #e9ecef;
-            --gray-300: #dee2e6;
-            --gray-400: #ced4da;
-            --gray-500: #adb5bd;
-            --gray-600: #6c757d;
-            --gray-700: #495057;
-            --gray-800: #343a40;
-            --gray-900: #212529;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 5px 10px rgba(0, 0, 0, 0.05);
-            --radius: 8px;
-            --transition: all 0.3s ease;
-        }
-
         * {
             margin: 0;
             padding: 0;
@@ -44,8 +19,9 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--gray-100);
-            color: var(--gray-900);
+            /* Use global site background variable with fallback to the previous gradient */
+            background: var(--site-bg-color, linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%));
+            color: var(--text-dark);
             line-height: 1.6;
             min-height: 100vh;
         }
@@ -59,13 +35,14 @@
 
         /* Header */
         .header {
-            background-color: white;
+            /* Use site primary gradient for the header background so it's visually prominent */
+            background: var(--primary-gradient);
+            color: white;
             box-shadow: var(--shadow-sm);
             position: sticky;
             top: 0;
             z-index: 100;
-            backdrop-filter: blur(10px);
-            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(6px);
         }
 
         .header-content {
@@ -83,7 +60,7 @@
 
         .logo-icon {
             font-size: 1.8rem;
-            color: var(--primary);
+            color: var(--primary-1);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -92,9 +69,7 @@
         .logo-text {
             font-size: 1.5rem;
             font-weight: 700;
-            background: linear-gradient(135deg, var(--primary), var(--accent));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: white;
             text-decoration: none;
         }
 
@@ -106,7 +81,7 @@
 
         .nav-links a {
             text-decoration: none;
-            color: var(--gray-700);
+            color: rgba(255,255,255,0.95);
             font-weight: 500;
             display: flex;
             align-items: center;
@@ -117,8 +92,8 @@
         }
 
         .nav-links a:hover, .nav-links a.active {
-            background-color: var(--gray-100);
-            color: var(--primary);
+            background-color: rgba(255,255,255,0.08);
+            color: white;
         }
 
         .user-actions {
@@ -204,12 +179,12 @@
         }
 
         .btn-primary {
-            background-color: var(--primary);
+            background: var(--primary-gradient);
             color: white;
         }
 
         .btn-primary:hover {
-            background-color: var(--primary-dark);
+            filter: brightness(0.95);
             transform: translateY(-1px);
         }
 
@@ -222,6 +197,20 @@
         .btn-outline:hover {
             background-color: var(--gray-100);
         }
+
+        /* Utility combo classes (ready-to-use) */
+        .bg-combo1 { background: var(--combo-grad-1); color: white; }
+        .bg-combo2 { background: var(--combo-grad-2); color: white; }
+        .bg-combo3 { background: var(--combo-grad-3); color: white; }
+        .bg-combo4 { background: var(--combo-grad-4); color: white; }
+
+        .btn-combo1 { background: var(--combo-grad-1); color: white; border: none; }
+        .btn-combo2 { background: var(--combo-grad-2); color: white; border: none; }
+        .btn-combo3 { background: var(--combo-grad-3); color: white; border: none; }
+        .btn-combo4 { background: var(--combo-grad-4); color: white; border: none; }
+
+        /* small helper for navbar gradient usage */
+        .navbar-gradient { background: var(--primary-gradient); color: white; box-shadow: var(--shadow-sm); }
 
         /* Cards */
         .card {
@@ -290,60 +279,66 @@
             to { opacity: 1; }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
     {% block styles %}{% endblock %}
 </head>
-<body>
+<body class="page-fade">
+    <!-- Decorative blurred background blobs (theme accents) -->
+    <div class="bg-blobs" aria-hidden="true">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+    {% block topbar %}{% endblock %}
     <!-- Header -->
     <header class="header">
         <div class="container">
             <div class="header-content">
-                <div class="brand">
+                <!-- Left: Brand -->
+                <div class="brand header-left">
                     <div class="logo-icon">
                         <i class="fas fa-share-alt"></i>
                     </div>
                     <a href="{{ url_for('main.feed') }}" class="logo-text">Connectify</a>
                 </div>
-                <ul class="nav-links">
-                    <li><a href="{{ url_for('main.feed') }}" class="{% if request.endpoint == 'main.feed' %}active{% endif %}"><i class="fas fa-home"></i> Feed</a></li>
-                    <li><a href="{{ url_for('main.groups') }}" class="{% if request.endpoint == 'main.groups' %}active{% endif %}"><i class="fas fa-users"></i> Groups</a></li>
-                    <li><a href="{{ url_for('main.profile') }}" class="{% if request.endpoint == 'main.profile' %}active{% endif %}"><i class="fas fa-user"></i> Profile</a></li>
+
+                <!-- Center: primary nav links -->
+                <nav class="nav-center">
+                    <ul class="nav-links">
+                        <li><a href="{{ url_for('main.feed') }}" class="{% if request.endpoint == 'main.feed' %}active{% endif %}"><i class="fas fa-home"></i> Feed</a></li>
+                        <li><a href="{{ url_for('main.profile') }}" class="{% if request.endpoint == 'main.profile' %}active{% endif %}"><i class="fas fa-user"></i> Profile</a></li>
+                        {% if session.get('user_id') %}
+                        <li><a href="{{ url_for('main.messages') }}" class="{% if request.endpoint == 'main.messages' %}active{% endif %}"><i class="fas fa-envelope"></i> Messages</a></li>
+                        <li><a href="{{ url_for('main.notifications') }}" class="{% if request.endpoint == 'main.notifications' %}active{% endif %}"><i class="fas fa-bell"></i> Notifications</a></li>
+                        {% if session.get('is_admin') %}
+                        <li><a href="{{ url_for('main.admin_dashboard') }}"><i class="fas fa-crown"></i> Admin</a></li>
+                        {% endif %}
+                        {% endif %}
+                    </ul>
+                </nav>
+
+                <!-- Right: user actions (logout, avatar, name) -->
+                <div class="header-right user-actions">
                     {% if session.get('user_id') %}
-                    <li><a href="{{ url_for('main.messages') }}" class="{% if request.endpoint == 'main.messages' %}active{% endif %}"><i class="fas fa-envelope"></i> Messages</a></li>
-                    <li><a href="{{ url_for('main.notifications') }}" class="{% if request.endpoint == 'main.notifications' %}active{% endif %}"><i class="fas fa-bell"></i> Notifications</a></li>
-                    
-                    {% if session.get('is_admin') %}
-                    <li>
-                        <a href="{{ url_for('main.admin_dashboard') }}">
-                            <i class="fas fa-crown"></i> Admin
-                        </a>
-                    </li>
-                    {% endif %}
-                    
-                    <li><a href="{{ url_for('main.logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        <a href="{{ url_for('main.logout') }}" class="nav-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
                     {% else %}
-                    <li><a href="{{ url_for('main.login') }}"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                        <a href="{{ url_for('main.login') }}" class="nav-login"><i class="fas fa-sign-in-alt"></i> Login</a>
                     {% endif %}
-                </ul>
-                <!-- Updated user profile section -->
-                <div class="user-actions">
+
+                    <!-- Dev helper preserved but compact -->
+                    <a href="{{ url_for('main.dev_login') }}" class="btn btn-outline dev-login" title="Dev Login (development only)" style="padding:6px 10px; font-size:0.85rem; margin-left:8px;">Dev Login</a>
+
                     <div class="user-profile">
                         {% if session.get('username') %}
-                            <a href="{{ url_for('main.user_profile', username=session['username']) }}" style="color: inherit; text-decoration: none;">
-                                {{ session['username'][0]|upper }}
+                            <a href="{{ url_for('main.user_profile', username=session['username']) }}" style="color: inherit; text-decoration: none; display:flex; align-items:center; gap:8px;">
+                                <span class="avatar-initial">{{ session['username'][0]|upper }}</span>
+                                <span class="header-username">{{ session['username'] }}</span>
                             </a>
                         {% else %}
                             <i class="fas fa-user"></i>
                         {% endif %}
                     </div>
-                    <span id="username">
-                        {% if session.get('username') %}
-                            <a href="{{ url_for('main.user_profile', username=session['username']) }}" style="color: inherit; text-decoration: none;">
-                                {{ session['username'] }}
-                            </a>
-                        {% else %}
-                            Guest
-                        {% endif %}
-                    </span>
                 </div>
             </div>
         </div>
@@ -374,7 +369,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const currentPath = window.location.pathname;
             const protectedPaths = ['/feed', '/profile', '/groups', '/messages', '/notifications'];
-            const isLoggedIn = {% if session.get('user_id') %}true{% else %}false{% endif %};
+            const isLoggedIn = (window.__PAGE_DATA__ && typeof window.__PAGE_DATA__.is_logged_in !== 'undefined') ? window.__PAGE_DATA__.is_logged_in : false;
             
             if (protectedPaths.includes(currentPath) && !isLoggedIn) {
                 window.location.href = "{{ url_for('main.login') }}";
@@ -395,51 +390,78 @@
 
     <!-- Add this script at the end of your body -->
     <script>
-    // Initialize SocketIO
-    const socket = io();
+    // Initialize Socket.IO safely: only if the client lib is present and avoid
+    // calling page-specific handlers that may not exist on every page.
+    (function() {
+        if (typeof io === 'undefined') {
+            console.warn('Socket.IO client not found - realtime features disabled');
+            return;
+        }
 
-    // Handle incoming messages
-    socket.on('new_message', function(data) {
-        // Add message to UI
-        addMessageToUI(data);
-    });
+        // Use a namespaced socket to avoid clobbering page-local variables.
+        // Attach to window so other pages can reuse if needed (window.baseSocket).
+        try {
+            if (!window.baseSocket) {
+                window.baseSocket = io();
+            }
+            const socket = window.baseSocket;
 
-    // Handle typing indicators
-    socket.on('user_typing', function(data) {
-        showTypingIndicator(data.user_id, data.username);
-    });
+            // Register generic handlers only if the corresponding functions exist.
+            if (typeof addMessageToUI === 'function') {
+                socket.on('new_message', function(data) { try { addMessageToUI(data); } catch (e) { console.warn('addMessageToUI error', e); } });
+            }
 
-    socket.on('user_stop_typing', function(data) {
-        hideTypingIndicator(data.user_id);
-    });
+            if (typeof showTypingIndicator === 'function') {
+                socket.on('user_typing', function(data) { try { showTypingIndicator(data.user_id, data.username); } catch (e) { console.warn('showTypingIndicator error', e); } });
+                socket.on('user_stop_typing', function(data) { try { hideTypingIndicator(data.user_id); } catch (e) { console.warn('hideTypingIndicator error', e); } });
+            }
 
-    // Handle online/offline status
-    socket.on('user_online', function(data) {
-        updateUserStatus(data.user_id, true);
-    });
+            if (typeof updateUserStatus === 'function') {
+                socket.on('user_online', function(data) { try { updateUserStatus(data.user_id, true); } catch (e) { console.warn('updateUserStatus error', e); } });
+                socket.on('user_offline', function(data) { try { updateUserStatus(data.user_id, false); } catch (e) { console.warn('updateUserStatus error', e); } });
+            }
 
-    socket.on('user_offline', function(data) {
-        updateUserStatus(data.user_id, false);
-    });
+            // Provide safe wrappers for sending events from templates that may call them.
+            window.sendMessage = function(receiverId, content) {
+                if (!socket) return;
+                socket.emit('send_message', { receiver_id: receiverId, content: content });
+            };
 
-    // Send message function
-    function sendMessage(receiverId, content) {
-        socket.emit('send_message', {
-            receiver_id: receiverId,
-            content: content
-        });
-    }
+            window.startTyping = function(receiverId) { if (socket) socket.emit('typing', { receiver_id: receiverId }); };
+            window.stopTyping = function(receiverId) { if (socket) socket.emit('stop_typing', { receiver_id: receiverId }); };
 
-    // Typing indicators
-    function startTyping(receiverId) {
-        socket.emit('typing', { receiver_id: receiverId });
-    }
-
-    function stopTyping(receiverId) {
-        socket.emit('stop_typing', { receiver_id: receiverId });
-    }
+        } catch (err) {
+            console.warn('Socket.IO init error', err);
+        }
+    })();
     </script>
     
+    <!-- Page data for JS (JSON only) -->
+    <script id="page-data" type="application/json">
+{{ {
+    'is_logged_in': session.get('user_id') is not none,
+    'current_user': ( { 'id': current_user.id, 'username': current_user.username } if (current_user is defined and current_user) else None ),
+    'urls': { 'edit_profile': url_for('main.edit_profile') }
+} | tojson }}
+    </script>
+
+    <script>
+    // Parse the JSON-only page-data into a JS object safely.
+    (function() {
+        try {
+            var el = document.getElementById('page-data');
+            if (el && el.textContent) {
+                window.__PAGE_DATA__ = JSON.parse(el.textContent);
+            } else {
+                window.__PAGE_DATA__ = {};
+            }
+        } catch (e) {
+            console.warn('Failed to parse page-data JSON', e);
+            window.__PAGE_DATA__ = {};
+        }
+    })();
+    </script>
+
     {% block scripts %}{% endblock %}
 </body>
 </html>

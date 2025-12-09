@@ -399,6 +399,8 @@
 
 {% block content %}
 <div class="admin-container">
+    <!-- Ensure a CSRF token is present for admin AJAX requests -->
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <!-- Admin Sidebar -->
     <div class="admin-sidebar">
         <h2><i class="fas fa-crown"></i> Admin Dashboard</h2>
@@ -406,7 +408,6 @@
             <li><a href="#dashboard" class="active" data-section="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
             <li><a href="#users" data-section="users"><i class="fas fa-users"></i> User Management</a></li>
             <li><a href="#posts" data-section="posts"><i class="fas fa-file-alt"></i> Post Moderation</a></li>
-            <li><a href="#groups" data-section="groups"><i class="fas fa-layer-group"></i> Group Management</a></li>
             <li><a href="#reports" data-section="reports"><i class="fas fa-flag"></i> Reports & Complaints</a></li>
             <li><a href="#analytics" data-section="analytics"><i class="fas fa-chart-line"></i> Analytics</a></li>
             <li><a href="#settings" data-section="settings"><i class="fas fa-cog"></i> Settings</a></li>
@@ -422,23 +423,23 @@
             <div class="stats-grid">
                 <div class="stat-card">
                     <h4>Total Users</h4>
-                    <div class="number">1,254</div>
-                    <div class="change">+12 this week</div>
+                    <div class="number">{{ users_count if users_count is not none else '—' }}</div>
+                    <div class="change">&nbsp;</div>
                 </div>
                 <div class="stat-card">
                     <h4>Total Posts</h4>
-                    <div class="number">8,742</div>
-                    <div class="change">+124 today</div>
+                    <div class="number">{{ posts_count if posts_count is not none else '—' }}</div>
+                    <div class="change">&nbsp;</div>
                 </div>
                 <div class="stat-card">
                     <h4>Active Groups</h4>
-                    <div class="number">342</div>
-                    <div class="change">+3 this week</div>
+                    <div class="number">{{ groups_count if groups_count is not none else '—' }}</div>
+                    <div class="change">&nbsp;</div>
                 </div>
                 <div class="stat-card">
                     <h4>Pending Reports</h4>
-                    <div class="number">27</div>
-                    <div class="change">-5 since yesterday</div>
+                    <div class="number">{{ reports_count if reports_count is not none else '—' }}</div>
+                    <div class="change">&nbsp;</div>
                 </div>
             </div>
             
@@ -447,7 +448,7 @@
                 <div class="form-row">
                     <button class="btn btn-primary"><i class="fas fa-user-plus"></i> Add New User</button>
                     <button class="btn btn-success"><i class="fas fa-eye"></i> View Recent Reports</button>
-                    <button class="btn btn-warning"><i class="fas fa-chart-bar"></i> Generate Report</button>
+                    <button id="dashboard-generate-report" class="btn btn-warning"><i class="fas fa-chart-bar"></i> Generate Report</button>
                 </div>
             </div>
             
@@ -528,54 +529,37 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>1</td>
-                        <td>admin_user</td>
-                        <td>admin@connectify.com</td>
-                        <td><span class="badge badge-info">Admin</span></td>
-                        <td><span class="badge badge-success">Active</span></td>
-                        <td>Jan 12, 2023</td>
-                        <td>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-action btn-warning"><i class="fas fa-lock"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>jane_doe</td>
-                        <td>jane@example.com</td>
-                        <td><span class="badge badge-info">Moderator</span></td>
-                        <td><span class="badge badge-success">Active</span></td>
-                        <td>Feb 3, 2023</td>
-                        <td>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-action btn-warning"><i class="fas fa-lock"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>john_smith</td>
-                        <td>john@example.com</td>
-                        <td><span class="badge">User</span></td>
-                        <td><span class="badge badge-success">Active</span></td>
-                        <td>Mar 15, 2023</td>
-                        <td>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-action btn-warning"><i class="fas fa-lock"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>spam_account</td>
-                        <td>spam@example.com</td>
-                        <td><span class="badge">User</span></td>
-                        <td><span class="badge badge-danger">Suspended</span></td>
-                        <td>Apr 2, 2023</td>
-                        <td>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-action btn-success"><i class="fas fa-unlock"></i></button>
-                        </td>
-                    </tr>
+                    {% if users and users|length > 0 %}
+                        {% for u in users %}
+                            <tr>
+                                <td>{{ u.id }}</td>
+                                <td>{{ u.username }}</td>
+                                <td>{{ u.email }}</td>
+                                <td>
+                                    {% if u.is_admin %}
+                                        <span class="badge badge-info">Admin</span>
+                                    {% else %}
+                                        <span class="badge">User</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if u.email_verified %}
+                                        <span class="badge badge-success">Active</span>
+                                    {% else %}
+                                        <span class="badge badge-warning">Unverified</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ u.created_at.strftime('%b %d, %Y') if u.created_at else '-' }}</td>
+                                <td>
+                                    <button class="btn-action btn-edit" data-user-id="{{ u.id }}"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-action btn-warning" data-user-id="{{ u.id }}"><i class="fas fa-lock"></i></button>
+                                    <button class="btn-action btn-delete" data-user-id="{{ u.id }}" onclick="adminDeleteUser({{ u.id }})" title="Delete user"><i class="fas fa-user-slash"></i></button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr><td colspan="7">No users found</td></tr>
+                    {% endif %}
                 </tbody>
             </table>
             
@@ -644,146 +628,13 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>3242</td>
-                        <td>Check out this amazing offer!!!</td>
-                        <td>spam_account</td>
-                        <td>Today, 10:15 AM</td>
-                        <td>5</td>
-                        <td><span class="badge badge-danger">Deleted</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>3189</td>
-                        <td>Just had the best coffee at downtown...</td>
-                        <td>jane_doe</td>
-                        <td>Yesterday, 3:45 PM</td>
-                        <td>2</td>
-                        <td><span class="badge badge-warning">Under Review</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>3124</td>
-                        <td>My new photography project is coming along...</td>
-                        <td>john_smith</td>
-                        <td>Apr 10, 2023</td>
-                        <td>0</td>
-                        <td><span class="badge badge-success">Approved</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                            <button class="btn-action btn-delete"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
+                <tbody id="moderation-rows">
+                    <!-- Moderation rows loaded via JS -->
                 </tbody>
             </table>
         </div>
 
-        <!-- Group Management Section -->
-        <div id="groups" class="admin-section">
-            <h3>Group Management</h3>
-            
-            <div class="search-box">
-                <input type="text" placeholder="Search groups...">
-                <button><i class="fas fa-search"></i></button>
-            </div>
-            
-            <div class="filter-options">
-                <select>
-                    <option>All Groups</option>
-                    <option>Public Groups</option>
-                    <option>Private Groups</option>
-                    <option>Pending Approval</option>
-                </select>
-                <select>
-                    <option>Sort by: Newest</option>
-                    <option>Sort by: Oldest</option>
-                    <option>Sort by: Most Members</option>
-                </select>
-            </div>
-            
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Group Name</th>
-                        <th>Creator</th>
-                        <th>Members</th>
-                        <th>Type</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>101</td>
-                        <td>Web Developers</td>
-                        <td>admin_user</td>
-                        <td>128</td>
-                        <td>Public</td>
-                        <td><span class="badge badge-success">Active</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>102</td>
-                        <td>Photography Enthusiasts</td>
-                        <td>jane_doe</td>
-                        <td>84</td>
-                        <td>Public</td>
-                        <td><span class="badge badge-success">Active</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>103</td>
-                        <td>Exclusive Club</td>
-                        <td>john_smith</td>
-                        <td>15</td>
-                        <td>Private</td>
-                        <td><span class="badge badge-warning">Pending</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-check"></i></button>
-                            <button class="btn-action btn-delete"><i class="fas fa-times"></i></button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <div class="admin-form">
-                <h4>Create New Group</h4>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="group-name">Group Name</label>
-                        <input type="text" id="group-name">
-                    </div>
-                    <div class="form-group">
-                        <label for="group-type">Group Type</label>
-                        <select id="group-type">
-                            <option value="public">Public</option>
-                            <option value="private">Private</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label for="group-description">Description</label>
-                    <textarea id="group-description"></textarea>
-                </div>
-                <button class="btn btn-primary">Create Group</button>
-            </div>
-        </div>
+        <!-- Group Management removed per admin request -->
 
         <!-- Reports & Complaints Section -->
         <div id="reports" class="admin-section">
@@ -808,7 +659,7 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Report Type</th>
+                        <th>Report Type / Reason</th>
                         <th>Reported By</th>
                         <th>Target</th>
                         <th>Date</th>
@@ -816,43 +667,8 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>501</td>
-                        <td>Spam Post</td>
-                        <td>jane_doe</td>
-                        <td>Post #3242</td>
-                        <td>Today, 10:05 AM</td>
-                        <td><span class="badge badge-success">Resolved</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>500</td>
-                        <td>Inappropriate Content</td>
-                        <td>john_smith</td>
-                        <td>Post #3189</td>
-                        <td>Yesterday, 5:30 PM</td>
-                        <td><span class="badge badge-warning">In Progress</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>499</td>
-                        <td>Harassment</td>
-                        <td>user123</td>
-                        <td>spam_account</td>
-                        <td>Apr 12, 2023</td>
-                        <td><span class="badge badge-danger">Pending</span></td>
-                        <td>
-                            <button class="btn-action btn-success"><i class="fas fa-eye"></i></button>
-                            <button class="btn-action btn-edit"><i class="fas fa-edit"></i></button>
-                        </td>
-                    </tr>
+                <tbody id="reports-rows">
+                    <!-- Reports will be loaded dynamically via JS -->
                 </tbody>
             </table>
         </div>
@@ -860,30 +676,30 @@
         <!-- Analytics Section -->
         <div id="analytics" class="admin-section">
             <h3>Platform Analytics</h3>
-            
+
             <div class="stats-grid">
                 <div class="stat-card">
-                    <h4>Daily Active Users</h4>
-                    <div class="number">542</div>
-                    <div class="change">+12% from last week</div>
+                    <h4>Active Users (last 5m)</h4>
+                    <div class="number" id="analytics-active-users">—</div>
+                    <div class="change" id="analytics-active-change">&nbsp;</div>
                 </div>
                 <div class="stat-card">
                     <h4>Weekly Posts</h4>
-                    <div class="number">1,245</div>
-                    <div class="change">+8% from last week</div>
+                    <div class="number" id="analytics-weekly-posts">—</div>
+                    <div class="change" id="analytics-posts-change">&nbsp;</div>
                 </div>
                 <div class="stat-card">
-                    <h4>Engagement Rate</h4>
-                    <div class="number">24.3%</div>
-                    <div class="change">+2.1% from last week</div>
+                    <h4>Engagement (approx)</h4>
+                    <div class="number" id="analytics-engagement">—</div>
+                    <div class="change" id="analytics-engagement-change">&nbsp;</div>
                 </div>
                 <div class="stat-card">
-                    <h4>New Signups</h4>
-                    <div class="number">87</div>
-                    <div class="change">+15% from last week</div>
+                    <h4>New Signups (7d)</h4>
+                    <div class="number" id="analytics-new-signups">—</div>
+                    <div class="change" id="analytics-signups-change">&nbsp;</div>
                 </div>
             </div>
-            
+
             <div class="admin-form">
                 <h4>Generate Report</h4>
                 <div class="form-row">
@@ -906,10 +722,10 @@
                         </select>
                     </div>
                 </div>
-                <button class="btn btn-primary"><i class="fas fa-download"></i> Generate Report</button>
+                <button id="generate-report-btn" class="btn btn-primary"><i class="fas fa-download"></i> Generate Report</button>
             </div>
-            
-            <h4>Top Content</h4>
+
+            <h4>Top Content (30 days)</h4>
             <table class="admin-table">
                 <thead>
                     <tr>
@@ -917,35 +733,10 @@
                         <th>Content</th>
                         <th>Author</th>
                         <th>Likes</th>
-                        <th>Comments</th>
-                        <th>Shares</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>3056</td>
-                        <td>Check out this sunset at the beach! 🌅</td>
-                        <td>jane_doe</td>
-                        <td>245</td>
-                        <td>36</td>
-                        <td>18</td>
-                    </tr>
-                    <tr>
-                        <td>2987</td>
-                        <td>Just released my new website design portfolio</td>
-                        <td>john_smith</td>
-                        <td>187</td>
-                        <td>24</td>
-                        <td>12</td>
-                    </tr>
-                    <tr>
-                        <td>2912</td>
-                        <td>My journey to becoming a full-stack developer</td>
-                        <td>dev_user</td>
-                        <td>163</td>
-                        <td>29</td>
-                        <td>9</td>
-                    </tr>
+                <tbody id="analytics-top-posts">
+                    <tr><td colspan="4">Loading…</td></tr>
                 </tbody>
             </table>
         </div>
@@ -981,42 +772,42 @@
                         </select>
                     </div>
                 </div>
-                <button class="btn btn-primary">Save Settings</button>
+                <button id="save-settings-btn" class="btn btn-primary">Save Settings</button>
             </div>
             
             <div class="admin-form">
                 <h4>Admin Permissions</h4>
                 <div class="form-group">
                     <label>
-                        <input type="checkbox" checked> User Management
+                        <input type="checkbox" id="perm-user-management" checked> User Management
                     </label>
                 </div>
                 <div class="form-group">
                     <label>
-                        <input type="checkbox" checked> Content Moderation
+                        <input type="checkbox" id="perm-content-moderation" checked> Content Moderation
                     </label>
                 </div>
                 <div class="form-group">
                     <label>
-                        <input type="checkbox" checked> Group Management
+                        <input type="checkbox" id="perm-group-management" checked> Group Management
                     </label>
                 </div>
                 <div class="form-group">
                     <label>
-                        <input type="checkbox" checked> Report Handling
+                        <input type="checkbox" id="perm-report-handling" checked> Report Handling
                     </label>
                 </div>
                 <div class="form-group">
                     <label>
-                        <input type="checkbox" checked> Analytics Access
+                        <input type="checkbox" id="perm-analytics-access" checked> Analytics Access
                     </label>
                 </div>
                 <div class="form-group">
                     <label>
-                        <input type="checkbox" checked> Settings Modification
+                        <input type="checkbox" id="perm-settings-modification" checked> Settings Modification
                     </label>
                 </div>
-                <button class="btn btn-primary">Update Permissions</button>
+                <button id="update-permissions-btn" class="btn btn-primary">Update Permissions</button>
             </div>
         </div>
     </div>
@@ -1054,8 +845,8 @@
             </select>
         </div>
         <div class="modal-actions">
-            <button class="btn">Cancel</button>
-            <button class="btn btn-primary">Save Changes</button>
+            <button class="btn" id="cancel-edit-user">Cancel</button>
+            <button class="btn btn-primary" id="save-user-changes">Save Changes</button>
         </div>
     </div>
 </div>
@@ -1063,6 +854,21 @@
 <script>
 // Admin dashboard functionality
 document.addEventListener('DOMContentLoaded', function() {
+    // Provide a lightweight showNotification fallback so admin pages don't break
+    if (typeof window.showNotification !== 'function') {
+        window.showNotification = function(message, type) {
+            try {
+                // simple in-page toast could be implemented later; use console and alert fallback
+                console.log('showNotification', type, message);
+                // Only show alert for errors to avoid annoyance
+                if (type === 'error') alert('Error: ' + message);
+            } catch (e) { /* swallow */ }
+        };
+    }
+    // Helper to obtain CSRF token (copied from feed/profile helpers)
+    function getCSRF() {
+        try { const el = document.querySelector('input[name="csrf_token"]'); return el ? el.value : ''; } catch (e) { return ''; }
+    }
     // Section navigation
     const navLinks = document.querySelectorAll('.admin-nav a');
     const sections = document.querySelectorAll('.admin-section');
@@ -1091,8 +897,34 @@ document.addEventListener('DOMContentLoaded', function() {
     // Open modals (example for user edit)
     const editButtons = document.querySelectorAll('.btn-edit');
     editButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            document.getElementById('userModal').style.display = 'block';
+        button.addEventListener('click', async (e) => {
+            const userId = button.getAttribute('data-user-id');
+            if (!userId) {
+                document.getElementById('userModal').style.display = 'block';
+                return;
+            }
+            try {
+                const resp = await fetch(`/api/user/${userId}`, { credentials: 'same-origin' });
+                if (!resp.ok) throw new Error('Failed to load user');
+                const u = await resp.json();
+                // populate modal fields
+                document.getElementById('edit-username').value = u.username || '';
+                document.getElementById('edit-email').value = u.email || '';
+                // set role and status selects if present
+                const roleSel = document.getElementById('edit-role');
+                if (roleSel) roleSel.value = u.is_admin ? 'admin' : 'user';
+                const statusSel = document.getElementById('edit-status');
+                if (statusSel) statusSel.value = (u.email_verified ? 'active' : 'suspended');
+
+                // attach user id to save button for later
+                const saveBtn = document.getElementById('save-user-changes');
+                if (saveBtn) saveBtn.setAttribute('data-user-id', userId);
+
+                document.getElementById('userModal').style.display = 'block';
+            } catch (err) {
+                console.error('Failed to load user for edit', err);
+                alert('Failed to load user details');
+            }
         });
     });
     
@@ -1102,6 +934,55 @@ document.addEventListener('DOMContentLoaded', function() {
             modals.forEach(modal => modal.style.display = 'none');
         });
     });
+
+    // Cancel edit explicit button
+    const cancelEditBtn = document.getElementById('cancel-edit-user');
+    if (cancelEditBtn) cancelEditBtn.addEventListener('click', () => { document.getElementById('userModal').style.display = 'none'; });
+
+    // Save user changes
+    const saveUserBtn = document.getElementById('save-user-changes');
+    if (saveUserBtn) {
+        saveUserBtn.addEventListener('click', async () => {
+            const uid = saveUserBtn.getAttribute('data-user-id');
+            if (!uid) return alert('No user selected');
+            const payload = {
+                username: document.getElementById('edit-username').value,
+                email: document.getElementById('edit-email').value,
+                role: document.getElementById('edit-role').value,
+                status: document.getElementById('edit-status').value
+            };
+            try {
+                const resp = await fetch(`/api/admin/update_user/${uid}`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': (typeof getCSRF === 'function') ? getCSRF() : ''
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.success) {
+                    console.error('Update failed', data);
+                    return alert('Failed to save changes: ' + (data.error || 'Unknown error'));
+                }
+
+                // Update the table row in-place if possible
+                const row = document.querySelector(`button[data-user-id="${uid}"]`).closest('tr');
+                if (row) {
+                    row.querySelector('td:nth-child(2)').textContent = data.user.username;
+                    row.querySelector('td:nth-child(3)').textContent = data.user.email;
+                    row.querySelector('td:nth-child(4)').innerHTML = data.user.is_admin ? '<span class="badge badge-info">Admin</span>' : '<span class="badge">User</span>';
+                    row.querySelector('td:nth-child(5)').innerHTML = data.user.email_verified ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-warning">Unverified</span>';
+                }
+
+                document.getElementById('userModal').style.display = 'none';
+            } catch (err) {
+                console.error('Save user failed', err);
+                alert('Failed to save changes');
+            }
+        });
+    }
     
     // Close modal when clicking outside
     window.addEventListener('click', (e) => {
@@ -1145,5 +1026,427 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+
+// Moderation helper functions (defined after DOMContentLoaded handler)
+async function loadPendingReports() {
+    try {
+        const resp = await fetch('/api/admin/reports', { credentials: 'same-origin' });
+        if (!resp.ok) {
+            console.error('Failed to load reports', resp.status);
+            return;
+        }
+        const data = await resp.json();
+        const rowsEl = document.getElementById('moderation-rows');
+        if (!rowsEl) return;
+        rowsEl.innerHTML = '';
+        if (!data.reports || data.reports.length === 0) {
+            rowsEl.innerHTML = '<tr><td colspan="7">No pending reports</td></tr>';
+            return;
+        }
+
+        data.reports.forEach(r => {
+            const postId = (r.post && r.post.id) ? r.post.id : r.post_id;
+            const author = r.post && r.post.author_username ? r.post.author_username : (r.reporter && r.reporter.username ? r.reporter.username : '-');
+            const contentSafe = (r.post && r.post.content) ? r.post.content.replace(/</g,'&lt;') : '';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${postId || ''}</td>
+                <td><div style="max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${contentSafe}</div><div class="report-reason" style="font-size:0.85rem;color:#666">Reason: ${r.report_reason}</div></td>
+                <td>${author}</td>
+                <td>${new Date(r.reported_at).toLocaleString()}</td>
+                <td>1</td>
+                <td><span class="badge ${r.report_status === 'pending' ? 'badge-warning' : 'badge-success'}">${r.report_status}</span></td>
+                <td>
+                    <button class="btn-action btn-success" data-post-id="${postId}" onclick="approvePost(${postId}, ${r.report_id})"><i class="fas fa-check"></i></button>
+                    <button class="btn-action btn-delete" data-post-id="${postId}" onclick="deletePost(${postId}, ${r.report_id})"><i class="fas fa-trash"></i></button>
+                    <button class="btn-action btn-warning" onclick="resolveReport(${r.report_id})"><i class="fas fa-archive"></i></button>
+                </td>
+            `;
+            rowsEl.appendChild(tr);
+        });
+    } catch (e) {
+        console.error('loadPendingReports error', e);
+    }
+}
+
+async function resolveReport(reportId) {
+    if (!confirm('Mark this report as resolved?')) return;
+    try {
+        const resp = await fetch(`/api/admin/resolve_report/${reportId}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': getCSRF() } });
+        const text = await resp.text().catch(() => '');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!resp.ok) {
+            console.error('resolveReport error', resp.status, text);
+            return alert('Failed to resolve report: ' + (data && (data.error || data.message) ? (data.error || data.message) : (`Server returned ${resp.status}`)));
+        }
+        if (!data || !data.success) {
+            return alert('Failed to resolve report: ' + (data && (data.error || data.message) ? (data.error || data.message) : 'Unknown'));
+        }
+        showNotification('Report resolved', 'success');
+        loadPendingReports();
+    } catch (e) { console.error(e); alert('Failed to resolve report'); }
+}
+
+async function deletePost(postId, reportId) {
+    if (!postId) return alert('Invalid post id');
+    if (!confirm('Permanently delete this post? This cannot be undone.')) return;
+    try {
+        const resp = await fetch(`/api/admin/delete_post/${postId}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': getCSRF() } });
+        const text = await resp.text().catch(() => '');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!resp.ok) {
+            console.error('deletePost error', resp.status, text);
+            return alert('Failed to delete post: ' + (data && (data.error || data.message) ? (data.error || data.message) : (`Server returned ${resp.status}`)));
+        }
+        if (!data || !data.success) return alert('Failed to delete post: ' + (data && (data.error || data.message) ? (data.error || data.message) : 'Unknown'));
+        showNotification('Post deleted', 'success');
+        if (reportId) await resolveReport(reportId);
+        loadPendingReports();
+    } catch (e) { console.error(e); alert('Failed to delete post'); }
+}
+
+async function approvePost(postId, reportId) {
+    if (!postId) return alert('Invalid post id');
+    if (!confirm('Approve (dismiss) this reported post?')) return;
+    try {
+        const resp = await fetch(`/api/admin/approve_post/${postId}`, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': getCSRF() } });
+        const text = await resp.text().catch(() => '');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+        if (!resp.ok) {
+            console.error('approvePost error', resp.status, text);
+            return alert('Failed to approve post: ' + (data && (data.error || data.message) ? (data.error || data.message) : (`Server returned ${resp.status}`)));
+        }
+        if (!data || !data.success) return alert('Failed to approve post: ' + (data && (data.error || data.message) ? (data.error || data.message) : 'Unknown'));
+        showNotification('Post approved (reports resolved)', 'success');
+        if (reportId) await resolveReport(reportId);
+        loadPendingReports();
+    } catch (e) { console.error(e); alert('Failed to approve post'); }
+}
+
+document.addEventListener('DOMContentLoaded', function() { loadPendingReports(); });
+
+// Admin settings load/save
+async function loadAdminSettings() {
+    try {
+        const resp = await fetch('/api/admin/settings', { credentials: 'same-origin' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const s = data.settings || {};
+        // Populate fields if present
+        if (s.site_name !== undefined) document.getElementById('site-name').value = s.site_name;
+        if (s.site_description !== undefined) document.getElementById('site-description').value = s.site_description;
+        if (s.user_registration !== undefined) {
+            const val = s.user_registration;
+            const sel = document.getElementById('user-registration'); if (sel) sel.value = val;
+        }
+        if (s.post_approval !== undefined) {
+            const sel = document.getElementById('post-approval'); if (sel) sel.value = s.post_approval;
+        }
+    } catch (e) {
+        console.error('loadAdminSettings error', e);
+    }
+}
+
+async function saveAdminSettings() {
+    try {
+        const payload = {
+            site_name: document.getElementById('site-name').value,
+            site_description: document.getElementById('site-description').value,
+            user_registration: document.getElementById('user-registration').value,
+            post_approval: document.getElementById('post-approval').value
+        };
+        const resp = await fetch('/api/admin/settings', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': (typeof getCSRF === 'function') ? getCSRF() : ''
+            },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(()=>null);
+        if (!resp.ok || (data && data.success === false)) {
+            console.error('Failed to save settings', data);
+            return alert('Failed to save settings: ' + (data && data.error ? data.error : resp.statusText));
+        }
+        showNotification('Settings saved', 'success');
+    } catch (e) {
+        console.error('saveAdminSettings error', e);
+        alert('Failed to save settings');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // load settings when settings section is active
+    const link = document.querySelector('.admin-nav a[data-section="settings"]');
+    if (link && link.classList.contains('active')) {
+        loadAdminSettings();
+    }
+    // also load on page load to populate quick settings
+    loadAdminSettings();
+
+    const saveBtn = document.getElementById('save-settings-btn');
+    if (saveBtn) saveBtn.addEventListener('click', function(e){ e.preventDefault(); saveAdminSettings(); });
+});
+
+// Update admin-permissions button handler
+async function saveAdminPermissions() {
+    try {
+        const payload = {
+            admin_perm_user_management: document.getElementById('perm-user-management').checked ? '1' : '0',
+            admin_perm_content_moderation: document.getElementById('perm-content-moderation').checked ? '1' : '0',
+            admin_perm_group_management: document.getElementById('perm-group-management').checked ? '1' : '0',
+            admin_perm_report_handling: document.getElementById('perm-report-handling').checked ? '1' : '0',
+            admin_perm_analytics_access: document.getElementById('perm-analytics-access').checked ? '1' : '0',
+            admin_perm_settings_modification: document.getElementById('perm-settings-modification').checked ? '1' : '0'
+        };
+
+        const resp = await fetch('/api/admin/settings', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': (typeof getCSRF === 'function') ? getCSRF() : ''
+            },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(()=>null);
+        if (!resp.ok || (data && data.success === false)) {
+            console.error('Failed to save admin permissions', data);
+            return alert('Failed to update permissions: ' + (data && data.error ? data.error : resp.statusText));
+        }
+        showNotification('Admin permissions updated', 'success');
+    } catch (e) {
+        console.error('saveAdminPermissions error', e);
+        alert('Failed to update permissions');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const permBtn = document.getElementById('update-permissions-btn');
+    if (permBtn) permBtn.addEventListener('click', function(e){ e.preventDefault(); saveAdminPermissions(); });
+});
+
+// Global CSRF getter fallback (ensure other handlers can call getCSRF())
+if (typeof window.getCSRF !== 'function') {
+    window.getCSRF = function() { try { const el = document.querySelector('input[name="csrf_token"]'); return el ? el.value : ''; } catch (e) { return ''; } };
+}
+
+// Load reports for the Reports & Complaints section
+async function loadReports() {
+    try {
+        const resp = await fetch('/api/admin/reports', { credentials: 'same-origin' });
+        if (!resp.ok) {
+            console.error('Failed to load reports', resp.status);
+            return;
+        }
+        const data = await resp.json();
+        const rowsEl = document.getElementById('reports-rows');
+        if (!rowsEl) return;
+        rowsEl.innerHTML = '';
+        if (!data.reports || data.reports.length === 0) {
+            rowsEl.innerHTML = '<tr><td colspan="7">No reports found</td></tr>';
+            return;
+        }
+
+        data.reports.forEach(r => {
+            const reportId = r.report_id || r.id;
+            const reporter = r.reporter && r.reporter.username ? r.reporter.username : 'Unknown';
+            const target = (r.post && r.post.id) ? `Post #${r.post.id}` : (r.target_user ? r.target_user : '—');
+            const reason = r.report_reason || '';
+            const status = r.report_status || r.status || 'pending';
+            const contentSafe = (r.post && r.post.content) ? r.post.content.replace(/</g,'&lt;') : '';
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${reportId}</td>
+                <td><div style="max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${contentSafe}</div><div style="font-size:0.85rem;color:#666">Reason: ${reason}</div></td>
+                <td>${reporter}</td>
+                <td>${target}</td>
+                <td>${new Date(r.reported_at).toLocaleString()}</td>
+                <td><span class="badge ${status === 'pending' ? 'badge-warning' : (status === 'resolved' ? 'badge-success' : 'badge-info')}">${status}</span></td>
+                <td>
+                    ${ r.post && r.post.id ? `<button class="btn-action btn-success" data-post-id="${r.post.id}" onclick="approvePost(${r.post.id}, ${reportId})"><i class="fas fa-check"></i></button>
+                    <button class="btn-action btn-delete" data-post-id="${r.post.id}" onclick="deletePost(${r.post.id}, ${reportId})"><i class="fas fa-trash"></i></button>` : '' }
+                    <button class="btn-action btn-warning" onclick="resolveReport(${reportId})"><i class="fas fa-archive"></i></button>
+                </td>
+            `;
+            rowsEl.appendChild(tr);
+        });
+    } catch (e) {
+        console.error('loadReports error', e);
+    }
+}
+
+// Also load reports when admin opens the Reports section
+document.querySelectorAll('.admin-nav a').forEach(link => {
+    link.addEventListener('click', function(e) {
+        const section = this.getAttribute('data-section');
+        if (section === 'reports') setTimeout(loadReports, 100);
+    });
+});
+
+// Ensure reports are loaded on page load
+document.addEventListener('DOMContentLoaded', function() { loadReports(); });
+
+// Fetch and render analytics
+async function loadAnalytics() {
+    try {
+        const resp = await fetch('/api/admin/analytics', { credentials: 'same-origin' });
+        if (!resp.ok) {
+            console.error('Failed to load analytics', resp.status);
+            return;
+        }
+        const data = await resp.json();
+        // Active users
+        document.getElementById('analytics-active-users').textContent = data.active_users || 0;
+
+        // Weekly posts: sum of posts_by_day
+        const weeklyPosts = (data.posts_by_day || []).reduce((s, d) => s + (d.count || 0), 0);
+        document.getElementById('analytics-weekly-posts').textContent = weeklyPosts;
+
+        // New signups (7d)
+        const newSignups = (data.new_users || []).reduce((s, d) => s + (d.count || 0), 0);
+        document.getElementById('analytics-new-signups').textContent = newSignups;
+
+        // Engagement approx: average likes per post across top_posts
+        const topPosts = data.top_posts || [];
+        let totalLikes = 0;
+        let totalPosts = Math.max(1, topPosts.length);
+        topPosts.forEach(p => { totalLikes += (p.likes || 0); });
+        const engagement = ((totalLikes / totalPosts) || 0).toFixed(1) + ' avg likes';
+        document.getElementById('analytics-engagement').textContent = engagement;
+
+        // Top posts table
+        const tbody = document.getElementById('analytics-top-posts');
+        tbody.innerHTML = '';
+        if (topPosts.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">No top posts in the last 30 days</td></tr>';
+        } else {
+            topPosts.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.post_id}</td><td style="max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(p.content||'').replace(/</g,'&lt;')}</td><td>${p.author || ''}</td><td>${p.likes || 0}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+    } catch (e) {
+        console.error('loadAnalytics error', e);
+    }
+}
+
+// Load analytics when admin opens the analytics section
+document.querySelectorAll('.admin-nav a').forEach(link => {
+    link.addEventListener('click', function(e) {
+        const section = this.getAttribute('data-section');
+        if (section === 'analytics') setTimeout(loadAnalytics, 100);
+    });
+});
+
+// Also load on initial page load if analytics section is active
+document.addEventListener('DOMContentLoaded', function() {
+    const active = document.querySelector('.admin-nav a.active');
+    if (active && active.getAttribute('data-section') === 'analytics') loadAnalytics();
+});
+
+// Generate CSV download from analytics or reports
+async function generateReport(opts) {
+    // opts: { type: 'post-activity'|'user-activity'|'reports'|'group-growth', range: '7'|'30'|'90'|'custom' }
+    const type = opts && opts.type ? opts.type : (document.getElementById('report-type') ? document.getElementById('report-type').value : 'post-activity');
+    const range = opts && opts.range ? opts.range : (document.getElementById('date-range') ? document.getElementById('date-range').value : '30');
+
+    try {
+        let filename = `report-${type}-${range}.csv`;
+        const resp = await fetch(`/api/admin/generate_report?type=${encodeURIComponent(type)}&range=${encodeURIComponent(range)}`, { credentials: 'same-origin' });
+        if (!resp.ok) throw new Error('Failed to fetch report data');
+        const data = await resp.json();
+
+        let csvRows = [];
+        if (type === 'post-activity') {
+            csvRows.push(['date','posts_count','likes_count','comments_count','shares_count','new_users']);
+            (data.rows || []).forEach(r => csvRows.push([r.date, r.posts_count, r.likes_count, r.comments_count, r.shares_count, r.new_users]));
+        } else if (type === 'user-activity') {
+            // If server returned per-user summary, export detailed user rows
+            if (data.user_summary && data.user_summary.length) {
+                filename = `report-user-activity-${range}.csv`;
+                csvRows.push(['user_id','username','posts_count','reports_against','likes_received','comments_received','shares_received']);
+                (data.user_summary || []).forEach(u => csvRows.push([u.user_id||'', u.username||'', u.posts_count||0, u.reports_against||0, u.likes_received||0, u.comments_received||0, u.shares_received||0]));
+            } else {
+                csvRows.push(['date','new_users','posts_count','likes_count','comments_count','shares_count']);
+                (data.rows || []).forEach(r => csvRows.push([r.date, r.new_users, r.posts_count, r.likes_count, r.comments_count, r.shares_count]));
+            }
+        } else if (type === 'reports') {
+            filename = `report-reports-${range}.csv`;
+            csvRows.push(['report_id','post_id','post_author','post_author_id','reporter_username','reporter_id','reason','status','created_at','post_content_snippet']);
+            (data.reports || []).forEach(r => csvRows.push([r.report_id||'', r.post_id||'', r.post_author_username||'', r.post_author_id||'', r.reporter_username||'', r.reporter_id||'', (r.reason||'').replace(/\n/g,' '), r.status||'', r.created_at||'', (r.post_content||'').replace(/\n/g,' ')]));
+        } else if (type === 'group-growth') {
+            csvRows.push(['date','new_groups']);
+            (data.rows || []).forEach(r => csvRows.push([r.date, r.new_groups]));
+        } else {
+            // Fallback: try top_posts if present
+            csvRows.push(['post_id','content','author','likes']);
+            (data.top_posts || []).forEach(p => csvRows.push([p.post_id||'', p.content||'', p.author||'', p.likes||0]));
+        }
+
+        const csv = csvRows.map(r => r.map(c => '"' + String(c === null || c === undefined ? '' : c).replace(/"/g,'""') + '"').join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showNotification('Report generated and downloaded', 'success');
+    } catch (e) {
+        console.error('generateReport failed', e);
+        showNotification('Failed to generate report: ' + (e.message || e), 'error');
+    }
+}
+
+// Wire generate buttons
+document.addEventListener('DOMContentLoaded', function(){
+    const genBtn = document.getElementById('generate-report-btn');
+    if (genBtn) genBtn.addEventListener('click', function(e){ e.preventDefault(); generateReport(); });
+    const dashBtn = document.getElementById('dashboard-generate-report');
+    if (dashBtn) dashBtn.addEventListener('click', function(e){ e.preventDefault();
+        // open analytics section then generate after a brief delay
+        const link = document.querySelector('.admin-nav a[data-section="analytics"]');
+        if (link) { link.click(); setTimeout(() => generateReport(), 250); } else { generateReport(); }
+    });
+});
+
+// Admin: delete user handler
+async function adminDeleteUser(userId) {
+    if (!userId) return alert('Invalid user id');
+    if (!confirm('Permanently delete this user and all associated content? This cannot be undone.')) return;
+    try {
+        const resp = await fetch(`/api/admin/delete_user/${userId}`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'X-CSRFToken': getCSRF() }
+        });
+        const text = await resp.text().catch(()=>'');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch(e) { data = null; }
+        if (!resp.ok) {
+            console.error('delete user failed', resp.status, text);
+            return alert('Failed to delete user: ' + (data && (data.error || data.message) ? (data.error || data.message) : ('Server returned ' + resp.status)));
+        }
+        if (!data || !data.success) return alert('Failed to delete user: ' + (data && (data.error || data.message) ? (data.error || data.message) : 'Unknown'));
+        showNotification('User deleted', 'success');
+        // Remove row from table if present
+        const btn = document.querySelector(`button[data-user-id="${userId}"]`);
+        if (btn) {
+            const row = btn.closest('tr'); if (row) row.remove();
+        }
+    } catch (e) {
+        console.error('adminDeleteUser error', e);
+        alert('Failed to delete user');
+    }
+}
 </script>
 {% endblock %}

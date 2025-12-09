@@ -1,31 +1,168 @@
+
+{% extends 'base.html' %}
+{% block styles %}
 <style>
-/* Emoji Reactions Bar */
-.reactions-bar {
+/* User-provided overrides: force Instagram-like centered feed */
+:root {
+    --primary: #8f42f5; /* map pink -> purple as requested */
+    --primary-dark: #6b2fd6;
+}
+.feed, #posts-container {
+    max-width: 650px !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+}
+.container {
+    max-width: 1300px;
+    margin: 0 auto;
     display: flex;
-    gap: 0.7rem;
-    margin: 0.5rem 0 0.2rem 0;
+    gap: 20px;
+    align-items: flex-start;
+}
+body {
+    background: #f4e7ff !important; /* light purple */
+}
+/* Ensure primary gradient uses new color mapping where used */
+.top-nav { background: linear-gradient(90deg, var(--primary), var(--primary-dark)) !important; }
+
+/* Force important visibility for developer testing */
+.create-post { display: block !important; visibility: visible !important; opacity: 1 !important; }
+.sidebar { display: block !important; visibility: visible !important; }
+.stories { -webkit-overflow-scrolling: touch; }
+
+/* Top navigation / header */
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: linear-gradient(90deg, #7b2ff7 0%, #ff416c 100%);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
 }
-.reaction-btn {
-    background: none;
-    border: none;
-    font-size: 1.25rem;
-    cursor: pointer;
-    transition: transform 0.1s;
-    position: relative;
-    outline: none;
+.top-nav .logo { font-weight:700; font-size:1.1rem; display:flex; align-items:center; gap:10px; }
+.top-nav .logo-mark { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background: rgba(255,255,255,0.12); font-weight:800; color:#fff; }
+.top-nav .nav-links { display:flex; gap:14px; align-items:center; }
+.top-nav .nav-links a { color:rgba(255,255,255,0.95); text-decoration:none; padding:6px 10px; border-radius:8px; }
+.top-nav .nav-links a:hover { background: rgba(255,255,255,0.08); }
+.top-nav .nav-actions { display:flex; gap:12px; align-items:center; }
+.profile-dropdown { position:relative; }
+.profile-dropdown .dropdown-menu { display:none; position:absolute; right:0; top:48px; background:#fff; color:#111; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.12); min-width:160px; overflow:hidden; }
+.profile-dropdown .dropdown-menu a { display:block; padding:10px 12px; color:inherit; text-decoration:none; }
+.profile-dropdown .dropdown-menu a:hover { background:#f5f5f5; }
+.profile-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.2); cursor:pointer; }
+
+/* Gradient Post button */
+.btn-gradient { background: linear-gradient(90deg,#7b2ff7,#ff416c); color:white; border:none; }
+.btn-gradient:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(123,47,247,0.18); }
+
+/* Ensure header doesn't overlap the content on small screens */
+.main-wrapper { 
+    /* Leave extra space so the feed sits fully below the sticky header
+       and any optional debug/banner shown in dev. Increase if header
+       height or banners change. */
+    padding-top: 120px; 
 }
-.reaction-btn:active {
-    transform: scale(1.2);
+@media (max-width: 768px) {
+    /* Reduce top padding on smaller screens to avoid excessive whitespace */
+    .main-wrapper { padding-top: 96px; }
 }
-.reaction-count {
-    font-size: 0.95rem;
-    color: var(--gray-700);
-    margin-left: 2px;
-    vertical-align: middle;
+@media (max-width: 480px) {
+    .main-wrapper { padding-top: 80px; }
 }
-</style>
-<style>
+
+/* Page container / layout centering */
+.container {
+    max-width: 1100px;
+    /* Center the overall container horizontally below the header */
+    margin: 0 auto; /* center the container */
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+/* Center the main content area and keep feed and sidebar together
+   inside a centered inner wrapper. Use flex layout so the sidebar and
+   feed appear merged rather than the sidebar floating outside the feed. */
+.main-content { display:flex; gap:24px; width:100%; align-items:flex-start; }
+.main-content-inner { max-width: 1100px; margin: 0 auto; width:100%; display:flex; gap:24px; align-items:flex-start; }
+
+/* Nudge the centered feed block left so it sits in the center-left empty area
+    visible in the screenshots. Disabled on smaller screens. */
+
+/* Feed and sidebar sizes inside the centered inner container */
+.main-content-inner .feed { flex: 1 1 0; min-width: 0; max-width: 720px; }
+.main-content-inner .sidebar { flex: 0 0 260px; max-width: 260px; width: 260px; }
+
+@media (max-width: 992px) {
+    /* Stack on small screens */
+    .main-content-inner { display: block; }
+    .main-content-inner .feed { margin: 0; max-width: 100%; }
+    .main-content-inner .sidebar { display: none; }
+}
+
+/* Disable the left nudge on narrow/medium screens so layout stays centered */
+.main-content-inner { transform: none; }
+
+/* Keep the nudge on most desktop sizes; disable only on narrower viewports */
+@media (max-width: 1200px) {
+    .main-content-inner { transform: none; }
+}
+
+/* Constrain posts column for better readability */
+/* Ensure feed stacks top-to-bottom and center create-post */
+.feed { display:flex; flex-direction:column; gap:1rem; }
+
+/* Debug highlight for create-post so it's easy to spot during development */
+.create-post { border-left: 6px solid rgba(123,47,247,0.08); box-shadow: 0 12px 30px rgba(123,47,247,0.04); }
+
+.create-post { display: block !important; z-index: 50; width: 100%; max-width: 720px; margin: 0 auto 1rem; }
+
+.posts { max-width: 720px; margin: 0 auto; width: 100%; }
+
+#posts-container { margin-top: 0; }
+
+/* Client-rendered posts container (used by JS) */
+#posts-container { max-width: 720px; margin: 0 auto; width: 100%; }
+
+/* Mobile responsive tweaks */
+@media (max-width: 992px) {
+    .container { max-width: 920px; padding: 0 12px; }
+    .sidebar { display: none; }
+    .feed { width: 100%; }
+    .top-nav .nav-links { display: none; }
+    .top-nav .nav-actions { gap:8px; }
+}
+
+@media (max-width: 480px) {
+    .posts { padding: 0; }
+    .create-post textarea { min-height: 80px; }
+    .post { padding: 12px; }
+}
+
+/* Subtle card polish */
+.post, .create-post, .sidebar-section, .group-card {
+    border: 1px solid rgba(15,15,15,0.04);
+    box-shadow: 0 6px 18px rgba(19,19,24,0.04);
+}
+.create-post { padding: 18px; }
+.post { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.post:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(19,19,24,0.06); }
+
+/* Hamburger / mobile nav styles */
+.nav-toggle { display:none; background:transparent; border:none; color:white; font-size:1.1rem; padding:6px; cursor:pointer; }
+.nav-links.mobile-open { display:flex !important; position:absolute; left:12px; right:12px; top:58px; background:white; color:#111; flex-direction:column; gap:8px; padding:12px; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.12); z-index:2100; }
+.nav-links.mobile-open a { color: #111; }
+
+@media (max-width: 992px) {
+    .nav-toggle { display:inline-flex; }
+    .nav-links { display:none; }
+}
+
 /* Live New Posts Notification Bar */
 #new-posts-bar {
     display: none;
@@ -51,36 +188,87 @@
 <div id="new-posts-bar">New posts available! Click to refresh.</div>
 <script>
 // Live New Posts Notification Bar logic
+// Keep feedSort global so other scripts (new-post notifier) can read it
+var feedSort = 'newest';
 let latestPostId = null;
 function getLatestPostId() {
     const firstPost = document.querySelector('.post');
     return firstPost ? firstPost.id.replace('post-', '') : null;
 }
 function checkForNewPosts() {
-    fetch(`/api/feed?sort=${feedSort}&offset=0&limit=1`)
+    // Use the global feedSort (set by the feed loader) or fallback to the select value
+    const sortEl = document.getElementById('sort-feed');
+    const effectiveSort = (typeof feedSort !== 'undefined' && feedSort) ? feedSort : (sortEl ? sortEl.value : 'newest');
+    fetch(`/api/feed?sort=${effectiveSort}&offset=0&limit=1`)
         .then(res => res.json())
         .then(data => {
             if (data.posts && data.posts.length) {
                 const newId = data.posts[0].id;
                 if (latestPostId && newId != latestPostId) {
-                    document.getElementById('new-posts-bar').style.display = 'block';
+                    const newPostsBar = document.getElementById('new-posts-bar');
+                    if (newPostsBar) newPostsBar.style.display = 'block';
                 }
             }
         });
 }
-document.getElementById('new-posts-bar').onclick = function() {
-    this.style.display = 'none';
-    loadFeedPosts({reset:true});
-    setTimeout(() => {
-        latestPostId = getLatestPostId();
-    }, 500);
-};
+const _newPostsBar = document.getElementById('new-posts-bar');
+if (_newPostsBar) {
+    _newPostsBar.onclick = function() {
+        this.style.display = 'none';
+        if (typeof loadFeedPosts === 'function') loadFeedPosts({reset:true});
+        setTimeout(() => { latestPostId = getLatestPostId(); }, 500);
+    };
+}
 // Initialize latestPostId after first load
 document.addEventListener('DOMContentLoaded', function() {
     setTimeout(() => { latestPostId = getLatestPostId(); }, 1000);
     setInterval(checkForNewPosts, 30000); // check every 30s
 });
 </script>
+<style>
+/* MOVE FEED LEFT INTO CENTER AREA */
+.feed-wrapper,
+#feed-section,
+#posts-container,
+.feed,
+.posts {
+    max-width: 700px !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+/* Reduce unnecessary spacing */
+.page-content,
+.main-content {
+    padding-left: 20px !important;
+}
+
+/* Remove accidental large left gaps */
+/* Removed global left-margin reset to allow normal centering of containers */
+/* (This rule forced all elements to align to the left - disabling it centers the layout) */
+/* body * { margin-left: 0 !important; } */
+
+/* Keep sidebar aligned on right */
+.sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 80px;
+}
+
+/* Ensure mood/time-capsule selectors appear above surrounding content */
+#mood-selector, #time-capsule-selector {
+    position: relative;
+    z-index: 60;
+}
+/* Ensure create-post and its option buttons are clickable above any nearby layers */
+.create-post, .post-option, #media-option, #mood-option, #time-capsule-option {
+    position: relative;
+    z-index: 80;
+    pointer-events: auto;
+}
+</style>
 <style>
 /* Back to Top Button */
 #back-to-top-btn {
@@ -111,129 +299,8 @@ document.addEventListener('DOMContentLoaded', function() {
 <script>
 // Back to Top Button logic
 const backToTopBtn = document.getElementById('back-to-top-btn');
-window.addEventListener('scroll', function() {
-    if (window.scrollY > 400) {
-        backToTopBtn.style.display = 'block';
-    } else {
-        backToTopBtn.style.display = 'none';
-    }
-});
-backToTopBtn.onclick = function() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-};
 </script>
 <style>
-/* New post animation */
-.post.new-post-animate {
-    animation: fadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-}
-@keyframes fadeInUp {
-    0% {
-        opacity: 0;
-        transform: translateY(40px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-</style>
-
-{% extends "base.html" %}
-
-{% block title %}Feed | Connectify{% endblock %}
-
-{% block styles %}
-<style>
-:root {
-    --primary: #4361ee;
-    --primary-dark: #3a0ca3;
-    --accent: #f72585;
-    --success: #4cc9f0;
-    --warning: #f9c74f;
-    --danger: #f94144;
-    --light: #f8f9fa;
-    --dark: #212529;
-    --gray-100: #f8f9fa;
-    --gray-200: #e9ecef;
-    --gray-300: #dee2e6;
-    --gray-400: #ced4da;
-    --gray-500: #adb5bd;
-    --gray-600: #6c757d;
-    --gray-700: #495057;
-    --gray-800: #343a40;
-    --gray-900: #212529;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
-    --shadow-md: 0 4px 6px rgba(0,0,0,0.1), 0 1px 3px rgba(0,0,0,0.08);
-    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1), 0 5px 10px rgba(0,0,0,0.05);
-    --radius: 8px;
-    --transition: all 0.3s ease;
-}
-
-/* Layout fixes */
-body {
-    background-color: var(--gray-100);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-    color: var(--gray-900);
-}
-
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 15px;
-}
-
-/* Main Content Layout */
-.main-content { 
-    display: flex; 
-    padding: 2rem 0; 
-    gap: 2rem; 
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.sidebar { 
-    flex: 0 0 280px; 
-    position: sticky; 
-    top: 100px; 
-    height: fit-content; 
-    align-self: flex-start;
-}
-
-.feed { 
-    flex: 1; 
-    min-width: 0; /* Prevents flex item from overflowing */
-}
-
-/* Sidebar sections */
-.sidebar-section { 
-    background-color: white; 
-    border-radius: var(--radius); 
-    padding: 1.5rem; 
-    box-shadow: var(--shadow-sm); 
-    margin-bottom: 1.5rem; 
-    transition: var(--transition); 
-}
-
-.sidebar-section:hover { 
-    box-shadow: var(--shadow-md); 
-}
-
-.sidebar-section h3 { 
-    font-size: 1.1rem; 
-    margin-bottom: 1rem; 
-    color: var(--gray-800); 
-    display: flex; 
-    align-items: center; 
-    gap: 0.5rem; 
-}
-
-.sidebar-section h3 i { 
-    color: var(--primary); 
-}
-
-/* Groups and mood lists */
 .groups-list, .mood-list { 
     list-style: none; 
     padding: 0; 
@@ -335,11 +402,68 @@ body {
     color: var(--primary); 
 }
 
+/* Ensure long filenames don't push the Post button off-screen */
+#media-option span {
+    display: inline-block;
+    max-width: 140px; /* keep smaller so actions remain visible */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    cursor: default;
+}
+
+.create-post .post-options { flex: 1 1 auto; min-width: 0; }
+.create-post .post-actions .btn { white-space: nowrap; }
+/* Place the Post button below selectors and center it in the create-post card */
+.create-post {
+    position: relative; /* allow absolute positioning of the Post button */
+    padding-bottom: 72px; /* reserve space for the button so it doesn't overlap content */
+}
+.create-post .post-actions { 
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 30;
+}
+
+/* Floating Post button on bottom-left inside create-post */
+.floating-post-btn {
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 480px) {
+    .floating-post-btn { left: 12px; bottom: 8px; }
+}
+
+/* Share modal search loading UI */
+.share-user-list .search-loading { display:flex; align-items:center; gap:8px; padding:8px; color:var(--gray-600); }
+.share-user-list .spinner {
+    width:16px; height:16px; border:2px solid rgba(0,0,0,0.12); border-top-color: var(--primary); border-radius:50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+
+@media (max-width: 480px) {
+    .create-post { padding-bottom: 88px; }
+    .create-post .post-actions { bottom: 10px; }
+}
+
 .post-actions { 
     display: flex; 
-    justify-content: space-between; 
+    justify-content: flex-end; 
     align-items: center; 
-    flex-wrap: wrap; 
+    flex-wrap: nowrap; /* prevent the actions (Post button) from wrapping to a new line */
     gap: 1rem; 
 }
 
@@ -392,6 +516,7 @@ body {
     display: flex; 
     flex-direction: column; 
     gap: 1.5rem; 
+    margin: 0 auto; /* center posts column inside the container */
 }
 
 .post { 
@@ -400,17 +525,6 @@ body {
     padding: 1.5rem; 
     box-shadow: var(--shadow-sm); 
     transition: var(--transition); 
-}
-
-.post:hover { 
-    box-shadow: var(--shadow-md); 
-}
-
-.post-header { 
-    display: flex; 
-    align-items: center; 
-    margin-bottom: 1rem; 
-    gap: 0.75rem; 
 }
 
 .post-user { 
@@ -470,7 +584,6 @@ video.post-media {
 
 .post-footer { 
     display: flex; 
-    justify-content: space-between; 
     border-top: 1px solid var(--gray-200); 
     padding-top: 1rem; 
 }
@@ -1045,20 +1158,36 @@ video.post-media {
 {% endblock %}
 
 {% block content %}
+<!-- Top navigation removed from this template to avoid duplicate header (use site-wide header in base.html) -->
+<!-- Debug banner removed in production templates -->
+<script>
+// Lightweight fallback for showNotification so early scripts won't throw.
+if (typeof window.showNotification !== 'function') {
+    window.showNotification = function(message, type) {
+        try {
+            console.log('showNotification', type, message);
+            var container = document.getElementById('notification-container') || document.getElementById('ajax-debug');
+            if (container) {
+                // append simple transient message
+                var n = document.createElement('div');
+                n.style.padding = '8px 10px';
+                n.style.marginBottom = '6px';
+                n.style.borderRadius = '6px';
+                n.style.background = (type === 'success') ? 'rgba(76,201,240,0.08)' : (type === 'error' ? 'rgba(249,65,68,0.08)' : 'rgba(0,0,0,0.04)');
+                n.textContent = message;
+                container.appendChild(n);
+                setTimeout(function(){ n.remove(); }, 4000);
+            }
+        } catch (e) { console.log('showNotification fallback error', e); }
+    };
+}
+</script>
+<div class="main-wrapper">
 <div class="container">
     <div class="main-content">
+        <div class="main-content-inner">
         <!-- Sidebar -->
         <div class="sidebar">
-            <div class="sidebar-section">
-                <h3><i class="fas fa-users"></i> Your Groups</h3>
-                <ul class="groups-list">
-                    <li><a href="#" data-group-id="1"><i class="fas fa-code"></i> Web Developers</a></li>
-                    <li><a href="#" data-group-id="2"><i class="fas fa-camera"></i> Photography</a></li>
-                    <li><a href="#" data-group-id="3"><i class="fas fa-running"></i> Fitness Community</a></li>
-                    <li><a href="#" id="discover-groups"><i class="fas fa-plus"></i> Discover More</a></li>
-                </ul>
-            </div>
-            
             <!-- Online Users Section -->
             <div class="sidebar-section">
                 <h3><i class="fas fa-circle"></i> Online Now</h3>
@@ -1067,16 +1196,7 @@ video.post-media {
                 </div>
             </div>
 
-            <!-- Group Management Section -->
-            <div class="sidebar-section" id="group-management">
-                <h3><i class="fas fa-layer-group"></i> Manage Groups</h3>
-                <div id="user-groups-list">
-                    <!-- User's groups will be loaded here dynamically -->
-                </div>
-                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="create-group-btn">
-                    <i class="fas fa-plus"></i> Create New Group
-                </button>
-            </div>
+            <!-- Group Management Section removed -->
 
             <div class="sidebar-section">
                 <h3><i class="fas fa-filter"></i> Filter by Mood</h3>
@@ -1096,6 +1216,162 @@ video.post-media {
 
         <!-- Feed -->
         <div class="feed">
+            <!-- Stories carousel (dynamic) -->
+            <div class="stories" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                <div id="stories-strip" style="display:flex;gap:12px;overflow-x:auto;padding:12px 6px;">
+                    <div id="stories-container" style="display:flex;gap:12px;"></div>
+                </div>
+
+                {% if current_user_obj %}
+                {# Stories UI removed: Add Story button container deleted per request #}
+                {% else %}
+                <div class="story-guest" style="padding:8px;color:var(--gray-600);">Log in to see stories</div>
+                {% endif %}
+
+                <!-- Story viewer modal -->
+                <div class="modal" id="storyModal" style="display:none;">
+                    <div class="modal-content" style="max-width:720px;max-height:90vh;padding:12px;">
+                        <button id="closeStory" class="btn btn-secondary" style="float:right;">Close</button>
+                        <div id="story-media-wrapper" style="display:flex;align-items:center;justify-content:center;min-height:240px;background:var(--gray-100);padding:8px;border-radius:8px;overflow:hidden;"></div>
+                    </div>
+                </div>
+
+                <script>
+                (function(){
+                    const storiesContainer = document.getElementById('stories-container');
+                    const storyModal = document.getElementById('storyModal');
+                    const storyWrapper = document.getElementById('story-media-wrapper');
+                    const addBtn = document.getElementById('add-story-btn');
+                    const uploadInput = document.getElementById('story-upload');
+
+                    function renderUsers(users){
+                        storiesContainer.innerHTML = '';
+                        users.forEach(user => {
+                            const card = document.createElement('div');
+                            card.className = 'story-card';
+                            card.style.minWidth = '84px';
+                            card.style.maxWidth = '84px';
+                            card.style.background = '#fff';
+                            card.style.borderRadius = '12px';
+                            card.style.padding = '8px';
+                            card.style.boxShadow = 'var(--shadow-sm)';
+                            card.style.display = 'flex';
+                            card.style.flexDirection = 'column';
+                            card.style.alignItems = 'center';
+                            card.style.gap = '8px';
+
+                            const thumb = document.createElement('div');
+                            thumb.style.width = '56px';
+                            thumb.style.height = '56px';
+                            thumb.style.borderRadius = '50%';
+                            thumb.style.display = 'flex';
+                            thumb.style.alignItems = 'center';
+                            thumb.style.justifyContent = 'center';
+                            thumb.style.color = 'white';
+                            thumb.style.fontWeight = '700';
+                            thumb.style.background = 'linear-gradient(90deg,var(--primary),var(--primary-dark))';
+                            if (user.avatar) {
+                                const img = document.createElement('img');
+                                img.src = user.avatar;
+                                img.style.width = '56px';
+                                img.style.height = '56px';
+                                img.style.borderRadius = '50%';
+                                img.style.objectFit = 'cover';
+                                thumb.innerHTML = '';
+                                thumb.appendChild(img);
+                            } else {
+                                thumb.textContent = (user.username && user.username[0]) ? user.username[0].toUpperCase() : 'U';
+                            }
+
+                            const name = document.createElement('div');
+                            name.style.fontSize = '0.78rem';
+                            name.style.color = 'var(--gray-700)';
+                            name.textContent = user.username || 'User';
+
+                            card.appendChild(thumb);
+                            card.appendChild(name);
+
+                            card.addEventListener('click', () => {
+                                if (user.stories && user.stories.length) {
+                                    openStory(user, 0);
+                                }
+                            });
+
+                            storiesContainer.appendChild(card);
+                        });
+                    }
+
+                    async function loadStories(){
+                        try{
+                            const res = await fetch('/api/stories');
+                            const data = await res.json();
+                            if (data && Array.isArray(data.users)){
+                                renderUsers(data.users);
+                            }
+                        }catch(err){ console.debug('Failed to load stories', err); }
+                    }
+
+                    function openStory(user, index){
+                        const s = user.stories[index];
+                        if (!s) return;
+                        storyWrapper.innerHTML = '';
+                        if (s.media_type === 'video'){
+                            const v = document.createElement('video');
+                            v.src = s.media_url;
+                            v.controls = true;
+                            v.autoplay = true;
+                            v.style.maxWidth = '100%';
+                            v.style.maxHeight = '80vh';
+                            storyWrapper.appendChild(v);
+                        } else {
+                            const img = document.createElement('img');
+                            img.src = s.media_url;
+                            img.style.maxWidth = '100%';
+                            img.style.maxHeight = '80vh';
+                            storyWrapper.appendChild(img);
+                        }
+                        storyModal.style.display = 'block';
+                    }
+
+                    function closeStory(){ storyModal.style.display = 'none'; storyWrapper.innerHTML = ''; }
+
+                    if (addBtn && uploadInput){
+                        addBtn.addEventListener('click', (e) => { e.preventDefault(); uploadInput.click(); });
+                        uploadInput.addEventListener('change', async function(){
+                            const file = this.files && this.files[0];
+                            if (!file) return;
+                            const fd = new FormData();
+                            fd.append('story_media', file);
+                            // include CSRF token in form data as well (some setups expect the field)
+                            try {
+                                const csrfVal = (typeof getCSRF === 'function') ? getCSRF() : '';
+                                if (csrfVal) fd.append('csrf_token', csrfVal);
+                            } catch (e) { /* ignore */ }
+                            try{
+                                // Debug: show file info in AJAX debug panel
+                                try { updateAjaxDebug('Uploading story', { name: file.name, size: file.size, type: file.type }); } catch(e) {}
+                                const resp = await fetch('/api/stories', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-CSRFToken': (typeof getCSRF === 'function' ? getCSRF() : '') } });
+                                const json = await resp.json();
+                                if (json.success){
+                                    showNotification('Story uploaded', 'success');
+                                    loadStories();
+                                } else {
+                                    showNotification('Failed to upload story: ' + (json.message || 'error'), 'error');
+                                    try { updateAjaxDebug('Upload response', json); } catch(e){}
+                                }
+                            }catch(err){ console.error('Upload story failed', err); try{ if (typeof updateAjaxDebug === 'function') updateAjaxDebug('Upload error', {message: String(err)}); }catch(e){} showNotification('Upload failed', 'error'); }
+                        });
+                    }
+
+                    document.getElementById('closeStory').addEventListener('click', closeStory);
+                    storyModal.addEventListener('click', function(e){ if (e.target === storyModal) closeStory(); });
+                    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeStory(); });
+
+                    // initial load
+                    loadStories();
+                })();
+                </script>
+
             <!-- Search Container -->
             <div class="search-container">
                 <div class="search-box">
@@ -1108,53 +1384,69 @@ video.post-media {
             <div class="create-post">
                 <form method="POST" action="{{ url_for('main.create_post') }}" enctype="multipart/form-data" id="post-form">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                    <textarea name="content" placeholder="What's on your mind?" required></textarea>
-                    <div class="post-options">
-                        <div class="post-option" id="media-option">
-                            <i class="fas fa-image"></i>
-                            <span>Photo/Video</span>
-                            <input type="file" name="media" accept="image/*,video/*" style="display: none;" id="media-upload">
+                    <div style="display:flex; gap:12px; align-items:flex-start;">
+                        <div style="flex:0 0 48px;">
+                            {% if current_user_obj and current_user_obj.profile_picture %}
+                                <img src="{{ current_user_obj.get_avatar_url() }}" alt="avatar" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+                            {% else %}
+                                <div class="post-user" style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--gray-200);">{{ (current_user_obj.username[0]|upper) if current_user_obj else 'U' }}</div>
+                            {% endif %}
                         </div>
-                        <div class="post-option" id="mood-option">
-                            <i class="fas fa-smile"></i><span>Mood</span>
+                        <div style="flex:1; min-width:0;">
+                            <textarea name="content" placeholder="What's on your mind?" aria-label="Create post"></textarea>
+
+                            <div class="post-options" style="margin-top:8px;">
+                                <label class="post-option" id="media-option" for="media-upload" style="cursor:pointer;" onclick="(function(e){e = e || window.event; try{ document.getElementById('media-upload').click(); } catch(err){ console && console.debug && console.debug('media-option onclick error', err); } return false; }).call(this, event)">
+                                    <i class="fas fa-image"></i>
+                                    <span>Photo/Video</span>
+                                    <input type="file" name="media" accept="image/*,video/*" style="display: none;" id="media-upload">
+                                </label>
+                                <div class="post-option" id="mood-option" onclick="(function(e){e = e || window.event; try{ var m = document.getElementById('mood-selector'); if(!m) return; m.style.display = (m.style.display === 'none' || m.style.display === '') ? '' : 'none'; var ta = m.querySelector('select'); if(ta) ta.focus(); } catch(err){ console && console.debug && console.debug('mood-option onclick error', err); } return false; }).call(this, event)">
+                                    <i class="fas fa-smile"></i><span>Mood</span>
+                                </div>
+                                <div class="post-option" id="time-capsule-option" onclick="(function(e){e = e || window.event; try{ var t = document.getElementById('time-capsule-selector'); if(!t) return; t.style.display = (t.style.display === 'none' || t.style.display === '') ? '' : 'none'; var sel = t.querySelector('select'); if(sel) sel.focus(); } catch(err){ console && console.debug && console.debug('time-capsule onclick error', err); } return false; }).call(this, event)">
+                                    <i class="fas fa-clock"></i><span>Time Capsule</span>
+                                </div>
+                            </div>
+
+                            <!-- Mood Selector (initially hidden) -->
+                            <div class="mood-selector" id="mood-selector" style="display: none; margin-top:8px;">
+                                <label for="mood">Mood:</label>
+                                <select name="mood" id="mood">
+                                    <option value="">How are you feeling?</option>
+                                    <option value="happy">😊 Happy</option>
+                                    <option value="excited">😆 Excited</option>
+                                    <option value="chill">😌 Chill</option>
+                                    <option value="inspired">💡 Inspired</option>
+                                    <option value="sad">😢 Sad</option>
+                                </select>
+                            </div>
+
+                            <!-- Time Capsule Selector (initially hidden) -->
+                            <div class="time-capsule-selector" id="time-capsule-selector" style="display: none; margin-top:8px;">
+                                <label for="time-capsule">Schedule Post:</label>
+                                <select name="time-capsule" id="time-capsule">
+                                    <option value="">Post now</option>
+                                    <option value="1h">In 1 hour</option>
+                                    <option value="3h">In 3 hours</option>
+                                    <option value="6h">In 6 hours</option>
+                                    <option value="12h">In 12 hours</option>
+                                    <option value="24h">In 24 hours</option>
+                                </select>
+                            </div>
+
+                            <div class="post-actions">
+                                <button type="button" class="btn btn-gradient" id="inline-post-btn" onclick="(function(e){ e = e || window.event; try{ var f = document.getElementById('post-form'); if(f){ if(typeof f.requestSubmit === 'function'){ f.requestSubmit(); } else { f.dispatchEvent(new Event('submit',{cancelable:true})); } } } catch(err){ console && console.debug && console.debug('inline-post-btn onclick error', err); } return false; }).call(this,event)">
+                                    <i class="fas fa-paper-plane"></i> Post
+                                </button>
+                            </div>
                         </div>
-                        <div class="post-option" id="time-capsule-option">
-                            <i class="fas fa-clock"></i><span>Time Capsule</span>
-                        </div>
-                    </div>
-                    
-                    <!-- Mood Selector (initially hidden) -->
-                    <div class="mood-selector" id="mood-selector" style="display: none;">
-                        <label for="mood">Mood:</label>
-                        <select name="mood" id="mood">
-                            <option value="">How are you feeling?</option>
-                            <option value="happy">😊 Happy</option>
-                            <option value="excited">😆 Excited</option>
-                            <option value="chill">😌 Chill</option>
-                            <option value="inspired">💡 Inspired</option>
-                            <option value="sad">😢 Sad</option>
-                        </select>
-                    </div>
-                    
-                    <!-- Time Capsule Selector (initially hidden) -->
-                    <div class="time-capsule-selector" id="time-capsule-selector" style="display: none;">
-                        <label for="time-capsule">Schedule Post:</label>
-                        <select name="time-capsule" id="time-capsule">
-                            <option value="">Post now</option>
-                            <option value="1h">In 1 hour</option>
-                            <option value="3h">In 3 hours</option>
-                            <option value="6h">In 6 hours</option>
-                            <option value="12h">In 12 hours</option>
-                            <option value="24h">In 24 hours</option>
-                        </select>
-                    </div>
-                    
-                    <div class="post-actions">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-paper-plane"></i> Post
-                        </button>
                     </div>
                 </form>
+                <!-- Floating Post button (also triggers the same form submit). Visible even if layout shifts -->
+                <button type="button" id="floating-post-btn" class="btn btn-gradient floating-post-btn" onclick="(function(e){ e = e || window.event; try{ var f = document.getElementById('post-form'); if(f){ if(typeof f.requestSubmit === 'function'){ f.requestSubmit(); } else { f.dispatchEvent(new Event('submit',{cancelable:true})); } } } catch(err){ console && console.debug && console.debug('floating-post-btn onclick error', err); } return false; }).call(this,event)">
+                    <i class="fas fa-paper-plane"></i> Post
+                </button>
             </div>
 
             <div style="display:flex; justify-content: flex-end; align-items:center; gap:1rem; margin-bottom:1rem;">
@@ -1166,7 +1458,11 @@ video.post-media {
                 </select>
             </div>
 
+                        <button id="dark-mode-toggle" class="btn btn-secondary" style="position:fixed;top:20px;right:20px;z-index:2000;">🌙 Dark Mode</button>
+                        <script src="{{ url_for('static', filename='js/feed.js') }}"></script>
                         <div class="posts" id="posts-container" style="position:relative;"></div>
+                        <!-- Temporary AJAX debug panel (visible to developer) -->
+                        <div id="ajax-debug" style="position:fixed;bottom:12px;left:12px;z-index:9999;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:10px;border-radius:8px;max-width:380px;max-height:240px;overflow:auto;font-size:0.85rem;box-shadow:0 6px 20px rgba(0,0,0,0.08);">AJAX debug: idle</div>
 <script>
 // Infinite scroll feed logic
 document.addEventListener('DOMContentLoaded', function() {
@@ -1175,7 +1471,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let feedOffset = 0;
     const FEED_LIMIT = 10;
-    let feedSort = sortFeed ? sortFeed.value : 'newest';
+    // assign to global feedSort declared earlier so other scripts can reference it
+    feedSort = sortFeed ? sortFeed.value : 'newest';
     let feedLoading = false;
     let feedHasMore = true;
 
@@ -1183,10 +1480,31 @@ document.addEventListener('DOMContentLoaded', function() {
         const html = posts.map(post => {
             // Default: reactions are empty or zero
             const reactions = post.reactions || { 'like': 0, 'love': 0, 'laugh': 0, 'wow': 0, 'sad': 0 };
+            // Build media URL: server sometimes returns filename only, sometimes full path
+            let mediaHtml = '';
+            if (post.media_url) {
+                let mediaUrl = '';
+                if (typeof post.media_url === 'string' && post.media_url.startsWith('/static')) {
+                    mediaUrl = post.media_url;
+                } else {
+                    const sub = (post.post_type === 'reel') ? 'reels' : 'images';
+                    mediaUrl = `/static/uploads/${sub}/${post.media_url}`;
+                }
+                if (/\.(mp4|mov|avi|webm)$/i.test(mediaUrl)) {
+                    // For reels we prefer muted autoplay previews in the feed (user can expand)
+                    if (post.post_type === 'reel') {
+                        mediaHtml = `<video class="post-media" playsinline muted loop preload="metadata"><source src="${mediaUrl}" type="video/mp4"></video>`;
+                    } else {
+                        mediaHtml = `<video controls class="post-media"><source src="${mediaUrl}" type="video/mp4"></video>`;
+                    }
+                } else {
+                    mediaHtml = `<img src="${mediaUrl}" class="post-media">`;
+                }
+            }
             return `
             <div class="post new-post-animate" id="post-${post.id}">
                 <div class="post-header">
-                    <a href="/user/${post.author_username}" class="user-profile-link">
+                    <a href="/profile/${post.author_username}" class="user-profile-link">
                         <div class="post-user">${post.author_username[0].toUpperCase()}</div>
                         <div class="post-user-info">
                             <h3>${post.author_username}</h3>
@@ -1197,50 +1515,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div class="post-content">
                     <p>${post.content}</p>
                     ${post.mood ? `<div class="post-mood mood-${post.mood}">${post.mood}</div>` : ''}
-                    ${post.media_url ? (post.media_url.match(/\.(mp4|mov|avi)$/) ? `<video controls class="post-media"><source src="/static/uploads/images/${post.media_url}" type="video/mp4"></video>` : `<img src="/static/uploads/images/${post.media_url}" class="post-media">`) : ''}
+                    ${mediaHtml}
                 </div>
-                <div class="reactions-bar" data-post-id="${post.id}">
-                  <button class="reaction-btn" data-reaction="like" title="Like">👍 <span class="reaction-count">${reactions.like || 0}</span></button>
-                  <button class="reaction-btn" data-reaction="love" title="Love">❤️ <span class="reaction-count">${reactions.love || 0}</span></button>
-                  <button class="reaction-btn" data-reaction="laugh" title="Haha">😂 <span class="reaction-count">${reactions.laugh || 0}</span></button>
-                  <button class="reaction-btn" data-reaction="wow" title="Wow">😮 <span class="reaction-count">${reactions.wow || 0}</span></button>
-                  <button class="reaction-btn" data-reaction="sad" title="Sad">😢 <span class="reaction-count">${reactions.sad || 0}</span></button>
-                </div>
-                <div class="post-footer">
-                    <div class="post-action like-btn" data-post-id="${post.id}"><i class="fas fa-heart"></i> <span class="like-text">Like</span> <span class="like-count">${post.likes}</span></div>
-                    <div class="post-action comment-btn" data-post-id="${post.id}"><i class="fas fa-comment"></i> Comment <span class="comment-count">${post.comments}</span></div>
-                    <div class="post-action share-btn" data-post-id="${post.id}"><i class="fas fa-share"></i> Share <span class="share-count">${post.shares}</span></div>
-                </div>
+                                <div class="post-footer">
+                                    <div class="post-action like-btn" data-post-id="${post.id}"><i class="fas fa-heart"></i> <span class="like-text">Like</span> <span class="like-count">${post.likes}</span></div>
+                                    <div class="post-action comment-btn" data-post-id="${post.id}"><i class="fas fa-comment"></i> Comment <span class="comment-count">${post.comments}</span></div>
+                                    <div class="post-action share-btn" data-post-id="${post.id}"><i class="fas fa-share"></i> Share <span class="share-count">${post.shares}</span></div>
+                                    <a href="/report/${post.id}" class="post-action report-btn" data-post-id="${post.id}"><i class="fas fa-flag"></i> Report</a>
+                                    <!-- Send action removed (not used) -->
+                                </div>
             </div>
             `;
         }).join('');
-// Emoji Reactions AJAX logic
-document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('reaction-btn')) {
-        const btn = e.target;
-        const postId = btn.closest('.reactions-bar').getAttribute('data-post-id');
-        const reaction = btn.getAttribute('data-reaction');
-        fetch(`/react_post/${postId}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token() }}'
-            },
-            body: JSON.stringify({ reaction })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success && data.reactions) {
-                // Update all counts for this post
-                const bar = btn.closest('.reactions-bar');
-                ['like','love','laugh','wow','sad'].forEach(type => {
-                    const countSpan = bar.querySelector(`.reaction-btn[data-reaction="${type}"] .reaction-count`);
-                    if (countSpan) countSpan.textContent = data.reactions[type] || 0;
-                });
-            }
-        });
-    }
-});
+        
         if (append) {
             // Insert and trigger animation
             const temp = document.createElement('div');
@@ -1249,12 +1536,16 @@ document.addEventListener('click', function(e) {
                 postsContainer.appendChild(el);
                 setTimeout(() => el.classList.remove('new-post-animate'), 700);
             });
+            // Initialize dynamic controls (comment/share) for newly appended posts
+            try { window.initDynamicPostControls && window.initDynamicPostControls(); } catch (e) { console.debug('initDynamicPostControls error', e); }
         } else {
             postsContainer.innerHTML = html;
             // Remove animation after initial load
             postsContainer.querySelectorAll('.new-post-animate').forEach(el => {
                 setTimeout(() => el.classList.remove('new-post-animate'), 700);
             });
+            // Initialize dynamic controls for freshly rendered posts
+            try { window.initDynamicPostControls && window.initDynamicPostControls(); } catch (e) { console.debug('initDynamicPostControls error', e); }
         }
     }
 
@@ -1279,6 +1570,9 @@ document.addEventListener('click', function(e) {
             })
             .finally(() => { feedLoading = false; });
     }
+
+    // Expose loader globally so other scripts (e.g., New Posts bar) can call it
+    window.loadFeedPosts = loadFeedPosts;
 
     // Initial load
     loadFeedPosts();
@@ -1320,7 +1614,7 @@ document.addEventListener('click', function(e) {
                                     <span>{{ post.created_at.strftime('%B %d, %Y at %I:%M %p') }}</span>
                                 </div>
                             </a>
-                            {% if post.author.id == session['user_id'] %}
+                            {% if current_user_obj and post.author.id == current_user_obj.id %}
                             <div class="edit-delete-actions">
                                 <button class="edit-post-btn" data-post-id="{{ post.id }}">
                                     <i class="fas fa-edit"></i> Edit
@@ -1350,12 +1644,16 @@ document.addEventListener('click', function(e) {
                             </div>
                             {% endif %}
                             {% if post.media_url %}
+                                {% set media_folder = 'uploads/images/' %}
+                                {% if post.post_type == 'reel' %}
+                                    {% set media_folder = 'uploads/reels/' %}
+                                {% endif %}
                                 {% if post.media_url.endswith(('.mp4', '.mov', '.avi')) %}
-                                <video controls class="post-media">
-                                    <source src="{{ url_for('static', filename='uploads/images/' + post.media_url) }}" type="video/mp4">
+                                <video {% if post.post_type == 'reel' %}playsinline muted loop preload="metadata"{% else %}controls{% endif %} class="post-media">
+                                    <source src="{{ url_for('static', filename=media_folder + post.media_url) }}" type="video/mp4">
                                 </video>
                                 {% else %}
-                                <img src="{{ url_for('static', filename='uploads/images/' + post.media_url) }}" class="post-media">
+                                <img src="{{ url_for('static', filename=media_folder + post.media_url) }}" class="post-media">
                                 {% endif %}
                             {% endif %}
                         </div>
@@ -1369,35 +1667,16 @@ document.addEventListener('click', function(e) {
                             <div class="post-action share-btn" data-post-id="{{ post.id }}" title="Share">
                                 <i class="fas fa-share"></i> <span class="share-count">{{ post.share_count() }}</span>
                             </div>
-                            <div class="post-action" data-post-id="{{ post.id }}" title="Send">
-                                <i class="fas fa-paper-plane"></i>
-                            </div>
+                            {% if current_user_obj and post.author and post.author.id != current_user_obj.id %}
+                                <a href="{{ url_for('main.report_page', post_id=post.id) }}" class="post-action report-btn" data-post-id="{{ post.id }}" title="Report">
+                                    <i class="fas fa-flag"></i> Report
+                                </a>
+                            {% endif %}
+                                    <!-- Send action removed (not used) -->
                             {% if post.publish_at and post.publish_at > now %}
                             <span class="badge badge-warning" style="margin-left:10px; background:var(--warning); color:white; border-radius:12px; padding:2px 10px; font-size:0.8rem;">Pending</span>
                             {% endif %}
                         </div>
-<button id="dark-mode-toggle" class="btn btn-secondary" style="position:fixed;top:20px;right:20px;z-index:2000;">🌙 Dark Mode</button>
-<script>
-// Dark mode toggle
-const darkModeBtn = document.getElementById('dark-mode-toggle');
-if (darkModeBtn) {
-    darkModeBtn.onclick = function() {
-        document.body.classList.toggle('dark-mode');
-        if (document.body.classList.contains('dark-mode')) {
-            localStorage.setItem('theme', 'dark');
-            this.textContent = '☀️ Light Mode';
-        } else {
-            localStorage.setItem('theme', 'light');
-            this.textContent = '🌙 Dark Mode';
-        }
-    };
-    // On load
-    if (localStorage.getItem('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-        darkModeBtn.textContent = '☀️ Light Mode';
-    }
-}
-</script>
 <style>
 body.dark-mode {
     background: #18191a;
@@ -1448,69 +1727,29 @@ body.dark-mode .modal-content {
         100% { transform: scale(1); }
     }
 </style>
-<!-- Trending Posts Section -->
-<div class="sidebar-section" id="trending-posts-section">
-    <h3><i class="fas fa-fire"></i> Trending</h3>
-    <ul id="trending-posts-list" style="list-style:none; padding:0;"></ul>
-</div>
+<!-- Trending Posts Section removed per request -->
 <script>
 // Like & Share button AJAX (robust, no layout change)
 document.addEventListener('DOMContentLoaded', function() {
-    document.querySelectorAll('.like-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            if (this.classList.contains('like-loading')) return; // Prevent double click
-            this.classList.add('like-loading');
-            this.style.pointerEvents = 'none';
-            const postId = this.getAttribute('data-post-id');
-            fetch(`/like_post/${postId}`, {
-                method: 'POST',
-                headers: {
-                    'X-CSRFToken': '{{ csrf_token() }}'
-                }
-            })
-            .then(async res => {
-                let data;
-                let rawText = '';
-                try { data = await res.json(); } catch (e) { data = {}; rawText = await res.text(); }
-                if (!res.ok) {
-                    if (data && data.error) {
-                        showNotification(data.error, 'error');
-                    } else if (rawText) {
-                        showNotification(rawText.slice(0, 200), 'error');
-                    } else {
-                        showNotification('An error occurred while liking the post.', 'error');
-                    }
-                    return;
-                }
-                if (data.liked !== undefined) {
-                    this.classList.toggle('liked', data.liked);
-                    this.querySelector('.like-text').textContent = data.liked ? 'Liked' : 'Like';
-                    this.querySelector('.like-count').textContent = data.likes_count;
-                } else if (data.error) {
-                    showNotification(data.error, 'error');
-                }
-            })
-            .catch(() => showNotification('An error occurred while liking the post.', 'error'))
-            .finally(() => {
-                this.classList.remove('like-loading');
-                this.style.pointerEvents = '';
-            });
-        });
-    });
     // Share modal logic
-    const shareModal = document.createElement('div');
-    shareModal.id = 'share-modal';
-    shareModal.style.display = 'none';
-    shareModal.innerHTML = `
-        <div class="modal-backdrop" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.4);z-index:1000;"></div>
-        <div class="modal-content" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:2rem;border-radius:10px;z-index:1001;min-width:300px;max-width:90vw;">
-            <h4>Select user to share with</h4>
-            <input type="text" id="share-user-search" placeholder="Search user..." style="width:100%;margin-bottom:10px;">
-            <div id="share-user-list" style="max-height:200px;overflow:auto;margin-bottom:10px;"></div>
-            <button id="share-cancel-btn" class="btn btn-secondary">Cancel</button>
-        </div>
-    `;
-    document.body.appendChild(shareModal);
+    // Prevent creating the share modal multiple times if this script runs more than once
+    let shareModal = document.getElementById('share-modal');
+    if (!shareModal) {
+        shareModal = document.createElement('div');
+        shareModal.id = 'share-modal';
+        shareModal.style.display = 'none';
+        shareModal.innerHTML = `
+            <div class="modal-backdrop" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.4);z-index:1000;"></div>
+            <div class="modal-content" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:2rem;border-radius:10px;z-index:1001;min-width:300px;max-width:90vw;position:relative;">
+                <button id="share-close-x" aria-label="Close" title="Close" style="position:absolute;top:8px;right:10px;border:none;background:transparent;font-size:1.2rem;cursor:pointer;color:#555;">&times;</button>
+                <h4 style="margin-top:0;">Select user to share with</h4>
+                <input type="text" id="share-user-search" placeholder="Search user..." style="width:100%;margin-bottom:10px;">
+                <div id="share-user-list" style="max-height:200px;overflow:auto;margin-bottom:10px;"></div>
+                <button id="share-cancel-btn" class="btn btn-secondary">Cancel</button>
+            </div>
+        `;
+        document.body.appendChild(shareModal);
+    }
 
     let currentSharePostId = null;
     let selectedUserId = null;
@@ -1518,77 +1757,108 @@ document.addEventListener('DOMContentLoaded', function() {
     function openShareModal(postId) {
         currentSharePostId = postId;
         selectedUserId = null;
-        shareModal.style.display = '';
-        document.getElementById('share-user-search').value = '';
-        document.getElementById('share-user-list').innerHTML = '<div>Type to search users...</div>';
+        console.debug('openShareModal', postId);
+        // Use a defined display mode and focus after rendering to avoid race with click handlers
+        shareModal.style.display = 'flex';
+        const searchInputEl = document.getElementById('share-user-search');
+        if (searchInputEl) { searchInputEl.value = ''; setTimeout(() => searchInputEl.focus(), 10); }
+        const listEl = document.getElementById('share-user-list');
+        if (listEl) listEl.innerHTML = '<div>Type to search users...</div>';
     }
+    // Expose to window so other script scopes (and delegated handlers) can call it
+    try { window.openShareModal = openShareModal; window.closeShareModal = closeShareModal; } catch (e) { console.debug('expose share modal failed', e); }
     function closeShareModal() {
+        console.debug('closeShareModal');
         shareModal.style.display = 'none';
         currentSharePostId = null;
         selectedUserId = null;
     }
-    shareModal.querySelector('.modal-backdrop').onclick = closeShareModal;
+    // Only close when clicking the backdrop itself (not from bubbling)
+    shareModal.querySelector('.modal-backdrop').onclick = function(e) { if (e.target === e.currentTarget) closeShareModal(); };
     shareModal.querySelector('#share-cancel-btn').onclick = closeShareModal;
+    // Close button (top-right X)
+    const shareCloseX = shareModal.querySelector('#share-close-x');
+    if (shareCloseX) shareCloseX.onclick = closeShareModal;
 
-    document.querySelectorAll('.share-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            const postId = this.getAttribute('data-post-id');
-            openShareModal(postId);
-        });
-    });
+    // share buttons will be handled by delegated event listener below
 
-    // User search in share modal
-    document.getElementById('share-user-search').addEventListener('input', function() {
-        const q = this.value.trim();
+    // User search in share modal with loading state and debounce
+    (function(){
+        let shareSearchTimer = null;
+        const inputEl = document.getElementById('share-user-search');
         const listDiv = document.getElementById('share-user-list');
-        if (!q) { listDiv.innerHTML = '<div>Type to search users...</div>'; return; }
-        fetch(`/api/search?q=${encodeURIComponent(q)}`)
-            .then(res => res.json())
-            .then(data => {
-                if (data.users && data.users.length) {
-                    listDiv.innerHTML = data.users.map(u => `<div class="share-user-item" data-user-id="${u.id}" style="padding:5px;cursor:pointer;">${u.username}</div>`).join('');
-                    listDiv.querySelectorAll('.share-user-item').forEach(function(item) {
-                        item.onclick = function() {
-                            selectedUserId = this.getAttribute('data-user-id');
-                            // Confirm share
-                            fetch(`/share_post/${currentSharePostId}`, {
-                                method: 'POST',
-                                headers: {
-                                    'X-CSRFToken': '{{ csrf_token() }}',
-                                    'Content-Type': 'application/json'
-                                },
-                                body: JSON.stringify({ target_user_id: selectedUserId })
-                            })
-                            .then(async res => {
-                                let data;
-                                let rawText = '';
-                                try { data = await res.json(); } catch (e) { data = {}; rawText = await res.text(); }
-                                if (!res.ok) {
-                                    if (data && data.error) {
-                                        showNotification(data.error, 'error');
-                                    } else if (rawText) {
-                                        showNotification(rawText.slice(0, 200), 'error');
-                                    } else {
-                                        showNotification('An error occurred while sharing the post.', 'error');
-                                    }
-                                    return;
-                                }
-                                if (data.success) {
-                                    document.querySelector(`.share-btn[data-post-id='${currentSharePostId}'] .share-count`).textContent = data.shares_count;
-                                    showNotification('Post shared successfully!', 'success');
-                                    closeShareModal();
-                                } else {
-                                    showNotification(data.error || 'Error sharing post', 'error');
-                                }
-                            })
-                            .catch(() => showNotification('An error occurred while sharing the post.', 'error'));
-                        };
-                    });
+        if (!inputEl || !listDiv) return;
+
+        inputEl.addEventListener('input', function() {
+            const q = this.value.trim();
+            clearTimeout(shareSearchTimer);
+            if (!q) { listDiv.innerHTML = '<div>Type to search users...</div>'; return; }
+
+            // show loading state immediately
+            listDiv.innerHTML = `<div class="search-loading"><span class="spinner"></span> Searching...</div>`;
+
+            // debounce the network call
+            shareSearchTimer = setTimeout(() => {
+                inputEl.disabled = true;
+                fetch(`/api/search?q=${encodeURIComponent(q)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.users && data.users.length) {
+                            listDiv.innerHTML = data.users.map(u => `<div class="share-user-item" data-user-id="${u.id}" style="padding:5px;cursor:pointer;">${u.username}</div>`).join('');
+                            // Items will be handled by the delegated click listener on #share-user-list
+                        } else {
+                            listDiv.innerHTML = '<div>No users found.</div>';
+                        }
+                    })
+                    .catch(() => { listDiv.innerHTML = '<div class="no-results">Error searching users</div>'; })
+                    .finally(() => { inputEl.disabled = false; });
+            }, 300);
+        });
+    })();
+
+    // Handle clicks on items in the share user list (delegated) - perform the share action
+    const shareListDiv = document.getElementById('share-user-list');
+    if (shareListDiv) {
+        shareListDiv.addEventListener('click', function(ev) {
+            const item = ev.target.closest('.share-user-item');
+            if (!item) return;
+            ev.preventDefault(); ev.stopPropagation();
+            const targetUserId = item.getAttribute('data-user-id') || item.dataset.userId;
+            if (!targetUserId || !currentSharePostId) return;
+            // disable UI while sharing
+            item.style.pointerEvents = 'none';
+            const origText = item.textContent;
+            item.textContent = 'Sharing...';
+
+            // Use fetch with credentials and CSRF header
+            const csrf = (document.querySelector('input[name="csrf_token"]') || {}).value || '';
+            fetch(`/share_post/${currentSharePostId}`, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCSRF()
+                        },
+                body: JSON.stringify({ target_user_id: parseInt(targetUserId,10) })
+            }).then(async res => {
+                let data = {};
+                try { data = await res.json(); } catch (e) { /* ignore */ }
+                if (!res.ok) {
+                    showNotification((data.detail || data.error) || 'Error sharing post', 'error');
                 } else {
-                    listDiv.innerHTML = '<div>No users found.</div>';
+                    showNotification('Post shared', 'success');
+                    // Update share-count in the UI for this post if present
+                    const postEl = document.getElementById(`post-${currentSharePostId}`);
+                    if (postEl) {
+                        const sc = postEl.querySelector('.share-count');
+                        if (sc && data.shares_count !== undefined) sc.textContent = data.shares_count;
+                    }
+                    closeShareModal();
                 }
-            });
-    });
+            }).catch(err => { console.debug('share error', err); showNotification('Network error sharing post','error'); })
+            .finally(() => { item.style.pointerEvents = ''; item.textContent = origText; });
+        });
+    }
 
     // Search bar AJAX
     const searchInput = document.getElementById('search-input');
@@ -1624,19 +1894,239 @@ document.addEventListener('DOMContentLoaded', function() {
                 searchResults.style.display = 'block';
             });
     }
-    searchBtn.addEventListener('click', function(e) { e.preventDefault(); doSearch(); });
-    searchInput.addEventListener('input', function() { if (this.value.length > 1) doSearch(); else searchResults.style.display = 'none'; });
-    document.addEventListener('click', function(e) { if (!searchResults.contains(e.target) && e.target !== searchInput) searchResults.style.display = 'none'; });
+    if (searchBtn) searchBtn.addEventListener('click', function(e) { e.preventDefault(); doSearch(); });
+    if (searchInput) searchInput.addEventListener('input', function() { if (this.value.length > 1) doSearch(); else if (searchResults) searchResults.style.display = 'none'; });
+    document.addEventListener('click', function(e) { if (searchResults && !searchResults.contains(e.target) && e.target !== searchInput) searchResults.style.display = 'none'; });
 
-    // Trending posts (top 3 by likes)
-    fetch('/api/trending_posts').then(res => res.json()).then(data => {
-        const trendingList = document.getElementById('trending-posts-list');
-        if (data.posts && data.posts.length) {
-            trendingList.innerHTML = data.posts.map(p => `<li><a href="#post-${p.id}">${p.content.substring(0,30)}...</a> <span style='color:var(--danger);'>♥ ${p.likes}</span></li>`).join('');
-        } else {
-            trendingList.innerHTML = '<li>No trending posts yet.</li>';
+    // Trending posts removed — no client-side fetch needed
+    // Delegated handlers: like, comment toggle/creation, share open
+    document.body.addEventListener('click', function(e) {
+        // Like button (delegated) - robust postId extraction
+        const likeBtn = e.target.closest('.like-btn');
+        if (likeBtn) {
+            e.preventDefault(); e.stopPropagation();
+            if (likeBtn.classList.contains('like-loading')) return;
+            likeBtn.classList.add('like-loading');
+            likeBtn.style.pointerEvents = 'none';
+            // robustly obtain postId
+            let postId = likeBtn.getAttribute('data-post-id') || likeBtn.dataset.postId;
+            if (!postId) {
+                const p = likeBtn.closest('.post');
+                if (p && p.id && p.id.indexOf('post-') === 0) postId = p.id.replace('post-', '');
+            }
+            if (!postId) {
+                likeBtn.classList.remove('like-loading'); likeBtn.style.pointerEvents = '';
+                return;
+            }
+            // Enhanced like handler with robust logging and non-JSON fallback
+            try {
+                const csrfToken = (typeof getCSRF === 'function') ? getCSRF() : (document.querySelector('#global-csrf') || {}).value || '';
+                console.debug('Liking post', postId, { csrf: !!csrfToken });
+                if (typeof updateAjaxDebug === 'function') updateAjaxDebug('like: sending', { postId: postId });
+
+                fetch(`/like_post/${postId}`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-CSRFToken': csrfToken }
+                })
+                .then(async res => {
+                    const text = await res.text().catch(() => '');
+                    let data = null;
+                    try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
+                    if (typeof updateAjaxDebug === 'function') updateAjaxDebug('like: response', { status: res.status, body: data || text });
+
+                    if (!res.ok) {
+                        const msg = (data && (data.error || data.message)) || (text && text.substring(0,200)) || ('Server error: ' + res.status);
+                        showNotification(msg, 'error');
+                        return;
+                    }
+
+                    // Prefer structured JSON data if available
+                    if (data && typeof data === 'object') {
+                        if (data.liked !== undefined) {
+                            likeBtn.classList.toggle('liked', !!data.liked);
+                            const lt = likeBtn.querySelector('.like-text'); if (lt) lt.textContent = data.liked ? 'Liked' : 'Like';
+                            const lc = likeBtn.querySelector('.like-count'); if (lc && data.likes_count !== undefined) lc.textContent = data.likes_count;
+                        }
+                    } else {
+                        // Fallback: toggle visual liked class and increment/decrement counter locally
+                        likeBtn.classList.toggle('liked');
+                        const lc = likeBtn.querySelector('.like-count');
+                        if (lc) {
+                            const cur = parseInt(lc.textContent || '0', 10) || 0;
+                            const newVal = likeBtn.classList.contains('liked') ? cur + 1 : Math.max(0, cur - 1);
+                            lc.textContent = newVal;
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('like request failed', err);
+                    if (typeof updateAjaxDebug === 'function') updateAjaxDebug('like: network error', { error: String(err) });
+                    showNotification('Network error while liking post', 'error');
+                })
+                .finally(() => {
+                    likeBtn.classList.remove('like-loading');
+                    likeBtn.style.pointerEvents = '';
+                });
+            } catch (err) {
+                console.error('like handler exception', err);
+                showNotification('An unexpected error occurred', 'error');
+                likeBtn.classList.remove('like-loading'); likeBtn.style.pointerEvents = '';
+            }
+            return;
+        }
+
+        // Comment button (delegated) - toggle/create comments section and focus textarea
+        const commentBtn = e.target.closest('.comment-btn');
+        if (commentBtn) {
+            e.preventDefault(); e.stopPropagation();
+            console.debug('delegated: commentBtn clicked', { target: commentBtn, dataPostId: commentBtn.getAttribute('data-post-id') || commentBtn.dataset.postId });
+            // Prefer explicit data-post-id, fall back to closest .post ancestor
+            let postId = commentBtn.getAttribute('data-post-id') || commentBtn.dataset.postId;
+            let postEl = null;
+            if (postId) {
+                postEl = document.getElementById(`post-${postId}`);
+            }
+            if (!postEl) {
+                // Find closest post container and derive id
+                postEl = commentBtn.closest('.post');
+                if (postEl && postEl.id && postEl.id.indexOf('post-') === 0) {
+                    postId = postEl.id.replace('post-', '');
+                }
+            }
+            if (!postEl || !postId) return;
+            console.debug('comment handler resolved', { postId: postId, postElExists: !!postEl, existingCommentsSection: !!document.getElementById(`comments-${postId}`) });
+            let commentsSection = document.getElementById(`comments-${postId}`);
+            if (!commentsSection) {
+                // create comments section dynamically (for client-rendered posts)
+                try {
+                    commentsSection = document.createElement('div');
+                    commentsSection.className = 'comments-section';
+                    commentsSection.id = `comments-${postId}`;
+                    commentsSection.style.display = 'none';
+                    commentsSection.innerHTML = `
+                        <div id="comments-list-${postId}"></div>
+                        <form class="comment-form" data-post-id="${postId}">
+                            <input type="hidden" name="csrf_token" value="${(document.querySelector('input[name="csrf_token"]') || {}).value || ''}"/>
+                            <textarea name="content" placeholder="Write a comment..." required></textarea>
+                            <button type="submit" class="btn btn-primary">Comment</button>
+                        </form>
+                    `;
+                    postEl.appendChild(commentsSection);
+                } catch (err) { console.error('create comments section error', err); return; }
+            }
+            // toggle visibility
+            commentsSection.style.display = commentsSection.style.display === 'none' ? '' : 'none';
+            const ta = commentsSection.querySelector('textarea');
+            if (ta) ta.focus();
+            return;
+        }
+
+        // Share button (delegated) - open share modal if available
+        const shareBtn = e.target.closest('.share-btn');
+        if (shareBtn) {
+            e.preventDefault(); e.stopImmediatePropagation();
+            console.debug('delegated: shareBtn clicked', { target: shareBtn, dataPostId: shareBtn.getAttribute('data-post-id') || shareBtn.dataset.postId });
+            // Support missing data-post-id by using closest .post
+            let postId = shareBtn.getAttribute('data-post-id') || shareBtn.dataset.postId;
+            if (!postId) {
+                const p = shareBtn.closest('.post');
+                if (p && p.id && p.id.indexOf('post-') === 0) postId = p.id.replace('post-', '');
+            }
+            if (typeof window.openShareModal === 'function') {
+                // ensure other click handlers do not immediately run and close the modal
+                window.openShareModal(postId);
+            } else if (typeof openShareModal === 'function') {
+                openShareModal(postId);
+            } else {
+                console.debug('Share modal not initialized yet for post', postId);
+            }
+            return;
         }
     });
+
+    // Delegated submit handler for comment forms (supports dynamically created forms)
+    // Ensure this handler is only attached once and guard against duplicate submissions
+    if (!window._feedCommentSubmitHandlerAdded) {
+        window._feedCommentSubmitHandlerAdded = true;
+        // Track in-flight comment submissions to prevent duplicate appends
+        window._inflightCommentSubmissions = window._inflightCommentSubmissions || new Set();
+        document.body.addEventListener('submit', function(e) {
+            const form = e.target.closest('.comment-form');
+            if (!form) return;
+            e.preventDefault();
+            const postId = form.getAttribute('data-post-id');
+            if (!postId) return;
+            const textarea = form.querySelector('textarea');
+            const content = (textarea && textarea.value) ? textarea.value.trim() : '';
+            const key = `${postId}::${content}`;
+            // If identical submission is already in-flight, ignore duplicate
+            if (window._inflightCommentSubmissions.has(key)) {
+                console.debug('Duplicate comment submission ignored for', key);
+                return;
+            }
+            // Mark as in-flight
+            window._inflightCommentSubmissions.add(key);
+
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.dataset.origText = submitBtn.textContent; submitBtn.textContent = 'Posting...'; }
+            const formData = new FormData(form);
+            fetch(`/add_comment/${postId}`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: formData
+            }).then(async res => {
+                let data = {};
+                try { data = await res.json(); } catch (e) { /* ignore */ }
+                if (!res.ok) {
+                    showNotification(data.error || 'Error posting comment', 'error');
+                    return;
+                }
+                // Append the new comment to the list
+                const listEl = document.getElementById(`comments-list-${postId}`);
+                if (listEl) {
+                    let commentHtml = '';
+                    if (data.comment) {
+                        const username = (data.comment.user && data.comment.user.username) ? data.comment.user.username : (data.comment.username || 'You');
+                        const ccontent = data.comment.content || content || '';
+                        const created_at = data.comment.created_at || '';
+                        commentHtml = `<div class="comment" data-server-id="${data.comment.id || ''}"><a href="/profile/${username}" class="user-profile-link"><strong>${username}</strong></a><p>${ccontent}</p><span>${created_at}</span></div>`;
+                    } else {
+                        const ccontent = content || '';
+                        commentHtml = `<div class="comment"><strong>You</strong><p>${ccontent}</p></div>`;
+                    }
+                    const temp = document.createElement('div');
+                    temp.innerHTML = commentHtml;
+                    // Prevent appending duplicate identical last comment
+                    const last = listEl.lastElementChild;
+                    if (last && last.textContent && temp.firstElementChild && last.textContent.trim() === temp.firstElementChild.textContent.trim()) {
+                        console.debug('Skipping append of duplicate comment for post', postId);
+                    } else {
+                        listEl.appendChild(temp.firstElementChild);
+                    }
+                }
+                // Clear textarea
+                const ta = form.querySelector('textarea');
+                if (ta) ta.value = '';
+                // update comment count in footer
+                const postEl = document.getElementById(`post-${postId}`);
+                if (postEl) {
+                    const cc = postEl.querySelector('.comment-count');
+                    if (cc) {
+                        const n = parseInt(cc.textContent || '0', 10) + 1;
+                        cc.textContent = n;
+                    }
+                }
+            }).catch(err => {
+                console.error('comment submit error', err);
+                showNotification('Network error posting comment', 'error');
+            }).finally(() => {
+                // Clear in-flight marker
+                try { window._inflightCommentSubmissions.delete(key); } catch (e) {}
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitBtn.dataset.origText || 'Comment'; }
+            });
+        });
+    }
 });
 </script>
                         <div class="comments-section" id="comments-{{ post.id }}" style="display:none;">
@@ -1652,12 +2142,12 @@ document.addEventListener('DOMContentLoaded', function() {
                                 {% endfor %}
                             </div>
                             <form class="comment-form" data-post-id="{{ post.id }}">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                                <textarea placeholder="Write a comment..." required></textarea>
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                                    <textarea name="content" placeholder="Write a comment..." required></textarea>
                                 <button type="submit" class="btn btn-primary">Comment</button>
                             </form>
                         </div>
-                        {% if post.author.id == session['user_id'] %}
+                        {% if current_user_obj and post.author.id == current_user_obj.id %}
                         <div class="edit-post-form" id="edit-form-{{ post.id }}">
                             <textarea>{{ post.content }}</textarea>
                             <div class="edit-actions">
@@ -1681,8 +2171,50 @@ document.addEventListener('DOMContentLoaded', function() {
                 {% endif %}
             </div>
         </div>
+        </div>
     </div>
 </div>
+
+<!-- close main-wrapper opened for header spacing -->
+</div>
+
+<!-- profile dropdown toggle -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const avatar = document.getElementById('profileAvatar');
+    const menu = document.getElementById('profileMenu');
+    if (!avatar || !menu) return;
+    avatar.addEventListener('click', function(e){
+        e.stopPropagation();
+        menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+    });
+    // Close profile menu on outside click, but ignore clicks inside profile menu or on the avatar
+    document.addEventListener('click', function(e){
+        try {
+            if (!menu) return;
+            if (e && (e.target && (e.target === avatar || e.target.closest('#profileMenu')))) return;
+            menu.style.display = 'none';
+        } catch (err) { /* silent */ }
+    });
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const navToggle = document.getElementById('navToggle');
+    const mainNav = document.getElementById('mainNav');
+    if (!navToggle || !mainNav) return;
+    navToggle.addEventListener('click', function(e){
+        const expanded = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        mainNav.classList.toggle('mobile-open');
+        // when opening, set focus to first link
+        if (!expanded) {
+            const first = mainNav.querySelector('a'); if (first) first.focus();
+        }
+    });
+});
+</script>
 
 <!-- Wellness Reminder -->
 <div class="wellness-reminder" id="wellnessReminder">
@@ -1754,111 +2286,374 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- Notification Container -->
 <div class="notification-container" id="notification-container"></div>
 
+<!-- Report Modal -->
+<div id="reportModal" class="modal" style="display:none; position:fixed; inset:0; z-index:12000; align-items:center; justify-content:center;">
+    <div class="modal-backdrop" style="position:absolute; inset:0; background:rgba(0,0,0,0.45);"></div>
+    <div class="modal-content" style="position:relative; background:#fff; padding:18px; border-radius:8px; width:420px; max-width:92%; z-index:12001; box-shadow:0 8px 32px rgba(0,0,0,0.12);">
+        <h3 style="margin-top:0;">Report Post</h3>
+        <p style="font-size:0.95rem; color:#444;">Please tell us why you're reporting this post. Our moderators will review it.</p>
+        <form id="report-form">
+            <input type="hidden" name="report_post_id" value="">
+            <div style="margin-top:10px;">
+                <textarea name="reason" rows="4" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;" placeholder="Describe the problem (required)"></textarea>
+            </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+                <button type="button" id="report-cancel" class="btn">Cancel</button>
+                <button type="submit" id="report-submit" class="btn btn-primary">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Server data bridge (avoid placing Jinja inside large JS blocks) -->
+<div id="server-data" data-current-user-id='{{ session.get("user_id")|tojson }}' style="display:none"></div>
+<!-- Global CSRF token for AJAX: always present so getCSRF() can find it -->
+<input type="hidden" id="global-csrf" name="csrf_token" value="{{ csrf_token() }}" style="display:none;" />
+
 <script>
 // Initialize SocketIO for real-time features
 // const socket = io(); // Uncomment when you have SocketIO set up
 
 // Global variables
-let currentUserId = {{ session.user_id|tojson }};
+let currentUserId = null;
+try {
+    // Prefer page-level data injected by base.html to avoid embedding Jinja directly in scripts
+    const pd = (window && window.__PAGE_DATA__) ? window.__PAGE_DATA__ : null;
+    if (pd && pd.current_user) {
+        currentUserId = pd.current_user.id;
+    } else {
+        // Fallback for older templates: read server-data hidden element
+        const sd = document.getElementById('server-data');
+        if (sd) {
+            const raw = sd.getAttribute('data-current-user-id');
+            currentUserId = raw ? JSON.parse(raw) : null;
+        }
+    }
+} catch (e) { /* leave null if parsing fails */ }
+
+// Helper to obtain CSRF token from DOM at runtime (avoid embedding Jinja in JS)
+function getCSRF() {
+    try { const el = document.querySelector('input[name="csrf_token"]'); return el ? el.value : ''; } catch (e) { return ''; }
+}
 
 // Utility function to show notifications
 function showNotification(message, type) {
-    const notificationContainer = document.getElementById('notification-container');
-    const notification = document.createElement('div');
-    notification.className = `notification ${type}`;
-    
-    let icon = 'fa-info-circle';
-    if (type === 'success') icon = 'fa-check-circle';
-    if (type === 'error') icon = 'fa-exclamation-circle';
-    
-    notification.innerHTML = `
-        <i class="fas ${icon}"></i>
-        <span>${message}</span>
-    `;
-    
-    notificationContainer.appendChild(notification);
-    
-    // Remove notification after 5 seconds
-    setTimeout(() => {
-        notification.remove();
-    }, 5000);
+    try {
+        let notificationContainer = document.getElementById('notification-container');
+        // If container doesn't exist, try to create one at top-right of body
+        if (!notificationContainer) {
+            try {
+                notificationContainer = document.createElement('div');
+                notificationContainer.id = 'notification-container';
+                notificationContainer.style.position = 'fixed';
+                notificationContainer.style.top = '12px';
+                notificationContainer.style.right = '12px';
+                notificationContainer.style.zIndex = '12000';
+                notificationContainer.style.display = 'flex';
+                notificationContainer.style.flexDirection = 'column';
+                notificationContainer.style.gap = '8px';
+                document.body.appendChild(notificationContainer);
+            } catch (e) {
+                // If we cannot create a container, fall back to ajax-debug panel or console
+                const debugEl = document.getElementById('ajax-debug');
+                if (debugEl) {
+                    const time = new Date().toLocaleTimeString();
+                    debugEl.innerText = `[${time}] ${type || 'info'}: ${message}`;
+                } else {
+                    console.log('showNotification fallback:', type, message);
+                }
+                return;
+            }
+        }
+
+        const notification = document.createElement('div');
+        notification.className = `notification ${type || 'info'}`;
+        notification.style.padding = '10px 14px';
+        notification.style.borderRadius = '8px';
+        notification.style.boxShadow = '0 6px 18px rgba(0,0,0,0.08)';
+        notification.style.background = (type === 'success') ? 'rgba(76,201,240,0.08)' : (type === 'error' ? 'rgba(249,65,68,0.08)' : 'rgba(0,0,0,0.04)');
+        notification.style.color = '#111';
+
+        let icon = 'fa-info-circle';
+        if (type === 'success') icon = 'fa-check-circle';
+        if (type === 'error') icon = 'fa-exclamation-circle';
+
+        notification.innerHTML = `<i class="fas ${icon}" style="margin-right:8px;"></i><span>${message}</span>`;
+
+        notificationContainer.appendChild(notification);
+
+        // Remove notification after 5 seconds
+        setTimeout(() => {
+            try { notification.remove(); } catch (e) {}
+        }, 5000);
+    } catch (e) {
+        try {
+            const debugEl = document.getElementById('ajax-debug');
+            if (debugEl) {
+                const time = new Date().toLocaleTimeString();
+                debugEl.innerText = `[${time}] showNotification error: ${e}`;
+            } else {
+                console.log('showNotification error', e);
+            }
+        } catch (e2) { console.log('showNotification catastrophic error', e2); }
+    }
 }
 
-// Post form submission with AJAX
-document.getElementById('post-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    const formData = new FormData(this);
-    
-    fetch('{{ url_for("main.create_post") }}', {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRF-Token': '{{ csrf_token() }}'
+// Small helper to write to the visible AJAX debug panel if present
+function updateAjaxDebug(msg, obj) {
+    try {
+        const el = document.getElementById('ajax-debug');
+        if (!el) return;
+        const time = new Date().toLocaleTimeString();
+        el.innerText = `[${time}] ${msg}` + (obj ? '\n' + JSON.stringify(obj, null, 2) : '');
+    } catch (e) { console.debug('updateAjaxDebug error', e); }
+}
+
+// Centralized post submit handler (callable from buttons)
+function handlePostSubmit(evt) {
+    if (evt && evt.preventDefault) try { evt.preventDefault(); } catch (e) {}
+    console.debug('handlePostSubmit: start');
+    const form = document.getElementById('post-form');
+    if (!form) return;
+
+    // small helper to show debug info in the page for easier diagnosis
+    function updateDebug(msg, obj) {
+        try {
+            const el = document.getElementById('ajax-debug');
+            if (!el) return;
+            const time = new Date().toLocaleTimeString();
+            el.innerText = `[${time}] ${msg}` + (obj ? '\n' + JSON.stringify(obj, null, 2) : '');
+        } catch (e) { console.debug('updateDebug error', e); }
+    }
+    updateDebug('handlePostSubmit: start');
+
+    // Basic client-side validation: require content or media
+    const contentField = form.querySelector('textarea[name="content"]');
+    const mediaField = form.querySelector('input[name="media"]');
+    const hasContent = contentField && contentField.value && contentField.value.trim().length > 0;
+    const hasMedia = mediaField && mediaField.files && mediaField.files.length > 0;
+    if (!hasContent && !hasMedia) {
+        showNotification('Please write something or attach media before posting.', 'error');
+        return;
+    }
+
+    // Build FormData explicitly to ensure file is appended correctly
+    const formData = new FormData();
+    const contentVal = contentField ? contentField.value.trim() : '';
+    formData.append('content', contentVal);
+    const moodField = form.querySelector('select[name="mood"]') || document.getElementById('mood');
+    if (moodField && moodField.value) formData.append('mood', moodField.value);
+    const tcField = form.querySelector('select[name="time-capsule"]') || document.getElementById('time-capsule');
+    if (tcField && tcField.value) formData.append('time-capsule', tcField.value);
+    const csrfInput = form.querySelector('input[name="csrf_token"]');
+    if (csrfInput && csrfInput.value) formData.append('csrf_token', csrfInput.value);
+    if (mediaField && mediaField.files && mediaField.files.length > 0) {
+        const file = mediaField.files[0];
+        formData.append('media', file);
+        // If the selected file is a video, mark as a reel so server stores in reels folder
+        if (file.type && file.type.indexOf('video/') === 0) {
+            formData.append('post_type', 'reel');
         }
-    })
-    .then(response => {
+    }
+
+    console.debug('handlePostSubmit: sending', { content: contentVal, hasMedia });
+    updateDebug('sending...', { content: contentVal, hasMedia });
+
+    // Log FormData keys for debugging (also show in ajax-debug panel)
+    try {
+        const keys = [];
+        for (const k of formData.keys()) keys.push(k);
+        console.debug('FormData keys:', keys);
+        if (typeof updateAjaxDebug === 'function') updateAjaxDebug('FormData keys: ' + keys.join(', '), { keys: keys });
+    } catch (e) { console.debug('FormData inspect error', e); }
+    try {
+        // Include CSRF header as well to satisfy some CSRF middlewares
+        const csrfHeaderVal = (csrfInput && csrfInput.value) ? csrfInput.value : '';
+        // Use the form's action attribute so template engines don't have to embed URLs inside JS
+        const fetchUrl = (form && form.getAttribute && form.getAttribute('action')) ? form.getAttribute('action') : '/create_post';
+        const _fetch = fetch(fetchUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-CSRFToken': csrfHeaderVal,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
+        return _fetch.then(async response => {
+        const text = await response.text().catch(() => '');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (err) {
+            console.error('create_post: invalid JSON response', text);
+            updateDebug('create_post: invalid JSON response', { text: text });
+            showNotification('Unexpected server response. Check the console for details.', 'error');
+            return null;
+        }
+        updateDebug('server responded', { status: response.status, body: data || text });
         if (!response.ok) {
-            throw new Error('Network response was not ok');
+            console.error('create_post failed', response.status, data || text);
+            showNotification((data && (data.error || data.message)) || ('Server error: ' + response.status), 'error');
+            return null;
         }
-        return response.json();
+        return data;
     })
     .then(data => {
+        if (!data) return;
         if (data.success) {
-            // Clear the form
-            this.reset();
-            
-            // Hide selectors
-            document.getElementById('mood-selector').style.display = 'none';
-            document.getElementById('time-capsule-selector').style.display = 'none';
-            
-            // Show success message
+            // Clear form and hide selectors
+            try { form.reset(); } catch (e) {}
+            const moodSel = document.getElementById('mood-selector'); if (moodSel) moodSel.style.display = 'none';
+            const tcSel = document.getElementById('time-capsule-selector'); if (tcSel) tcSel.style.display = 'none';
+            // Reset media option label text
+            const mediaSpan = document.querySelector('#media-option span'); if (mediaSpan) { mediaSpan.textContent = 'Photo/Video'; mediaSpan.title = ''; }
             showNotification('Post created successfully!', 'success');
-            
-            // Reload the page to see the new post
-            setTimeout(() => {
-                window.location.reload();
-            }, 1000);
+            if (typeof window.loadFeedPosts === 'function') {
+                window.loadFeedPosts({reset:true});
+            } else {
+                setTimeout(() => { window.location.reload(); }, 800);
+            }
         } else {
-            showNotification('Error: ' + data.error, 'error');
+            showNotification('Error: ' + (data.error || data.message || 'Unable to create post'), 'error');
         }
     })
     .catch(error => {
-        console.error('Error:', error);
-        showNotification('An error occurred while creating the post.', 'error');
+        console.error('Error creating post (network):', error);
+        showNotification('Network error creating post. Check your connection.', 'error');
     });
+}
+
+// Robust wiring: attach listeners after DOM ready, with debug logs and in-flight guard
+document.addEventListener('DOMContentLoaded', function() {
+    // Safely initialize post wiring; internal try/catches handle errors
+    (function() {
+        const postForm = document.getElementById('post-form');
+        const inlineBtn = document.getElementById('inline-post-btn');
+        const floatingBtn = document.getElementById('floating-post-btn');
+
+        console.debug('Post wiring init:', { form: !!postForm, inlineBtn: !!inlineBtn, floatingBtn: !!floatingBtn });
+
+        // prevent double submissions by disabling buttons while request in-flight
+        let posting = false;
+
+        function guardedSubmit(evt) {
+            if (posting) {
+                console.debug('Post already in progress, ignoring click');
+                return;
+            }
+            if (typeof updateAjaxDebug === 'function') updateAjaxDebug('guardedSubmit: start');
+            posting = true;
+            // disable buttons visually
+            if (inlineBtn) inlineBtn.disabled = true;
+            if (floatingBtn) floatingBtn.disabled = true;
+
+            // call handler and when complete re-enable buttons
+            try {
+                // show visual posting state
+                if (inlineBtn) { inlineBtn.dataset._orig = inlineBtn.innerHTML; inlineBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...'; }
+                if (floatingBtn) { floatingBtn.dataset._orig = floatingBtn.innerHTML; floatingBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...'; }
+
+                const p = handlePostSubmit(evt);
+                if (p && typeof p.finally === 'function') {
+                    p.finally(() => {
+                        posting = false;
+                        if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.innerHTML = inlineBtn.dataset._orig || inlineBtn.innerHTML; }
+                        if (floatingBtn) { floatingBtn.disabled = false; floatingBtn.innerHTML = floatingBtn.dataset._orig || floatingBtn.innerHTML; }
+                    });
+                } else {
+                    // fallback: re-enable after short timeout
+                    setTimeout(() => { posting = false; if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.innerHTML = inlineBtn.dataset._orig || inlineBtn.innerHTML; } if (floatingBtn) { floatingBtn.disabled = false; floatingBtn.innerHTML = floatingBtn.dataset._orig || floatingBtn.innerHTML; } }, 2500);
+                }
+            } catch (err) {
+                console.error('Error calling handlePostSubmit', err);
+                posting = false;
+                if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.innerHTML = inlineBtn.dataset._orig || inlineBtn.innerHTML; }
+                if (floatingBtn) { floatingBtn.disabled = false; floatingBtn.innerHTML = floatingBtn.dataset._orig || floatingBtn.innerHTML; }
+            }
+        }
+
+        if (postForm) {
+            postForm.addEventListener('submit', function(e) { e.preventDefault(); guardedSubmit(e); });
+        }
+        if (inlineBtn) inlineBtn.addEventListener('click', guardedSubmit);
+        if (floatingBtn) floatingBtn.addEventListener('click', guardedSubmit);
+
+        // Delegated fallback in case elements are recreated dynamically
+        document.body.addEventListener('click', function(ev) {
+            const btn = ev.target.closest && ev.target.closest('#inline-post-btn, #floating-post-btn');
+            if (btn) {
+                ev.preventDefault(); ev.stopPropagation();
+                console.debug('Delegated post button click detected');
+                if (typeof updateAjaxDebug === 'function') updateAjaxDebug('delegated post button click detected');
+                guardedSubmit(ev);
+            }
+        });
+    })();
 });
 
 // Media upload
-document.getElementById('media-option').addEventListener('click', () => {
-    document.getElementById('media-upload').click();
-});
-
-document.getElementById('media-upload').addEventListener('change', function(e) {
-    if (this.files.length > 0) {
-        document.querySelector('#media-option span').textContent = this.files[0].name;
-    }
-});
+var _mediaOption = document.getElementById('media-option');
+var _mediaUpload = document.getElementById('media-upload');
+if (_mediaOption && _mediaUpload) {
+    _mediaOption.addEventListener('click', () => { _mediaUpload.click(); });
+    _mediaUpload.addEventListener('change', function(e) {
+        const span = document.querySelector('#media-option span');
+        if (!span) return;
+        if (this.files.length > 0) {
+            const name = this.files[0].name;
+            span.textContent = name;
+            span.title = name; // show full filename on hover
+        } else {
+            span.textContent = 'Photo/Video';
+            span.title = '';
+        }
+    });
+}
 
 // Mood selector toggle
-document.getElementById('mood-option').addEventListener('click', () => {
-    const moodSelector = document.getElementById('mood-selector');
-    moodSelector.style.display = moodSelector.style.display === 'none' ? 'flex' : 'none';
-});
+var _moodOption = document.getElementById('mood-option');
+if (_moodOption) {
+    _moodOption.addEventListener('click', () => {
+        const moodSelector = document.getElementById('mood-selector');
+        if (!moodSelector) return;
+        moodSelector.style.display = moodSelector.style.display === 'none' ? 'flex' : 'none';
+    });
+}
 
-// Time capsule selector toggle
-document.getElementById('time-capsule-option').addEventListener('click', () => {
-    const timeCapsuleSelector = document.getElementById('time-capsule-selector');
-    timeCapsuleSelector.style.display = timeCapsuleSelector.style.display === 'none' ? 'flex' : 'none';
+var _tcOption = document.getElementById('time-capsule-option');
+if (_tcOption) {
+    _tcOption.addEventListener('click', () => {
+        const timeCapsuleSelector = document.getElementById('time-capsule-selector');
+        if (!timeCapsuleSelector) return;
+        timeCapsuleSelector.style.display = timeCapsuleSelector.style.display === 'none' ? 'flex' : 'none';
+    });
+}
+
+// Delegated handlers as a fallback in case elements are replaced dynamically
+document.body.addEventListener('click', function(e){
+    const moodBtn = e.target.closest('#mood-option');
+    if (moodBtn) {
+        e.preventDefault();
+        const moodSelector = document.getElementById('mood-selector');
+        if (moodSelector) moodSelector.style.display = (moodSelector.style.display === 'none' || !moodSelector.style.display) ? 'flex' : 'none';
+        return;
+    }
+    const tcBtn = e.target.closest('#time-capsule-option');
+    if (tcBtn) {
+        e.preventDefault();
+        const timeCapsuleSelector = document.getElementById('time-capsule-selector');
+        if (timeCapsuleSelector) timeCapsuleSelector.style.display = (timeCapsuleSelector.style.display === 'none' || !timeCapsuleSelector.style.display) ? 'flex' : 'none';
+        return;
+    }
 });
 
 // Like functionality - FIXED
 function likePost(postId) {
     fetch(`/like_post/${postId}`, {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
             'Content-Type': 'application/json',
-            'X-CSRFToken': '{{ csrf_token() }}'
+            'X-CSRFToken': getCSRF()
         }
     })
     .then(response => {
@@ -1874,9 +2669,11 @@ function likePost(postId) {
         }
         
         const likeBtn = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
+        if (!likeBtn) return;
         const likeCount = likeBtn.querySelector('.like-count');
-        
-        likeCount.textContent = data.likes_count;
+        if (likeCount && data.likes_count !== undefined) {
+            likeCount.textContent = data.likes_count;
+        }
         if (data.liked) {
             likeBtn.classList.add('liked');
         } else {
@@ -1889,97 +2686,65 @@ function likePost(postId) {
     });
 }
 
-// Toggle comments
-document.querySelectorAll('.comment-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        const postId = this.dataset.postId;
-        const comments = document.getElementById(`comments-${postId}`);
-        comments.style.display = comments.style.display === 'none' ? 'block' : 'none';
-    });
-});
-
-// Add comment
-document.querySelectorAll('.comment-form').forEach(form => {
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        const postId = this.dataset.postId;
-        const content = this.querySelector('textarea').value;
-        if (!content) return;
-        
-        fetch(`/add_comment/${postId}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRFToken': '{{ csrf_token() }}'
-            },
-            body: `content=${encodeURIComponent(content)}`
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                const commentsList = document.getElementById(`comments-list-${postId}`);
-                const newComment = document.createElement('div');
-                newComment.className = 'comment';
-                newComment.innerHTML = `
-                    <a href="/user/${data.comment.username}" class="user-profile-link">
-                        <strong>${data.comment.username}</strong>
-                    </a>
-                    <p>${data.comment.content}</p>
-                    <span>Just now</span>
-                `;
-                commentsList.appendChild(newComment);
-                this.querySelector('textarea').value = '';
-                const count = document.querySelector(`.comment-btn[data-post-id="${postId}"] .comment-count`);
-                count.textContent = parseInt(count.textContent) + 1;
-            } else {
-                showNotification('Error adding comment', 'error');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            showNotification('An error occurred while adding the comment.', 'error');
-        });
-    });
-});
+// NOTE: Comment toggling is handled by delegated handlers (see handlers added near the end of the file).
 
 // ...existing code...
 
 // Follow functionality
-document.querySelectorAll('.follow-btn, .unfollow-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-        const userId = this.dataset.userId;
-        if (!userId) return;
-        
-        fetch(`/follow_user/${userId}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token() }}'
-            }
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                if (data.action === 'followed') {
-                    this.textContent = 'Following';
-                    this.classList.add('unfollow-btn');
-                    this.classList.remove('follow-btn');
-                    showNotification('You are now following this user', 'success');
-                } else {
-                    this.textContent = 'Follow';
-                    this.classList.add('follow-btn');
-                    this.classList.remove('unfollow-btn');
-                    showNotification('You have unfollowed this user', 'success');
-                }
+// Delegated follow/unfollow handler (works for static and dynamically-rendered buttons)
+document.body.addEventListener('click', function(e) {
+    const btn = e.target.closest('.follow-btn, .unfollow-btn');
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+
+    // Determine user id: prefer data-user-id, then dataset.userId
+    const userId = btn.getAttribute('data-user-id') || btn.dataset.userId;
+    if (!userId) {
+        console.warn('Follow button clicked but no user id available');
+        return;
+    }
+
+    const csrf = (function(){ const el = document.querySelector('input[name="csrf_token"]') || document.getElementById('csrf-token'); return el ? (el.value || el.getAttribute('value')) : ''; })();
+    btn.disabled = true;
+
+    fetch(`/follow_user/${userId}`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: csrf ? { 'X-CSRFToken': csrf, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' }
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data && data.success) {
+            if (data.action === 'followed') {
+                btn.textContent = 'Following';
+                btn.classList.add('unfollow-btn');
+                btn.classList.remove('follow-btn');
+                showNotification('You are now following this user', 'success');
             } else {
-                showNotification(data.error, 'error');
+                btn.textContent = 'Follow';
+                btn.classList.add('follow-btn');
+                btn.classList.remove('unfollow-btn');
+                showNotification('You have unfollowed this user', 'success');
             }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            showNotification('An error occurred while following the user.', 'error');
-        });
-    });
+            // Update follower counts if present
+            try {
+                const followerStat = document.querySelector('.profile-stat[title="Followers"] h3');
+                if (followerStat) {
+                    let cur = parseInt(followerStat.textContent || '0', 10);
+                    cur = (data.action === 'followed') ? cur + 1 : Math.max(0, cur - 1);
+                    followerStat.textContent = cur;
+                }
+            } catch (err) { /* ignore */ }
+        } else {
+            console.warn('Follow action failed', data);
+            showNotification((data && (data.error || data.message)) || 'Action failed', 'error');
+        }
+    })
+    .catch(err => {
+        console.error('Follow request failed', err);
+        showNotification('Network error while following user', 'error');
+    })
+    .finally(() => { btn.disabled = false; });
 });
 
 // Edit post functionality
@@ -1987,11 +2752,11 @@ document.querySelectorAll('.edit-post-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         const postId = this.dataset.postId;
         const postElement = document.getElementById(`post-${postId}`);
+        if (!postElement) return;
         const postContent = postElement.querySelector('.post-content');
         const editForm = document.getElementById(`edit-form-${postId}`);
-        
-        postContent.style.display = 'none';
-        editForm.style.display = 'block';
+        if (postContent) postContent.style.display = 'none';
+        if (editForm) editForm.style.display = 'block';
     });
 });
 
@@ -2000,9 +2765,11 @@ document.querySelectorAll('.save-edit-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         const postId = this.dataset.postId;
         const editForm = document.getElementById(`edit-form-${postId}`);
-        const newContent = editForm.querySelector('textarea').value;
+        if (!editForm) return;
+        const textarea = editForm.querySelector('textarea');
+        const newContent = textarea ? textarea.value : '';
         
-        if (!newContent.trim()) {
+        if (!newContent || !newContent.trim()) {
             showNotification('Post content cannot be empty', 'error');
             return;
         }
@@ -2011,7 +2778,7 @@ document.querySelectorAll('.save-edit-btn').forEach(btn => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRFToken': '{{ csrf_token() }}'
+                'X-CSRFToken': getCSRF()
             },
             body: `content=${encodeURIComponent(newContent)}`
         })
@@ -2019,11 +2786,15 @@ document.querySelectorAll('.save-edit-btn').forEach(btn => {
         .then(data => {
             if (data.success) {
                 const postElement = document.getElementById(`post-${postId}`);
-                const postContent = postElement.querySelector('.post-content');
-                
-                postContent.querySelector('p').textContent = newContent;
-                postContent.style.display = 'block';
-                editForm.style.display = 'none';
+                if (postElement) {
+                    const postContent = postElement.querySelector('.post-content');
+                    if (postContent) {
+                        const p = postContent.querySelector('p');
+                        if (p) p.textContent = newContent;
+                        postContent.style.display = 'block';
+                    }
+                }
+                if (editForm) editForm.style.display = 'none';
                 
                 showNotification('Post updated successfully', 'success');
             } else {
@@ -2042,11 +2813,10 @@ document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         const postId = this.dataset.postId;
         const postElement = document.getElementById(`post-${postId}`);
-        const postContent = postElement.querySelector('.post-content');
+        const postContent = postElement ? postElement.querySelector('.post-content') : null;
         const editForm = document.getElementById(`edit-form-${postId}`);
-        
-        postContent.style.display = 'block';
-        editForm.style.display = 'none';
+        if (postContent) postContent.style.display = 'block';
+        if (editForm) editForm.style.display = 'none';
     });
 });
 
@@ -2057,22 +2827,23 @@ document.querySelectorAll('.delete-post-btn').forEach(btn => {
         
         if (confirm('Are you sure you want to delete this post?')) {
             fetch(`/delete_post/${postId}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token() }}'
-                }
-            })
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRF()
+                    }
+                })
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    document.getElementById(`post-${postId}`).remove();
+                    const pEl = document.getElementById(`post-${postId}`);
+                    if (pEl && pEl.parentNode) pEl.parentNode.removeChild(pEl);
                     showNotification('Post deleted successfully', 'success');
                     
                     // If no posts left, show empty message
                     if (document.querySelectorAll('.post').length === 0) {
                         const postsContainer = document.querySelector('.posts');
-                        postsContainer.innerHTML = `
+                        if (postsContainer) postsContainer.innerHTML = `
                             <div class="empty-feed">
                                 <i class="fas fa-feather"></i>
                                 <h3>No posts yet</h3>
@@ -2093,33 +2864,55 @@ document.querySelectorAll('.delete-post-btn').forEach(btn => {
 });
 
 // Search functionality
-document.getElementById('search-btn').addEventListener('click', performSearch);
-document.getElementById('search-input').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-        performSearch();
-    }
-});
+var _searchBtn = document.getElementById('search-btn');
+var _searchInput = document.getElementById('search-input');
+if (_searchBtn) _searchBtn.addEventListener('click', performSearch);
+if (_searchInput) {
+    _searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') performSearch();
+    });
+}
 
 function performSearch() {
     const query = document.getElementById('search-input').value.trim();
     if (!query) return;
     
     fetch(`/api/search?q=${encodeURIComponent(query)}`)
-    .then(response => response.json())
+    .then(response => {
+        if (!response.ok) {
+            // Try to parse JSON error body, otherwise throw
+            return response.text().then(text => { throw new Error(text || ('HTTP ' + response.status)); });
+        }
+        return response.json();
+    })
     .then(data => {
-        displaySearchResults(data);
+        // Ensure we always pass a well-formed object to the renderer
+        const safe = {
+            users: Array.isArray(data.users) ? data.users : [],
+            posts: Array.isArray(data.posts) ? data.posts : [],
+            groups: Array.isArray(data.groups) ? data.groups : []
+        };
+        displaySearchResults(safe);
     })
     .catch(error => {
         console.error('Search error:', error);
         showNotification('An error occurred while searching.', 'error');
+        // clear/hide results on error
+        const resultsContainer = document.getElementById('search-results');
+        if (resultsContainer) { resultsContainer.innerHTML = '<div class="no-results">Search failed</div>'; resultsContainer.style.display = 'block'; }
     });
 }
 
 function displaySearchResults(results) {
     const resultsContainer = document.getElementById('search-results');
+    if (!resultsContainer) return;
     resultsContainer.innerHTML = '';
     
-    if (results.users.length === 0 && results.posts.length === 0 && results.groups.length === 0) {
+    const users = Array.isArray(results.users) ? results.users : [];
+    const posts = Array.isArray(results.posts) ? results.posts : [];
+    const groups = Array.isArray(results.groups) ? results.groups : [];
+
+    if (users.length === 0 && posts.length === 0 && groups.length === 0) {
         resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
     } else {
         // Add users
@@ -2134,7 +2927,7 @@ function displaySearchResults(results) {
                 </div>
             `;
             div.addEventListener('click', () => {
-                window.location.href = `/user/${user.username}`;
+                window.location.href = `/profile/${user.username}`;
                 resultsContainer.style.display = 'none';
             });
             resultsContainer.appendChild(div);
@@ -2186,66 +2979,126 @@ function displaySearchResults(results) {
     resultsContainer.style.display = 'block';
 }
 
-// Hide search results when clicking outside
+// Hide search results when clicking outside (ignore clicks inside comments or share modal)
 document.addEventListener('click', function(e) {
-    if (!e.target.closest('.search-container')) {
-        document.getElementById('search-results').style.display = 'none';
-    }
-});
-
-// Group management
-document.getElementById('discover-groups').addEventListener('click', (e) => {
-    e.preventDefault();
-    window.location.href = '/groups';
-});
-
-// Create group modal
-document.getElementById('create-group-btn').addEventListener('click', () => {
-    document.getElementById('createGroupModal').style.display = 'block';
-});
-
-document.getElementById('cancel-create-group').addEventListener('click', () => {
-    document.getElementById('createGroupModal').style.display = 'none';
-});
-
-document.getElementById('create-group-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const groupName = document.getElementById('group-name').value;
-    const groupDescription = document.getElementById('group-description').value;
-    const groupPrivacy = document.getElementById('group-privacy').value;
-    
-    fetch('/create_group', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': '{{ csrf_token() }}'
-        },
-        body: JSON.stringify({
-            name: groupName,
-            description: groupDescription,
-            privacy: groupPrivacy
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            document.getElementById('createGroupModal').style.display = 'none';
-            showNotification(`Group "${groupName}" created successfully!`, 'success');
-            loadUserGroups();
-        } else {
-            showNotification('Error creating group: ' + data.message, 'error');
+    try {
+        if (e && (e.target && (e.target.closest && (e.target.closest('.comments-section') || e.target.closest('#share-modal'))))) {
+            return; // clicked inside comments or share modal - don't hide search
         }
-    })
-    .catch(error => {
-        console.error('Error creating group:', error);
-        showNotification('Error creating group. Please try again.', 'error');
-    });
+        if (!e.target.closest || !e.target.closest('.search-container')) {
+            const sr = document.getElementById('search-results');
+            if (sr) sr.style.display = 'none';
+        }
+    } catch (err) { /* ignore */ }
 });
+
+// Group management handlers removed (sidebar groups removed)
+
+// Create group modal (backdrop close + focus trap)
+;(function(){
+    const modal = document.getElementById('createGroupModal');
+    const openBtn = document.getElementById('create-group-btn');
+    const cancelBtn = document.getElementById('cancel-create-group');
+    const form = document.getElementById('create-group-form');
+    let lastFocused = null;
+
+    function openModal() {
+        if (!modal) return;
+        lastFocused = document.activeElement;
+        modal.style.display = 'block';
+        // focus first focusable element
+        const first = modal.querySelector('input, select, textarea, button');
+        if (first) first.focus();
+        document.addEventListener('keydown', onKeyDown);
+    }
+
+    function closeModal() {
+        if (!modal) return;
+        modal.style.display = 'none';
+        document.removeEventListener('keydown', onKeyDown);
+        if (lastFocused && lastFocused.focus) lastFocused.focus();
+    }
+
+    function onKeyDown(e) {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+        // Simple tab trap
+        if (e.key === 'Tab') {
+            const focusable = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), textarea, input, select')).filter(Boolean);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault(); last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault(); first.focus();
+            }
+        }
+    }
+
+    // backdrop click closes modal if click outside content
+    if (modal) {
+        modal.addEventListener('click', function(e){
+            if (e.target === modal) closeModal();
+        });
+    }
+
+    if (openBtn) openBtn.addEventListener('click', (e) => { e.preventDefault(); openModal(); });
+    if (cancelBtn) cancelBtn.addEventListener('click', (e) => { e.preventDefault(); closeModal(); });
+
+    if (form) {
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const groupName = document.getElementById('group-name').value;
+            const groupDescription = document.getElementById('group-description').value;
+            const groupPrivacy = document.getElementById('group-privacy').value;
+
+            fetch('/api/create_group', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRF()
+                },
+                body: JSON.stringify({
+                    name: groupName,
+                    description: groupDescription,
+                    privacy: groupPrivacy
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeModal();
+                    showNotification(`Group "${groupName}" created successfully!`, 'success');
+                    if (typeof loadUserGroups === 'function') loadUserGroups();
+                } else {
+                    showNotification('Error creating group: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error creating group:', error);
+                showNotification('Error creating group. Please try again.', 'error');
+            });
+        });
+    }
+})();
 
 // Load online users
 function loadOnlineUsers() {
-    fetch('/api/online_users')
-    .then(response => response.json())
+    fetch('/api/online_users', { credentials: 'same-origin' })
+    .then(response => {
+        if (!response.ok) {
+            if (response.status === 401) {
+                // Not authenticated; clear list
+                const onlineUsersList = document.getElementById('online-users-list');
+                if (onlineUsersList) onlineUsersList.innerHTML = '<p>Please log in to see online users</p>';
+                return { users: [] };
+            }
+            throw new Error('Failed to fetch online users');
+        }
+        return response.json();
+    })
     .then(data => {
         const onlineUsersList = document.getElementById('online-users-list');
         onlineUsersList.innerHTML = '';
@@ -2256,7 +3109,7 @@ function loadOnlineUsers() {
                 userElement.className = 'user-item';
                 userElement.innerHTML = `
                     <div class="user-avatar">${user.username[0].toUpperCase()}</div>
-                    <div class="user-info'>
+                    <div class="user-info">
                         <div class="user-name">${user.username}</div>
                         <div class="user-status">${user.is_online ? 'Online <span class="online-status"></span>' : 'Offline <span class="offline-status"></span>'}</div>
                     </div>
@@ -2268,10 +3121,13 @@ function loadOnlineUsers() {
                 onlineUsersList.appendChild(userElement);
                 
                 // Add event listener for chat
-                userElement.querySelector('.start-chat').addEventListener('click', function(e) {
-                    e.preventDefault();
-                    openChatWithUser(user.id, user.username);
-                });
+                const startChatEl = userElement.querySelector('.start-chat');
+                if (startChatEl) {
+                    startChatEl.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        openChatWithUser(user.id, user.username);
+                    });
+                }
             });
         } else {
             onlineUsersList.innerHTML = '<p>No users online</p>';
@@ -2282,11 +3138,46 @@ function loadOnlineUsers() {
     });
 }
 
+// Send periodic heartbeat to mark the current user as online
+function sendOnlineHeartbeat() {
+    // Use fetch with credentials so session cookie is sent
+    fetch('/api/user/online', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'X-CSRFToken': (typeof getCSRF === 'function') ? getCSRF() : ''
+        }
+    }).catch(err => {
+        // Non-fatal; just log for visibility
+        console.debug('Heartbeat failed:', err);
+    });
+}
+
+// Send an offline signal when the page is closed (best-effort)
+function sendOfflineSignal() {
+    try {
+        const token = (typeof getCSRF === 'function') ? getCSRF() : '';
+        const url = '/api/user/offline';
+        // Prefer navigator.sendBeacon on unload
+        if (navigator.sendBeacon) {
+            const payload = new FormData();
+            if (token) payload.append('csrf_token', token);
+            navigator.sendBeacon(url, payload);
+        } else {
+            // Fallback to synchronous fetch (best-effort)
+            navigator.__lastRequest = fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRFToken': token } });
+        }
+    } catch (e) {
+        console.debug('sendOfflineSignal error', e);
+    }
+}
+
 // Load user's groups
 function loadUserGroups() {
     fetch('/api/user_groups')
     .then(response => response.json())
     .then(data => {
+        console.debug('loadUserGroups -> data:', data);
         const userGroupsList = document.getElementById('user-groups-list');
         userGroupsList.innerHTML = '';
         
@@ -2309,13 +3200,11 @@ function loadUserGroups() {
                 userGroupsList.appendChild(groupElement);
                 
                 // Add event listeners
-                groupElement.querySelector('.view-group-btn').addEventListener('click', function() {
-                    window.location.href = `/groups#group-${group.id}`;
-                });
-                
-                groupElement.querySelector('.leave-group-btn').addEventListener('click', function() {
-                    leaveGroup(group.id);
-                });
+                const viewBtn = groupElement.querySelector('.view-group-btn');
+                if (viewBtn) viewBtn.addEventListener('click', function() { window.location.href = `/groups#group-${group.id}`; });
+
+                const leaveBtn = groupElement.querySelector('.leave-group-btn');
+                if (leaveBtn) leaveBtn.addEventListener('click', function() { leaveGroup(group.id); });
             });
         } else {
             userGroupsList.innerHTML = '<p>You are not a member of any groups</p>';
@@ -2329,11 +3218,11 @@ function loadUserGroups() {
 // Leave group function
 function leaveGroup(groupId) {
     if (confirm('Are you sure you want to leave this group?')) {
-        fetch(`/leave_group/${groupId}`, {
-            method: 'POST',
+        fetch(`/api/leave_group/${groupId}`, {
+                method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token() }}'
+                'X-CSRFToken': getCSRF()
             }
         })
         .then(response => response.json())
@@ -2356,17 +3245,24 @@ function leaveGroup(groupId) {
 function openChatWithUser(userId, username) {
     // Populate recipient select
     const recipientSelect = document.getElementById('message-recipient');
-    recipientSelect.innerHTML = `<option value="${userId}">${username}</option>`;
+    if (recipientSelect) recipientSelect.innerHTML = `<option value="${userId}">${username}</option>`;
     
-    document.getElementById('sendMessageModal').style.display = 'block';
+    const sendMsgModal = document.getElementById('sendMessageModal');
+    if (sendMsgModal) sendMsgModal.style.display = 'block';
 }
 
 // Send message modal
-document.getElementById('cancel-message').addEventListener('click', () => {
-    document.getElementById('sendMessageModal').style.display = 'none';
-});
+const _cancelMessageBtn = document.getElementById('cancel-message');
+if (_cancelMessageBtn) {
+    _cancelMessageBtn.addEventListener('click', () => {
+        const sendMsgModal = document.getElementById('sendMessageModal');
+        if (sendMsgModal) sendMsgModal.style.display = 'none';
+    });
+}
 
-document.getElementById('send-message-form').addEventListener('submit', (e) => {
+const _sendMessageForm = document.getElementById('send-message-form');
+if (_sendMessageForm) {
+    _sendMessageForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const recipient = document.getElementById('message-recipient').value;
     const content = document.getElementById('message-content').value;
@@ -2378,8 +3274,10 @@ document.getElementById('send-message-form').addEventListener('submit', (e) => {
     
     // In a real app, you would send this to your server
     showNotification(`Message would be sent to user ID ${recipient} with content: ${content}`, 'info');
-    document.getElementById('sendMessageModal').style.display = 'none';
+    const sendMsgModal = document.getElementById('sendMessageModal');
+    if (sendMsgModal) sendMsgModal.style.display = 'none';
 });
+}
 
 // Remove Send button from all posts
 document.addEventListener('DOMContentLoaded', function() {
@@ -2400,9 +3298,11 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 30000);
 
     // Dismiss button functionality
-    dismissBtn.addEventListener('click', () => {
-        wellnessReminder.classList.remove('show');
-    });
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+            if (wellnessReminder) wellnessReminder.classList.remove('show');
+        });
+    }
 
     // Track inactivity
     let inactivityTimer;
@@ -2419,7 +3319,15 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('scroll', resetTimer);
 
     // Load online users and groups
+    // Mark current user online and refresh the online users list
+    sendOnlineHeartbeat();
+    // Refresh presence periodically and update UI
+    setInterval(sendOnlineHeartbeat, 60000); // every 60s
     loadOnlineUsers();
+    // Refresh online user list periodically
+    setInterval(loadOnlineUsers, 30000); // every 30s
+    // Attempt to notify server when the tab/window unloads
+    window.addEventListener('beforeunload', sendOfflineSignal);
     loadUserGroups();
 
     // Mood filter functionality
@@ -2467,4 +3375,255 @@ function showAllPosts() {
 //     console.log('Disconnected from server');
 // });
 </script>
+<script>
+// Report modal handling
+(function(){
+    // Ensure modal exists and is attached to document.body so it won't be removed
+    let reportModal = document.getElementById('reportModal');
+    if (!reportModal) {
+        // create minimal modal structure if missing
+        reportModal = document.createElement('div');
+        reportModal.id = 'reportModal';
+        reportModal.className = 'modal';
+        reportModal.style.display = 'none';
+        reportModal.innerHTML = `
+            <div class="modal-backdrop" style="position:absolute; inset:0; background:rgba(0,0,0,0.45);"></div>
+            <div class="modal-content" style="position:relative; background:#fff; padding:18px; border-radius:8px; width:420px; max-width:92%; z-index:12001; box-shadow:0 8px 32px rgba(0,0,0,0.12);">
+                <h3 style="margin-top:0;">Report Post</h3>
+                <p style="font-size:0.95rem; color:#444;">Please tell us why you're reporting this post. Our moderators will review it.</p>
+                <form id="report-form">
+                    <input type="hidden" name="report_post_id" value="">
+                    <div style="margin-top:10px;"><textarea name="reason" rows="4" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:6px;" placeholder="Describe the problem (required)"></textarea></div>
+                    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+                        <button type="button" id="report-cancel" class="btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Submit Report</button>
+                    </div>
+                </form>
+            </div>`;
+    }
+
+    if (reportModal.parentNode !== document.body) document.body.appendChild(reportModal);
+
+    const backdrop = reportModal.querySelector('.modal-backdrop');
+    const reportForm = reportModal.querySelector('#report-form');
+
+    function openReportModal(postId) {
+        if (!reportModal) return;
+        reportModal.style.display = 'flex';
+        const hid = reportModal.querySelector('input[name="report_post_id"]');
+        const ta = reportModal.querySelector('textarea[name="reason"]');
+        if (hid) hid.value = postId;
+        if (ta) { ta.value = ''; setTimeout(() => ta.focus(), 50); }
+    }
+
+    function closeReportModal() {
+        if (!reportModal) return;
+        reportModal.style.display = 'none';
+    }
+
+    // Delegated open handler for report buttons
+    document.body.addEventListener('click', function(e){
+        const btn = e.target.closest && e.target.closest('.report-btn');
+        if (!btn) return;
+        e.preventDefault(); e.stopImmediatePropagation();
+        const postId = btn.getAttribute('data-post-id') || btn.dataset.postId;
+        if (!postId) return;
+        openReportModal(postId);
+    }, true);
+
+    // Backdrop close (only when clicking backdrop itself)
+    if (backdrop) backdrop.onclick = function(ev){ if (ev.target === ev.currentTarget) closeReportModal(); };
+
+    // Cancel button
+    const cancelBtn = reportModal.querySelector('#report-cancel');
+    if (cancelBtn) cancelBtn.addEventListener('click', closeReportModal);
+
+    // Submit handler
+    if (reportForm) {
+        reportForm.addEventListener('submit', function(e){
+            e.preventDefault();
+            const postId = (this.report_post_id && this.report_post_id.value) ? this.report_post_id.value : '';
+            const reason = (this.reason && this.reason.value) ? this.reason.value.trim() : '';
+            if (!postId) { showNotification('Unable to determine which post to report', 'error'); return; }
+            if (!reason) { showNotification('Please provide a reason for your report', 'error'); return; }
+
+            console.debug('Submitting report', { postId: postId, csrf: !!(typeof getCSRF === 'function' ? getCSRF() : '') });
+            fetch(`/api/report_post/${postId}`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': (typeof getCSRF === 'function') ? getCSRF() : ''
+                },
+                body: `csrf_token=${encodeURIComponent((typeof getCSRF === 'function') ? getCSRF() : '')}&reason=${encodeURIComponent(reason)}`
+            })
+            .then(async r => {
+                const text = await r.text().catch(() => '');
+                let data = null;
+                try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
+                // expose debug info for easier diagnosis
+                try { if (typeof updateAjaxDebug === 'function') updateAjaxDebug('report response', { status: r.status, text: text ? (text.length > 200 ? text.slice(0,200) + '...' : text) : '' }); } catch (e) { console.debug('updateAjaxDebug failed', e); }
+
+                // If server responded with non-2xx, surface the raw text so we can see HTML errors or redirects
+                if (!r.ok) {
+                    const msg = (data && (data.error || data.message)) || (`Server error: ${r.status}`) || (text ? text.slice(0,200) : 'Unknown error');
+                    console.warn('Report submit non-ok response', r.status, text);
+                    showNotification(msg, 'error');
+                    return;
+                }
+
+                if (data && data.success) {
+                    showNotification('Report submitted — thank you. Moderators will review it.', 'success');
+                    closeReportModal();
+                } else {
+                    // If parsing failed (data is null) show raw HTML/text to help debugging
+                    const fallback = (data && (data.error || data.message)) || (text ? `Unexpected response: ${text.slice(0,200)}` : 'Failed to submit report');
+                    console.warn('Report submit unexpected response', text);
+                    showNotification(fallback, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Report request failed', err);
+                showNotification('Network error submitting report', 'error');
+            });
+        });
+    }
+})();
+</script>
+<script>
+// Fallback delegated submit handler for the report form in case direct listener didn't attach
+document.body.addEventListener('submit', function(e){
+    try {
+        const form = e.target;
+        if (!form || form.id !== 'report-form') return;
+        e.preventDefault();
+        const postId = (form.report_post_id && form.report_post_id.value) ? form.report_post_id.value : '';
+        const reason = (form.reason && form.reason.value) ? form.reason.value.trim() : '';
+        if (!postId) { showNotification('Unable to determine which post to report', 'error'); return; }
+        if (!reason) { showNotification('Please provide a reason for your report', 'error'); return; }
+
+        console.debug('Delegated submit report', { postId: postId, csrf: !!(typeof getCSRF === 'function' ? getCSRF() : '') });
+        fetch(`/api/report_post/${postId}`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': (typeof getCSRF === 'function') ? getCSRF() : ''
+            },
+            body: `csrf_token=${encodeURIComponent((typeof getCSRF === 'function') ? getCSRF() : '')}&reason=${encodeURIComponent(reason)}`
+        })
+        .then(async r => {
+            const text = await r.text().catch(() => '');
+            let data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
+            try { if (typeof updateAjaxDebug === 'function') updateAjaxDebug('report delegated response', { status: r.status, text: text ? (text.length > 200 ? text.slice(0,200) + '...' : text) : '' }); } catch (e) { console.debug('updateAjaxDebug failed', e); }
+            if (!r.ok) {
+                const msg = (data && (data.error || data.message)) || (`Server error: ${r.status}`) || (text ? text.slice(0,200) : 'Unknown error');
+                showNotification(msg, 'error');
+                return;
+            }
+            if (data && data.success) {
+                showNotification('Report submitted — thank you. Moderators will review it.', 'success');
+                const modal = document.getElementById('reportModal'); if (modal) modal.style.display = 'none';
+            } else {
+                const fallback = (data && (data.error || data.message)) || (text ? `Unexpected response: ${text.slice(0,200)}` : 'Failed to submit report');
+                showNotification(fallback, 'error');
+            }
+        })
+        .catch(err => { console.error('Report request failed', err); showNotification('Network error submitting report', 'error'); });
+    } catch (err) { console.error('report form delegated handler failed', err); }
+}, true);
+</script>
+<script>
+// Share box: only open on explicit user click; avoid auto triggers and focus-caused scrolling
+document.addEventListener('DOMContentLoaded', function(){
+    try {
+        const shareBox = document.getElementById('share-box');
+        if (!shareBox) return;
+
+        // Prevent clicks inside the shareBox from bubbling to document and closing it
+        shareBox.addEventListener('click', function(e){ e.stopPropagation(); });
+
+        // Explicit open/close helpers
+        function openShareBox(postId, triggerEl) {
+            if (!shareBox) return;
+            // Mark that user explicitly opened the box so outside listeners don't auto-close incorrectly
+            shareBox.dataset.opened = 'true';
+            shareBox.dataset.postId = postId || '';
+            shareBox.classList.add('show');
+            // Focus first focusable element without causing scroll
+            const focusable = shareBox.querySelector('input, textarea, [tabindex]');
+            if (focusable) {
+                try { focusable.focus({ preventScroll: true }); } catch (err) { try { focusable.focus(); } catch(e){} }
+            }
+        }
+
+        function closeShareBox() {
+            if (!shareBox) return;
+            shareBox.dataset.opened = 'false';
+            shareBox.classList.remove('show');
+            delete shareBox.dataset.postId;
+        }
+
+        // Expose helpers for other scripts to use if needed
+        try { window.openShareBox = openShareBox; window.closeShareBox = closeShareBox; } catch (e) { /* ignore */ }
+
+        // Attach click handlers to share buttons - only handle click (no pointerdown preventions)
+        document.querySelectorAll('.share-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                try {
+                    e.preventDefault(); e.stopPropagation();
+                    const postId = this.getAttribute('data-post-id') || this.dataset.postId || (this.closest && this.closest('.post') ? (this.closest('.post').id || '').replace('post-','') : null);
+                    // Open the floating share box (prefer) — if not present, fall back to modal
+                    if (shareBox) {
+                        // Only toggle when the user explicitly clicks; do not auto-toggle from other events
+                        if (shareBox.classList.contains('show') && shareBox.dataset.postId === String(postId)) {
+                            // If same post, close on second click
+                            closeShareBox();
+                        } else {
+                            openShareBox(postId, this);
+                        }
+                        return;
+                    }
+                    // Fallback: open the existing modal
+                    if (postId) {
+                        if (typeof window.openShareModal === 'function') window.openShareModal(postId);
+                        else if (typeof openShareModal === 'function') openShareModal(postId);
+                    }
+                } catch (err) { console.debug('share-btn click handler error', err); }
+            });
+        });
+
+        // Close the share box when clicking outside, but only if it was opened explicitly by the user
+        document.addEventListener('click', function(e){
+            try {
+                if (!shareBox.classList.contains('show')) return;
+                if (shareBox.dataset.opened !== 'true') return; // only close explicit opens
+                if (e && e.target && (e.target.closest && (e.target.closest('.share-btn') || e.target.closest('#share-box')))) return;
+                closeShareBox();
+            } catch (err) { /* ignore */ }
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', function(e){ if (e.key === 'Escape') { if (shareBox && shareBox.classList.contains('show')) closeShareBox(); } });
+
+    } catch (e) { console.debug('attach share-btn listeners failed', e); }
+});
+</script>
+<style>
+/* Ensure share box is fixed on screen and doesn't shift when the page scrolls */
+#share-box {
+    position: fixed !important;
+    bottom: 80px;
+    right: 20px;
+    z-index: 9999;
+    display: none; /* hidden by default; shown when .show is added */
+}
+#share-box.show {
+    display: block !important;
+}
+</style>
+<script src="{{ url_for('static', filename='js/feed-dynamic.js') }}"></script>
+<!-- End of feed content -->
+
 {% endblock %}

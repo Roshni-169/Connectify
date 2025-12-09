@@ -66,11 +66,40 @@
 
         .chat-header {
             padding: 1rem 1.5rem;
-            border-bottom: 1px solid var(--gray-200);
+            border-bottom: 1px solid #111827; /* dark black line for visibility */
             display: flex;
             align-items: center;
             gap: 1rem;
             background: white;
+        }
+
+        /* Ensure header text is clearly readable: force darker text color */
+        .chat-header,
+        .chat-header .user-name,
+        .chat-header .user-status,
+        #current-chat-name,
+        #current-chat-status {
+            color: #111827 !important; /* dark text for readability */
+        }
+
+        /* Force the 'Select a contact to start chatting' area and related chat header text
+           to solid black so theme gradients or background-clip:text rules don't make it invisible. */
+        #no-chat-selected,
+        #no-chat-selected p,
+        #no-chat-selected i,
+        .chat-header .user-name,
+        #current-chat-name,
+        #current-chat-status,
+        .chat-main .current-user-name,
+        .messages-shell .user-list .user-item .user-name {
+            color: #000000 !important;
+            -webkit-text-fill-color: #000000 !important;
+            background-image: none !important;
+            -webkit-background-clip: initial !important;
+            background-clip: initial !important;
+            opacity: 1 !important;
+            text-shadow: none !important;
+            filter: none !important;
         }
 
         .chat-messages {
@@ -176,6 +205,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            color: #000 !important;
         }
 
         .user-status {
@@ -275,6 +305,7 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            color: #000 !important;
         }
 
         .current-user-status {
@@ -317,7 +348,7 @@
                 <li class="user-item" data-user-id="{{ user.id }}">
                     <div class="user-avatar">{{ user.username[0]|upper }}</div>
                     <div class="user-info">
-                        <div class="user-name">{{ user.username }}</div>
+                        <div class="user-name" style="color:#111827 !important; opacity:1 !important;">{{ user.username }}</div>
                         <div class="user-status {% if user.is_online %}status-online{% else %}status-offline{% endif %}">
                             {% if user.is_online %}Online{% else %}Offline - Last seen: {{ user.last_seen.strftime('%H:%M') if user.last_seen else 'Unknown' }}{% endif %}
                         </div>
@@ -325,10 +356,10 @@
                 </li>
                 {% endfor %}
             </ul>
-            <div class="current-user">
+                <div class="current-user">
                 <div class="current-user-avatar">{{ current_user.username[0]|upper }}</div>
                 <div class="current-user-info">
-                    <div class="current-user-name">{{ current_user.username }} (You)</div>
+                    <div class="current-user-name" style="color:#111827 !important; opacity:1 !important;">{{ current_user.username }} (You)</div>
                     <div class="current-user-status status-online">Online</div>
                 </div>
             </div>
@@ -337,8 +368,8 @@
             <div class="chat-header">
                 <div class="user-avatar" id="current-chat-avatar">C</div>
                 <div class="user-info">
-                    <div class="user-name" id="current-chat-name">Select a user to start chatting</div>
-                    <div class="user-status" id="current-chat-status">Online</div>
+                    <div class="user-name" id="current-chat-name" style="color:#111827 !important; -webkit-text-fill-color: #111827 !important; opacity:1 !important; background-image:none !important;">Select a user to start chatting</div>
+                    <div class="user-status" id="current-chat-status" style="color:#111827 !important; opacity:1 !important;">Online</div>
                 </div>
             </div>
             <div class="chat-messages" id="chat-messages">
@@ -365,9 +396,10 @@
         let currentRecipient = null;
         let typingTimer = null;
         
-        // Get current user ID from the template
-        const currentUserId = {{ current_user.id }};
-        const currentUserName = "{{ current_user.username }}";
+        // Read page-level data injected by base template
+        const pageData = (window.__PAGE_DATA__ || {});
+        const currentUserId = pageData.current_user ? pageData.current_user.id : null;
+        const currentUserName = pageData.current_user ? pageData.current_user.username : '';
         
         // DOM elements
         const messageForm = document.getElementById('message-form');
@@ -569,55 +601,6 @@
         socket.on('disconnect', () => {
             console.log('Disconnected from server');
         });
-
-
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
-<script>
-    var socket = io();
-    
-    socket.on('connect', function() {
-        console.log('Connected to server');
-    });
-    
-    socket.on('new_message', function(data) {
-        // Add new message to chat
-        addMessage(data.sender_id, data.content, data.timestamp, false);
-    });
-    
-    socket.on('message_sent', function(data) {
-        // Confirm message was sent
-        addMessage(data.recipient_id, data.content, data.timestamp, true);
-    });
-    
-    socket.on('user_typing', function(data) {
-        // Show typing indicator
-        showTypingIndicator(data.user_id);
-    });
-    
-    socket.on('user_stop_typing', function(data) {
-        // Hide typing indicator
-        hideTypingIndicator(data.user_id);
-    });
-    
-    function sendMessage(recipient_id, content) {
-        socket.emit('send_message', {
-            recipient_id: recipient_id,
-            content: content
-        });
-    }
-    
-    function notifyTyping(recipient_id) {
-        socket.emit('typing', {
-            recipient_id: recipient_id
-        });
-    }
-    
-    function notifyStopTyping(recipient_id) {
-        socket.emit('stop_typing', {
-            recipient_id: recipient_id
-        });
-    }
 </script>
-    </script>
 </body>
 </html>

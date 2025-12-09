@@ -1,4 +1,10 @@
 
+import os
+# Prevent Flask CLI from auto-loading a potentially malformed .env which
+# can cause python-dotenv to hang during parsing. This environment variable
+# tells Flask to skip loading a .env file.
+os.environ.setdefault('FLASK_SKIP_DOTENV', '1')
+
 from routes import init_db
 # run.py
 from app import app, socketio, db

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Story Upload</title>
+</head>
+<body>
+    <h2>Manual Story Upload Test</h2>
+    <form action="/add_story" method="post" enctype="multipart/form-data">
+        <label>Select image or video for story (24hr):</label><br>
+        <input type="file" name="story_media" accept="image/*,video/*" required><br><br>
+        <button type="submit">Upload Story</button>
+    </form>
+    <hr>
+    <h3>Uploaded Stories (active)</h3>
+    <div id="stories"></div>
+    <script>
+    fetch('/api/stories')
+      .then(res => res.json())
+      .then(data => {
+        const storiesDiv = document.getElementById('stories');
+        if (!data.stories.length) {
+          storiesDiv.innerHTML = '<i>No active stories.</i>';
+          return;
+        }
+        data.stories.forEach(story => {
+          const el = document.createElement('div');
+          el.style.marginBottom = '1.5em';
+          el.innerHTML = `<b>${story.username}</b><br>` +
+            (story.media_url.match(/\.(mp4|mov|avi)$/) ?
+              `<video src='/static/uploads/stories/${story.media_url}' controls style='max-width:320px;max-height:240px;'></video>` :
+              `<img src='/static/uploads/stories/${story.media_url}' style='max-width:180px;max-height:180px;border-radius:12px;' />`);
+          storiesDiv.appendChild(el);
+        });
+      });
+    </script>
+</body>
+</html>

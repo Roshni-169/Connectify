@@ -1,321 +1,929 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Messages - Connectify</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
-    <style>
-        /* Add the CSS styles from the previous implementation here */
-    </style>
-</head>
-<body>
-    {% include 'navbar.html' %}
-    
-    <div class="container">
-        <h2>Messages</h2>
-        <div class="messages-container">
-            <div class="conversations-list">
-                <h3 style="padding: 15px; margin: 0; border-bottom: 1px solid #e0e0e0;">Conversations</h3>
-                {% if chat_users %}
-                    {% for chat in chat_users %}
-                    <div class="conversation" data-user-id="{{ chat.user.id }}" data-user-name="{{ chat.user.username }}">
-                        <div class="avatar">{{ chat.user.username[0]|upper }}</div>
-                        <div class="conversation-info">
-                            <h4>{{ chat.user.username }}</h4>
-                            <p>{{ chat.last_message }}</p>
-                        </div>
-                        <span class="unread-count" id="unread-{{ chat.user.id }}" style="display: none;">0</span>
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <p style="padding: 15px; color: #888;">No conversations yet</p>
-                {% endif %}
-            </div>
-            
-            <div class="message-thread">
-                <div class="message-header">
-                    <h3 id="chat-username">Select a conversation</h3>
-                </div>
-                
-                <div class="messages" id="chat-messages">
-                    <div class="no-conversation" id="no-conversation">
-                        Select a conversation to start chatting
-                    </div>
-                </div>
-                
-                <div class="typing-indicator" id="typing-indicator" style="display: none;"></div>
-                
-                <div class="message-input" id="message-input-container" style="display: none;">
-                    <textarea id="message-input" placeholder="Type a message..."></textarea>
-                    <button id="send-btn">Send</button>
-                </div>
-            </div>
-        </div>
-    </div>
+{% extends 'base.html' %}
 
-    <script>
-        const socket = io();
-        const userId = {{ session['user_id'] }};
-        let currentReceiverId = null;
-        let currentReceiverName = null;
-        let isTyping = false;
-        let typingTimer = null;
-        
-        // Join user's room
-        socket.on('connect', function() {
-            console.log('Connected to server');
-            socket.emit('join', { user_id: userId });
-        });
-        
-        // Handle received messages
-        socket.on('receive_message', function(data) {
-            // Check if message is for current conversation
-            if (currentReceiverId && (data.sender_id == currentReceiverId || data.sender_id == userId)) {
-                addMessageToChat(data.content, data.sender_id, data.timestamp, data.sender_id == userId);
-            }
-            
-            // Update unread count if not in current conversation
-            if (!currentReceiverId || data.sender_id != currentReceiverId) {
-                updateUnreadCount(data.sender_id);
-            }
-            
-            // Update conversation list with last message
-            updateConversationLastMessage(data.sender_id, data.content, data.timestamp);
-        });
-        
-        // Handle typing indicators
-        socket.on('typing', function(data) {
-            if (data.receiver_id == userId && data.sender_id == currentReceiverId) {
-                showTypingIndicator(data.sender_name);
-            }
-        });
-        
-        socket.on('stop_typing', function(data) {
-            if (data.receiver_id == userId && data.sender_id == currentReceiverId) {
-                hideTypingIndicator();
-            }
-        });
-        
-        // Handle message read receipts
-        socket.on('message_read', function(data) {
-            // Update UI to show messages as read if needed
-            if (data.sender_id == userId && data.receiver_id == currentReceiverId) {
-                markMessagesAsRead();
-            }
-        });
-        
-        // Send message function
-        function sendMessage() {
-            const messageInput = document.getElementById('message-input');
-            const content = messageInput.value.trim();
-            
-            if (content && currentReceiverId) {
-                socket.emit('send_message', {
-                    content: content,
-                    sender_id: userId,
-                    receiver_id: currentReceiverId
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 18px;">
+    <div class="messages-shell" style="display:flex; gap:18px; align-items:flex-start;">
+        <!-- Left column: conversations and groups -->
+        <aside style="width:320px; min-width:260px;">
+            <div class="card" style="padding:12px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <h3 style="margin:0;">Messages</h3>
+                    <div style="display:flex; gap:8px;">
+                        <button class="btn btn-outline" id="new-conversation-btn">New</button>
+                    </div>
+                </div>
+                <div style="margin-top:12px;">
+                    <input id="conversation-search" placeholder="Search people or groups" style="width:100%; padding:8px; border-radius:8px; border:1px solid #e6e6f2;" />
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:12px; padding:8px; max-height:64vh; overflow:auto;">
+                <h4 style="margin:0 0 8px 0;">People</h4>
+                <div id="people-list">
+                    {% if chat_users %}
+                        {% for chat in chat_users %}
+                        <div class="conversation-item user-{{ chat.user.id % 4 }}" data-type="user" data-id="{{ chat.user.id }}" style="display:flex; gap:10px; padding:10px; align-items:center; cursor:pointer; border-radius:8px;">
+                            {% set avatar_url = chat.user.get_avatar_url() %}
+                            {% if avatar_url %}
+                                <div class="avatar" style="width:44px; height:44px; border-radius:50%; background-image: url('{{ avatar_url }}'); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-b);"></div>
+                            {% else %}
+                                <div style="width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg, rgba(108,92,231,0.08), rgba(255,122,89,0.06)); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-b);">{{ chat.user.username[0]|upper }}</div>
+                            {% endif %}
+                            <div style="flex:1;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><strong>{{ chat.user.username }}</strong><small style="color:#9ca3af;">{{ chat.last_seen }}</small></div>
+                                <div style="color:#6b7280; font-size:0.95rem;">{{ chat.last_message or '' }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="padding:12px; color:#6b7280;">No conversations yet</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:12px; padding:8px;">
+                <h4 style="margin:0 0 8px 0;">Groups</h4>
+                <div id="groups-list">
+                    {% for g in user.groups_joined %}
+                        <div class="conversation-item" data-type="group" data-id="{{ g.id }}" style="display:flex; gap:10px; padding:10px; align-items:center; cursor:pointer; border-radius:8px;">
+                            <div style="width:44px; height:44px; border-radius:8px; background:linear-gradient(135deg, rgba(255,122,89,0.08), rgba(108,92,231,0.06)); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-b);">G</div>
+                            <div style="flex:1;"><strong>{{ g.name }}</strong><div style="color:#6b7280; font-size:0.95rem;">{{ g.description or '' }}</div></div>
+                        </div>
+                    {% else %}
+                        <div style="padding:12px; color:#6b7280;">You're not in any groups yet</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main chat column -->
+        <main style="flex:1;">
+            <div class="card" style="display:flex; flex-direction:column; height:75vh;">
+                <div style="padding:12px; border-bottom:1px solid rgba(0,0,0,0.04); display:flex; align-items:center; justify-content:space-between;">
+                    <div>
+                        <h3 id="chat-header" style="margin:0;">Select a conversation</h3>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline" id="leave-btn" style="display:none;">Leave</button>
+                    </div>
+                </div>
+
+                <div id="chat-messages" style="flex:1; overflow:auto; padding:18px; background:linear-gradient(180deg, rgba(255,255,255,0.98), rgba(252,252,255,0.98));">
+                    <div id="no-chat" style="color:#9ca3af;">Select a person or group from the left to start chatting.</div>
+                </div>
+
+                <div style="padding:12px; border-top:1px solid rgba(0,0,0,0.04); display:flex; gap:8px; align-items:flex-end; position:relative;">
+                    <textarea id="message-input" placeholder="Write a message..." style="flex:1; min-height:44px; max-height:140px; padding:10px; border-radius:8px; border:1px solid #e8e6f8;"></textarea>
+                    <!-- Attach media button -->
+                    <input type="file" id="media-input" accept="image/*,video/*" style="display:none;" />
+                    <button class="btn btn-outline" id="attach-btn" title="Attach image or video" style="height:44px; align-self:flex-end;">📎</button>
+                    <!-- Emoji picker button -->
+                    <button class="btn btn-outline" id="emoji-btn" title="Insert emoji" style="height:44px; align-self:flex-end;">😊</button>
+                    <button class="btn btn-primary" id="send-btn">Send</button>
+
+                    <!-- Emoji picker popup (hidden by default) -->
+                    <div id="emoji-picker" style="position:absolute; right:84px; bottom:64px; width:300px; max-width:90%; background:white; border-radius:8px; box-shadow:var(--shadow-md); padding:8px; display:none; z-index:1200;">
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; max-height:200px; overflow:auto;">
+                            <!-- emojis inserted by JS -->
+                        </div>
+                        <div style="margin-top:8px; font-size:12px; color:#6b7280; text-align:right;">Click to insert</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    // Per-tab token (allows separate tab auth without touching the shared cookie)
+    const tabToken = localStorage.getItem('tab_token');
+    // Initialize socket (attach token in both `auth` and `query` to support different socket.io client/server versions)
+    let socket = null;
+    if(window.io){
+        const opts = {};
+        if(tabToken){ opts.auth = { token: tabToken }; opts.query = { token: tabToken }; }
+        try{ socket = io(opts); }catch(e){ try{ socket = io(tabToken ? { query: { token: tabToken } } : undefined); }catch(ee){ socket = io(); } }
+        console.log('Socket.IO client created', { socket, opts });
+    } else {
+        console.warn('Socket.IO client (window.io) not found - realtime features unavailable');
+    }
+    const me = {{ session['user_id'] if session.get('user_id') else 'null' }};
+
+    let active = { type: null, id: null };
+    // timeout handle used when waiting for socket 'conversation_loaded' response
+    let _convoLoadTimeout = null;
+
+    // polished mapping from reaction emoji to modern gradient backgrounds and text colors
+    const reactionColors = {
+        '👍': 'linear-gradient(135deg,#e6f7ff,#d6f0ff)',
+        '❤️': 'linear-gradient(135deg,#ffe6f0,#ffd6e8)',
+        '😂': 'linear-gradient(135deg,#fff7e6,#fff3d6)',
+        '😮': 'linear-gradient(135deg,#f0f6ff,#e6f0ff)',
+        '😢': 'linear-gradient(135deg,#f7f0ff,#efe6ff)',
+        '👏': 'linear-gradient(135deg,#e9fff0,#dbffe6)',
+        '🔥': 'linear-gradient(135deg,#fff1e6,#ffe9d6)'
+    };
+    const reactionTextColor = {
+        '👍': '#0b2545',
+        '❤️': '#3b1a2a',
+        '😂': '#2b2b20',
+        '😮': '#0b2545',
+        '😢': '#2b1640',
+        '👏': '#14321a',
+        '🔥': '#3a1d0a'
+    };
+
+    function addMessageBubble(content, senderName, isOwn, ts, is_read=false, msg_id=null, reactions){
+        const container = document.getElementById('chat-messages');
+        if(!container) return;
+        const el = document.createElement('div');
+        el.style.marginBottom = '10px';
+        el.style.display = 'flex';
+        el.style.justifyContent = isOwn ? 'flex-end' : 'flex-start';
+        // Build bubble with optional read-tick. Both sent and received messages use themed gradients for clarity.
+        const bubbleBg = isOwn
+            ? 'linear-gradient(90deg,var(--accent-a),var(--accent-b))'
+            : 'linear-gradient(90deg,var(--accent-e),var(--accent-c))';
+        // Use light text on colored bubbles; fallback to dark if a plain background is ever used
+        const textColor = '#fff';
+        const tick = isOwn ? `<span class="read-tick" style="margin-left:8px; color: ${is_read? '#d1f7c4' : 'rgba(255,255,255,0.85)'}; font-weight:700;">${is_read? '✓✓' : '✓'}</span>` : '';
+        el.className = 'msg-row';
+    el.innerHTML = `<div class="msg-bubble" data-msg-id="${msg_id || ''}" style="max-width:70%; background:${bubbleBg}; color:${textColor}; padding:10px 12px; border-radius:12px; box-shadow:var(--shadow-sm); position:relative;">`+
+                     `<div class="msg-content" style="font-size:0.95rem;">${content}</div>`+
+                     `<div class="msg-meta" style="margin-top:6px; font-size:0.75rem; color:rgba(0,0,0,0.45); text-align:right; display:flex; align-items:center; justify-content:flex-end;">${new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}${tick}</div>`+
+                     `<!-- reaction badge container -->`+
+                     `<div class="reaction-badges" style="position:absolute; left:8px; bottom:8px; display:flex; gap:6px; align-items:center;"></div>`+
+                     `</div>`;
+        if(isOwn){
+            // mark own-bubble class and read state
+            // safe-guard: querySelector may be null in some DOM contexts
+            try{ el.querySelector('.msg-bubble').classList.add('msg-own'); if(is_read){ const t = el.querySelector('.read-tick'); if(t) t.classList.add('read'); } }catch(e){}
+        }
+        container.appendChild(el);
+        // render any provided reactions into the badge area
+        try{
+            const badges = el.querySelector('.reaction-badges');
+            if(badges && Array.isArray(reactions) && reactions.length){
+                badges.innerHTML = '';
+                reactions.forEach(r => {
+                    const chip = document.createElement('div');
+                    chip.className = 'reaction-chip';
+                    chip.setAttribute('aria-label', `reaction ${r.reaction} count ${r.count}`);
+                    // ensure gradient background (kept inline because per-emoji gradients are dynamic)
+                    chip.style.background = reactionColors[r.reaction] || 'rgba(0,0,0,0.04)';
+                    // emoji
+                    const emojiSpan = document.createElement('span');
+                    emojiSpan.textContent = r.reaction;
+                    // count
+                    const countSpan = document.createElement('span');
+                    countSpan.textContent = r.count;
+                    countSpan.style.color = reactionTextColor[r.reaction] || '#111';
+                    chip.appendChild(emojiSpan);
+                    chip.appendChild(countSpan);
+                    badges.appendChild(chip);
                 });
-                
-                // Clear input
-                messageInput.value = '';
-                
-                // Stop typing indicator
-                clearTimeout(typingTimer);
-                isTyping = false;
-                socket.emit('stop_typing', {
-                    sender_id: userId,
-                    sender_name: 'You',
-                    receiver_id: currentReceiverId
+            }
+        }catch(e){ /* noop */ }
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // Helper: update the reaction badges for a bubble element or message id
+    function updateReactionBadgesFor(bubbleOrId, reactions){
+        try{
+            let bubble = null;
+            if(typeof bubbleOrId === 'string' || typeof bubbleOrId === 'number'){
+                const id = String(bubbleOrId);
+                bubble = document.querySelector(`#chat-messages .msg-bubble[data-msg-id='${id}']`);
+            } else if(bubbleOrId && bubbleOrId.querySelector){
+                // assume it's a row element (msg-row) or bubble
+                bubble = bubbleOrId.classList && bubbleOrId.classList.contains('msg-bubble') ? bubbleOrId : bubbleOrId.querySelector && bubbleOrId.querySelector('.msg-bubble') || null;
+            }
+            if(!bubble) return;
+            const badges = bubble.querySelector('.reaction-badges');
+            if(!badges) return;
+            badges.innerHTML = '';
+            if(Array.isArray(reactions) && reactions.length){
+                reactions.forEach(r=>{
+                    const chip = document.createElement('div');
+                    chip.className = 'reaction-chip';
+                    chip.setAttribute('aria-label', `reaction ${r.reaction} count ${r.count}`);
+                    chip.style.background = reactionColors[r.reaction] || 'rgba(0,0,0,0.04)';
+                    const emojiSpan = document.createElement('span');
+                    emojiSpan.textContent = r.reaction;
+                    const countSpan = document.createElement('span');
+                    countSpan.textContent = r.count;
+                    countSpan.style.color = reactionTextColor[r.reaction] || '#111';
+                    chip.appendChild(emojiSpan);
+                    chip.appendChild(countSpan);
+                    badges.appendChild(chip);
                 });
             }
-        }
-        
-        // Add message to chat UI
-        function addMessageToChat(content, senderId, timestamp, isOwnMessage) {
-            // Hide no conversation message if it's visible
-            document.getElementById('no-conversation').style.display = 'none';
-            
-            const chatMessages = document.getElementById('chat-messages');
-            const messageElement = document.createElement('div');
-            messageElement.className = `message ${isOwnMessage ? 'sent' : 'received'}`;
-            
-            messageElement.innerHTML = `
-                <p>${content}</p>
-                <span class="time">${formatTime(timestamp)}</span>
-            `;
-            
-            chatMessages.appendChild(messageElement);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            
-            // Emit read receipt if message is received
-            if (!isOwnMessage) {
-                socket.emit('message_read', {
-                    sender_id: senderId,
-                    receiver_id: userId
-                });
-                
-                // Reset unread count for this conversation
-                document.getElementById(`unread-${senderId}`).style.display = 'none';
+        }catch(e){ console.warn('updateReactionBadgesFor failed', e); }
+    }
+
+    // Optimistic local update when user clicks a reaction — updates or creates a badge locally
+    function applyLocalReactionUpdate(bubbleEl, emoji){
+        try{
+            if(!bubbleEl) return;
+            const badges = bubbleEl.querySelector('.reaction-badges');
+            if(!badges) return;
+            // find chip matching emoji
+            let chip = Array.from(badges.children).find(c => (c.firstChild && c.firstChild.textContent === emoji));
+            if(chip){
+                // increment displayed count
+                const countEl = chip.querySelector('span:last-child');
+                if(countEl){
+                    const v = parseInt(countEl.textContent || '0', 10) || 0;
+                    countEl.textContent = String(v + 1);
+                }
+            } else {
+                // create new chip with count 1
+                chip = document.createElement('div');
+                chip.className = 'reaction-chip';
+                chip.style.display = 'inline-flex';
+                chip.style.alignItems = 'center';
+                chip.style.gap = '8px';
+                chip.style.background = reactionColors[emoji] || 'rgba(0,0,0,0.04)';
+                chip.style.padding = '6px 8px';
+                chip.style.borderRadius = '999px';
+                chip.style.fontSize = '13px';
+                chip.style.border = '1px solid rgba(0,0,0,0.06)';
+                chip.style.boxShadow = '0 6px 18px rgba(15,15,15,0.06)';
+                chip.style.transition = 'transform 120ms ease, box-shadow 120ms ease';
+                chip.style.cursor = 'default';
+                const emojiSpan = document.createElement('span');
+                emojiSpan.textContent = emoji;
+                emojiSpan.style.fontSize = '16px';
+                emojiSpan.style.lineHeight = '1';
+                emojiSpan.style.display = 'inline-block';
+                const countSpan = document.createElement('span');
+                countSpan.textContent = '1';
+                countSpan.style.opacity = '0.9';
+                countSpan.style.fontWeight = '700';
+                countSpan.style.color = reactionTextColor[emoji] || '#111';
+                chip.appendChild(emojiSpan);
+                chip.appendChild(countSpan);
+                chip.addEventListener('mouseenter', function(){ chip.style.transform = 'scale(1.04)'; chip.style.boxShadow = '0 10px 28px rgba(15,15,15,0.08)'; });
+                chip.addEventListener('mouseleave', function(){ chip.style.transform = ''; chip.style.boxShadow = '0 6px 18px rgba(15,15,15,0.06)'; });
+                badges.appendChild(chip);
             }
-        }
-        
-        // Format time for display
-        function formatTime(timestamp) {
-            const date = new Date(timestamp);
-            return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        }
-        
-        // Update unread count for a conversation
-        function updateUnreadCount(senderId) {
-            const unreadElement = document.getElementById(`unread-${senderId}`);
-            if (unreadElement) {
-                let count = parseInt(unreadElement.textContent) || 0;
-                count++;
-                unreadElement.textContent = count;
-                unreadElement.style.display = 'flex';
-            }
-        }
-        
-        // Update conversation list with last message
-        function updateConversationLastMessage(userId, message, timestamp) {
-            const conversation = document.querySelector(`.conversation[data-user-id="${userId}"]`);
-            if (conversation) {
-                const messageElement = conversation.querySelector('p');
-                messageElement.textContent = message;
-                
-                // You could also update the timestamp if needed
-            }
-        }
-        
-        // Show typing indicator
-        function showTypingIndicator(senderName) {
-            const indicator = document.getElementById('typing-indicator');
-            indicator.textContent = `${senderName} is typing...`;
-            indicator.style.display = 'block';
-            
-            // Auto hide after 3 seconds
-            setTimeout(() => {
-                hideTypingIndicator();
-            }, 3000);
-        }
-        
-        // Hide typing indicator
-        function hideTypingIndicator() {
-            document.getElementById('typing-indicator').style.display = 'none';
-        }
-        
-        // Mark messages as read in UI
-        function markMessagesAsRead() {
-            // Implementation depends on how you track read status in UI
-            // This might involve adding a visual indicator to messages
-        }
-        
-        // Load conversation history
-        function loadConversationHistory(receiverId) {
-            // Show loading state
-            document.getElementById('chat-messages').innerHTML = '<div class="no-conversation">Loading messages...</div>';
-            
-            // Make API call to get message history
-            fetch(`/api/messages/${receiverId}`)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
+        }catch(e){ console.warn('applyLocalReactionUpdate failed', e); }
+    }
+
+    // Reaction picker implementation: improved hover behavior (longer hide delay, stay-open when hovering picker)
+    (function setupMessageReactions(){
+        const reactionEmojis = ['👍','❤️','😂','😮','😢','👏','🔥'];
+
+        // create a single picker element reused for all messages
+        const picker = document.createElement('div');
+        picker.id = 'msg-reaction-picker';
+        picker.style.position = 'absolute';
+        picker.style.display = 'none';
+        picker.style.padding = '6px';
+        picker.style.background = 'white';
+        picker.style.borderRadius = '8px';
+        picker.style.boxShadow = 'var(--shadow-md)';
+        picker.style.zIndex = 1300;
+        picker.style.gap = '6px';
+        picker.style.display = 'flex';
+        picker.style.flexWrap = 'nowrap';
+        reactionEmojis.forEach(e => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'msg-reaction-btn';
+            btn.style.border = 'none';
+            btn.style.background = 'transparent';
+            btn.style.cursor = 'pointer';
+            btn.style.fontSize = '18px';
+            btn.style.padding = '6px';
+            btn.style.width = '40px';
+            btn.style.height = '40px';
+            btn.style.display = 'inline-flex';
+            btn.style.alignItems = 'center';
+            btn.style.justifyContent = 'center';
+            btn.style.borderRadius = '8px';
+            btn.style.transition = 'transform 120ms ease, background 120ms ease';
+            btn.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,245,250,0.98))';
+            btn.style.boxShadow = '0 6px 16px rgba(12,12,20,0.06)';
+            btn.textContent = e;
+            btn.addEventListener('mouseenter', function(){ this.style.transform = 'translateY(-2px) scale(1.03)'; this.style.background = 'linear-gradient(180deg, rgba(255,255,255,1), rgba(238,241,255,0.98))'; });
+            btn.addEventListener('mouseleave', function(){ this.style.transform = ''; this.style.background = 'linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,245,250,0.98))'; });
+            picker.appendChild(btn);
+        });
+        document.body.appendChild(picker);
+
+        let activeTarget = null;
+        let hideTimer = null;
+        const HIDE_DELAY = 3000; // ms — increased delay so user can move to picker
+
+        function clearHideTimer(){ if(hideTimer){ clearTimeout(hideTimer); hideTimer = null; } }
+        function scheduleHide(){ clearHideTimer(); hideTimer = setTimeout(()=>{
+                // If the picker currently contains the focused element, move focus away
+                // to avoid setting aria-hidden on an element with a focused descendant
+                try{
+                    const activeEl = document.activeElement;
+                    if(activeEl && picker.contains(activeEl)){
+                        const fallbackFocus = document.getElementById('message-input') || document.querySelector('textarea, input');
+                        if(fallbackFocus && typeof fallbackFocus.focus === 'function'){
+                            fallbackFocus.focus();
+                        } else if(activeEl && typeof activeEl.blur === 'function'){
+                            activeEl.blur();
+                        }
                     }
-                    return response.json();
-                })
-                .then(messages => {
-                    const chatMessages = document.getElementById('chat-messages');
-                    chatMessages.innerHTML = '';
-                    
-                    if (messages.length === 0) {
-                        chatMessages.innerHTML = '<div class="no-conversation">No messages yet. Start the conversation!</div>';
+                }catch(e){ /* noop */ }
+
+                picker.style.display = 'none';
+                try{ picker.setAttribute('aria-hidden', 'true'); }catch(e){}
+                try{ picker.inert = true; }catch(e){}
+                activeTarget = null;
+            }, HIDE_DELAY);
+        }
+
+        // delegated mouseenter/mouseleave to show picker
+        document.addEventListener('mouseover', function(ev){
+            const bubble = ev.target.closest && ev.target.closest('.msg-bubble');
+            if(!bubble) return;
+            // position picker to the right of bubble (or left if too close to right edge)
+            const rect = bubble.getBoundingClientRect();
+            const pickWidth = 220; // approx
+            let left = rect.right + 8;
+            if(left + pickWidth > window.innerWidth) left = rect.left - pickWidth - 8;
+            picker.style.left = left + 'px';
+            picker.style.top = (rect.top - 8) + 'px';
+            picker.style.display = 'flex';
+            try{ picker.removeAttribute('aria-hidden'); }catch(e){}
+            try{ picker.inert = false; }catch(e){}
+            activeTarget = bubble;
+        });
+
+        // keep picker open while hovering picker; hide when leaving both
+        picker.addEventListener('mouseenter', function(){ clearHideTimer(); });
+        picker.addEventListener('mouseleave', function(){ scheduleHide(); });
+
+        // use mousemove to detect leaving bubble area (covers fast movements)
+        document.addEventListener('mousemove', function(ev){
+            const overBubble = ev.target.closest && ev.target.closest('.msg-bubble');
+            const overPicker = ev.target.closest && ev.target.closest('#msg-reaction-picker');
+            if(!overBubble && !overPicker && activeTarget){
+                if(!hideTimer) scheduleHide();
+            } else {
+                clearHideTimer();
+            }
+        });
+
+        // clicking a reaction
+        picker.addEventListener('click', function(ev){
+            const btn = ev.target.closest('.msg-reaction-btn');
+            console.log('picker click', { btn, activeTarget });
+            if(!btn || !activeTarget) return;
+            const emoji = btn.textContent;
+            const msgId = activeTarget.getAttribute('data-msg-id');
+            console.log('reaction selected', { emoji, msgId });
+            // optimistic update: apply immediately to the UI so user sees feedback
+            try{
+                // prefer updating the bubble element directly if available
+                applyLocalReactionUpdate(activeTarget, emoji);
+            }catch(e){ /* noop */ }
+            if(!msgId){
+                console.warn('No message id for reaction — optimistic UI applied but server cannot be notified');
+                scheduleHide();
+                return;
+            }
+            try{
+                if(socket){
+                    socket.emit('react_message', { message_id: msgId, reaction: emoji });
+                    console.log('emitted react_message', { message_id: msgId, reaction: emoji });
+                } else {
+                    console.warn('No socket available to emit react_message');
+                }
+            }catch(e){ console.warn('react emit failed', e); }
+            // hide with a short delay so user sees selection
+            scheduleHide();
+        });
+
+        // NOTE: socket 'message_reacted' handler is registered in the main socket block below so
+        // reaction UI updates are always wired when the socket is available.
+    })();
+
+    // Live search for people/groups in the left column
+    (function setupConversationSearch(){
+        const searchInput = document.getElementById('conversation-search');
+        if(!searchInput) return;
+
+        let timeout = null;
+        function debounce(fn, wait){
+            return function(...args){
+                clearTimeout(timeout);
+                timeout = setTimeout(()=> fn.apply(this, args), wait);
+            };
+        }
+
+        async function performSearch(q){
+            const peopleList = document.getElementById('people-list');
+            const groupsList = document.getElementById('groups-list');
+
+            if(!q || q.length < 2){
+                // Restore original list: for simplicity, reload the page fragment by clearing any filters
+                // Show all conversation items
+                document.querySelectorAll('#people-list .conversation-item').forEach(i=> i.style.display='flex');
+                document.querySelectorAll('#groups-list .conversation-item').forEach(i=> i.style.display='flex');
+                // If there are no people items currently (rendered list was empty), clear and show placeholder
+                return;
+            }
+
+            try{
+                const res = await fetch(`/api/search/users?q=${encodeURIComponent(q)}`);
+                if(!res.ok) throw new Error('search failed');
+                const data = await res.json();
+
+                // Update people list with results
+                if(Array.isArray(data.users)){
+                    if(data.users.length === 0){
+                        peopleList.innerHTML = '<div style="padding:12px; color:#6b7280;">No users found</div>';
                     } else {
-                        messages.forEach(message => {
-                            addMessageToChat(
-                                message.content, 
-                                message.sender_id, 
-                                message.timestamp, 
-                                message.sender_id == userId
-                            );
+                        peopleList.innerHTML = data.users.map(u=> {
+                            const avatarLetter = (u.username && u.username.length) ? u.username[0].toUpperCase() : 'U';
+                            // compute avatar URL similar to server-side logic
+                            let avatarUrl = null;
+                            if(u.profile_picture){
+                                if(typeof u.profile_picture === 'string'){
+                                    if(u.profile_picture.startsWith('http') || u.profile_picture.startsWith('/')){
+                                        avatarUrl = u.profile_picture;
+                                    } else if(u.profile_picture.startsWith('color:')){
+                                        avatarUrl = null;
+                                    } else {
+                                        avatarUrl = '/static/uploads/avatars/' + u.profile_picture;
+                                    }
+                                }
+                            }
+                            const userClass = `user-${u.id % 4}`;
+                            const avatarHtml = avatarUrl ? `<div class="avatar" style="width:44px; height:44px; border-radius:50%; background-image:url('${avatarUrl}'); background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-b);"></div>` : `<div style="width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg, rgba(108,92,231,0.08), rgba(255,122,89,0.06)); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-b);">${avatarLetter}</div>`;
+                            return `<div class="conversation-item ${userClass}" data-type="user" data-id="${u.id}" style="display:flex; gap:10px; padding:10px; align-items:center; cursor:pointer; border-radius:8px;">`+
+                                        avatarHtml+
+                                        `<div style="flex:1;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><strong>${u.username}</strong><small style="color:#9ca3af;">${u.is_online? 'online':''}</small></div><div style="color:#6b7280; font-size:0.95rem;"></div></div>`+
+                                    `</div>`;
+                        }).join('');
+
+                        // Attach click handlers to new items
+                        document.querySelectorAll('#people-list .conversation-item').forEach(item => {
+                            item.addEventListener('click', function(){
+                                document.querySelectorAll('.conversation-item').forEach(i=> i.classList.remove('active'));
+                                this.classList.add('active');
+                                const type = this.dataset.type;
+                                const id = this.dataset.id;
+                                active = { type, id };
+                                document.getElementById('chat-header').textContent = this.querySelector('strong').textContent;
+                                document.getElementById('no-chat').style.display = 'none';
+                                document.getElementById('chat-messages').innerHTML = '';
+                                if(socket){ socket.emit('load_conversation', { user_id: id }); }
+                            });
                         });
                     }
-                    
-                    // Show message input
-                    document.getElementById('message-input-container').style.display = 'flex';
-                    
-                    // Reset unread count for this conversation
-                    document.getElementById(`unread-${receiverId}`).style.display = 'none';
-                })
-                .catch(error => {
-                    console.error('Error loading messages:', error);
-                    document.getElementById('chat-messages').innerHTML = '<div class="no-conversation">Error loading messages</div>';
+                }
+
+                // Filter groups client-side by name/description
+                const qLower = q.toLowerCase();
+                document.querySelectorAll('#groups-list .conversation-item').forEach(gEl => {
+                    const text = (gEl.textContent || '').toLowerCase();
+                    if(text.indexOf(qLower) !== -1) gEl.style.display = 'flex'; else gEl.style.display = 'none';
                 });
-        }
-        
-        // Handle typing events
-        function handleTyping() {
-            if (!isTyping) {
-                isTyping = true;
-                socket.emit('typing', {
-                    sender_id: userId,
-                    sender_name: 'You',
-                    receiver_id: currentReceiverId
-                });
+
+            } catch (err){
+                console.warn('Search error', err);
             }
-            
-            clearTimeout(typingTimer);
-            typingTimer = setTimeout(() => {
-                isTyping = false;
-                socket.emit('stop_typing', {
-                    sender_id: userId,
-                    sender_name: 'You',
-                    receiver_id: currentReceiverId
-                });
-            }, 1000);
         }
-        
-        // Event listeners
-        document.getElementById('send-btn').addEventListener('click', sendMessage);
-        
-        document.getElementById('message-input').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
+
+        const handler = debounce(function(e){ performSearch(e.target.value.trim()); }, 250);
+        searchInput.addEventListener('input', handler);
+    })();
+
+    // Conversation click handling (use event delegation for dynamic items)
+    function openConversationFromElement(el){
+        console.log('openConversationFromElement called, el=', el);
+        if(!el) { console.warn('openConversationFromElement: no element'); return; }
+        // remove active class from all
+        document.querySelectorAll('.conversation-item').forEach(i=> i.classList.remove('active'));
+        el.classList.add('active');
+        const type = el.dataset.type;
+        const id = el.dataset.id;
+        // If this conversation is already active, skip re-loading to avoid duplicate loads
+        if(typeof active !== 'undefined' && active && String(active.id) === String(id) && active.type === type){
+            console.log('openConversationFromElement: conversation already active, skipping reload');
+            return;
+        }
+        active = { type, id };
+        const headerText = (type==='group') ? (el.querySelector('strong') ? el.querySelector('strong').textContent + ' (group)' : 'Group') : (el.querySelector('strong') ? el.querySelector('strong').textContent : '');
+    const header = document.getElementById('chat-header'); if(header) header.textContent = headerText;
+        const noChat = document.getElementById('no-chat'); if(noChat) noChat.style.display = 'none';
+    const messagesContainer = document.getElementById('chat-messages'); if(messagesContainer) { messagesContainer.innerHTML = ''; messagesContainer.innerHTML = '<div id="messages-loading" style="padding:12px; color:#6b7280;">Loading conversation...</div>'; }
+
+        // Focus the message input so users can start typing immediately
+        try{ const inp = document.getElementById('message-input'); if(inp && typeof inp.focus === 'function'){ inp.focus(); } }catch(e){ }
+        console.log('socket available?', !!socket);
+        // clear any previous convo load timeout
+        if(_convoLoadTimeout){ clearTimeout(_convoLoadTimeout); _convoLoadTimeout = null; }
+        if(socket){
+            if(type === 'user'){
+                console.log('Loading conversation with user', id);
+                socket.emit('load_conversation', { user_id: id });
+                // If the server does not respond with 'conversation_loaded' within 2.5s, fall back to REST
+                _convoLoadTimeout = setTimeout(()=>{
+                    console.warn('conversation_loaded not received in time — falling back to REST');
+                    // REST fallback
+                    fetch(`/api/messages/${id}`).then(r=>{
+                        if(!r.ok) throw new Error('Failed to load messages');
+                        return r.json();
+                    }).then(data => {
+                        const container = document.getElementById('chat-messages');
+                        if(container){ container.innerHTML = ''; }
+                        data.forEach(m => {
+                            let display = m.content || '';
+                            if(m.type === 'image' && m.media_url){
+                                display = (display ? display + '<br/>' : '') + `<img src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block;"/>`;
+                            } else if(m.type === 'video' && m.media_url){
+                                display = (display ? display + '<br/>' : '') + `<video controls src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block;"></video>`;
+                            }
+                            addMessageBubble(display, '', (m.sender_id==me), m.timestamp, m.is_read, m.id, m.reactions || []);
+                        });
+                        try{ fetch(`/api/messages/mark_read/${id}`, { method: 'POST', credentials: 'same-origin', headers: {'X-CSRFToken': getCSRF()} }); }catch(e){}
+                    }).catch(err=>{ console.warn('REST fallback load failed', err); });
+                }, 2500);
+            } else if(type === 'group'){
+                console.log('Joining group', id);
+                socket.emit('join_group', { group_id: id });
+                socket.emit('load_conversation', { group_id: id });
+                _convoLoadTimeout = setTimeout(()=>{
+                    const container = document.getElementById('chat-messages');
+                    if(container) container.innerHTML = '<div style="padding:12px; color:#6b7280;">Group chat requires realtime connection. Please ensure Socket.IO is available.</div>';
+                }, 2500);
+            }
+        } else {
+            // Fallback when Socket.IO client isn't available: load direct messages via REST
+            if(type === 'user'){
+                console.log('Socket not available — using REST fallback to load messages for', id);
+                fetch(`/api/messages/${id}`).then(r=>{
+                    if(!r.ok) throw new Error('Failed to load messages');
+                    return r.json();
+                }).then(data => {
+                    const container = document.getElementById('chat-messages');
+                    if(container){ container.innerHTML = ''; }
+                        data.forEach(m => {
+                            let display = m.content || '';
+                            if(m.type === 'image' && m.media_url){
+                                display = (display ? display + '<br/>' : '') + `<img src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block;"/>`;
+                            } else if(m.type === 'video' && m.media_url){
+                                display = (display ? display + '<br/>' : '') + `<video controls src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block;"></video>`;
+                            }
+                            addMessageBubble(display, '', (m.sender_id==me), m.timestamp, m.is_read, m.id, m.reactions || []);
+                        });
+                    // mark read via REST: call server endpoint or rely on next open
+                    try{ fetch(`/api/messages/mark_read/${id}`, { method: 'POST', credentials: 'same-origin', headers: {'X-CSRFToken': getCSRF()} }); }catch(e){}
+                }).catch(err=>{
+                    console.warn('REST load failed', err);
+                });
             } else {
-                handleTyping();
+                // Groups require realtime — show placeholder
+                const container = document.getElementById('chat-messages');
+                if(container) container.innerHTML = '<div style="padding:12px; color:#6b7280;">Group chat requires realtime connection. Please ensure Socket.IO is available.</div>';
+            }
+        }
+    }
+
+    // Delegate clicks from people and groups lists
+    const peopleListEl = document.getElementById('people-list');
+    const groupsListEl = document.getElementById('groups-list');
+    if(peopleListEl){
+        peopleListEl.addEventListener('click', function(e){
+            const el = e.target.closest && e.target.closest('.conversation-item');
+            if(el) openConversationFromElement(el);
+        });
+    }
+    if(groupsListEl){
+        groupsListEl.addEventListener('click', function(e){
+            const el = e.target.closest && e.target.closest('.conversation-item');
+            if(el) openConversationFromElement(el);
+        });
+    }
+
+    // Socket handlers
+    if(socket){
+        socket.on('connect_error', (err) => { console.warn('Socket connect_error', err); });
+        socket.on('error', (err) => { console.warn('Socket error event', err); });
+        socket.on('connect', ()=>{
+            console.log('Socket connected, id=', socket.id);
+            socket.emit('join', {});
+        });
+        socket.on('disconnect', (reason) => { console.warn('Socket disconnected', reason); });
+
+        // debug overlay removed
+
+        socket.on('receive_message', function(data){
+            if(active.type === 'user' && (String(active.id) === String(data.sender_id) || String(active.id) === String(data.receiver_id))){
+                const isOwn = data.is_own || (data.sender_id==me);
+                // Prepare display content (support media)
+                let displayContent = data.content || '';
+                if(data.type === 'image' && data.media_url){
+                    displayContent = (displayContent ? displayContent + '<br/>' : '') + `<img src="${data.media_url}" style="max-width:320px; border-radius:8px; display:block;"/>`;
+                } else if(data.type === 'video' && data.media_url){
+                    displayContent = (displayContent ? displayContent + '<br/>' : '') + `<video controls src="${data.media_url}" style="max-width:320px; border-radius:8px; display:block;"></video>`;
+                }
+                // Include server-provided message id when available
+                addMessageBubble(displayContent, data.sender_name || '', isOwn, data.timestamp, false, data.id || null, data.reactions || []);
+
+                // If this is an incoming message and the conversation is open, mark it as read immediately
+                if(!isOwn && String(active.id) === String(data.sender_id)){
+                    try{ console.log('client sending message_read for sender_id=', data.sender_id); socket.emit('message_read', { sender_id: data.sender_id }); }catch(e){ console.warn(e); }
+                }
             }
         });
-        
-        // Conversation click handlers
-        document.querySelectorAll('.conversation').forEach(conv => {
-            conv.addEventListener('click', function() {
-                // Remove active class from all conversations
-                document.querySelectorAll('.conversation').forEach(c => {
-                    c.classList.remove('active');
-                });
-                
-                // Add active class to clicked conversation
-                this.classList.add('active');
-                
-                // Update current receiver
-                currentReceiverId = this.dataset.userId;
-                currentReceiverName = this.dataset.userName;
-                
-                // Update chat header
-                document.getElementById('chat-username').textContent = this.querySelector('h4').textContent;
-                
-                // Load conversation history
-                loadConversationHistory(currentReceiverId);
-            });
+
+        // Backwards/forwards compatibility: some pages emit/listen for 'new_message'
+        socket.on('new_message', function(data){
+            // reuse receive_message handler logic by delegating
+            try{ socket.listeners && socket.listeners('receive_message') && socket.listeners('receive_message').forEach(fn => fn(data)); }catch(e){
+                // fallback: call same inline logic if delegation fails
+                if(active.type === 'user' && (String(active.id) === String(data.sender_id) || String(active.id) === String(data.receiver_id))){
+                    const isOwn = data.is_own || (data.sender_id==me);
+                    let displayContent = data.content || '';
+                    if(data.type === 'image' && data.media_url){
+                        displayContent = (displayContent ? displayContent + '<br/>' : '') + `<img src="${data.media_url}" style="max-width:320px; border-radius:8px; display:block;"/>`;
+                    } else if(data.type === 'video' && data.media_url){
+                        displayContent = (displayContent ? displayContent + '<br/>' : '') + `<video controls src="${data.media_url}" style="max-width:320px; border-radius:8px; display:block;"/>`;
+                    }
+                    addMessageBubble(displayContent, data.sender_name || '', isOwn, data.timestamp, false, data.id || null, data.reactions || []);
+                    if(!isOwn && String(active.id) === String(data.sender_id)){
+                        try{ socket.emit('message_read', { sender_id: data.sender_id }); }catch(e){ console.warn(e); }
+                    }
+                }
+            }
         });
-        
-        // Initialize with first conversation if available
-        const firstConversation = document.querySelector('.conversation');
-        if (firstConversation) {
-            firstConversation.click();
+
+        socket.on('conversation_loaded', function(payload){
+            console.log('conversation_loaded payload', payload);
+            if(_convoLoadTimeout){ clearTimeout(_convoLoadTimeout); _convoLoadTimeout = null; }
+            if(!payload || !payload.messages) {
+                console.warn('conversation_loaded: no payload.messages present', payload);
+                return;
+            }
+            // Clear existing messages and render history
+            document.getElementById('chat-messages').innerHTML = '';
+            payload.messages.forEach(m=>{
+                let display = m.content || '';
+                if(m.type === 'image' && m.media_url){
+                    display = (display ? display + '<br/>' : '') + `<img src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block;"/>`;
+                } else if(m.type === 'video' && m.media_url){
+                    display = (display ? display + '<br/>' : '') + `<video controls src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block;"></video>`;
+                }
+                addMessageBubble(display, '', (m.sender_id==me), m.timestamp, m.is_read, m.id, m.reactions || []);
+            });
+
+            // Ensure the view scrolls to the bottom and focus the input for quick replies
+            try{
+                const container = document.getElementById('chat-messages');
+                if(container){ container.scrollTop = container.scrollHeight; }
+                const inp = document.getElementById('message-input'); if(inp && typeof inp.focus === 'function'){ inp.focus(); }
+            }catch(e){ console.warn('post-render focus/scroll failed', e); }
+
+            // If this is a direct conversation and there are unread incoming messages, notify server to mark them as read
+            if(active.type === 'user' && payload.user_id){
+                const hasUnread = payload.messages.some(m => (m.sender_id === payload.user_id) && (m.receiver_id == me) && !m.is_read);
+                if(hasUnread){
+                    try{ console.log('client sending message_read for sender_id=', payload.user_id); socket.emit('message_read', { sender_id: payload.user_id }); }catch(e){ console.warn(e); }
+                }
+            }
+        });
+
+        // Update UI when someone reads messages you sent
+        socket.on('message_read', function(data){
+            console.log('message_read received', data);
+            // data: { sender_id: <original sender>, receiver_id: <user who read the messages>, message_ids: [..] }
+            if(active.type === 'user' && String(active.id) === String(data.receiver_id)){
+                // If specific message IDs are provided, mark those as read
+                if(Array.isArray(data.message_ids) && data.message_ids.length){
+                    data.message_ids.forEach(mid => {
+                        const bubble = document.querySelector(`#chat-messages .msg-bubble[data-msg-id='${mid}']`);
+                        if(bubble){
+                            const tick = bubble.querySelector('.read-tick');
+                            if(tick){ tick.textContent = '✓✓'; tick.style.color = '#d1f7c4'; tick.classList.add('read'); }
+                        }
+                    });
+                } else {
+                    // Fallback: mark all own bubbles as read
+                    document.querySelectorAll('#chat-messages .msg-bubble.msg-own').forEach(b => {
+                        const tick = b.querySelector('.read-tick');
+                        if(tick){ tick.textContent = '✓✓'; tick.style.color = '#d1f7c4'; tick.classList.add('read'); }
+                    });
+                }
+            }
+        });
+
+        // Update reaction badges when server broadcasts a reaction summary for a message
+        socket.on('message_reacted', function(payload){
+            try{
+                if(!payload || !payload.message_id) return;
+                const mId = String(payload.message_id);
+                // update UI via helper
+                updateReactionBadgesFor(mId, payload.reactions || []);
+                if(window.__msgDebug) window.__msgDebug('message_reacted: ' + JSON.stringify(payload));
+            }catch(e){ console.warn('message_reacted handler failed', e); }
+        });
+
+        // server ack targeted to the reactor (if server implements react_ack)
+        socket.on('react_ack', function(payload){
+            try{
+                if(window.__msgDebug) window.__msgDebug('react_ack: ' + JSON.stringify(payload));
+                // server ack may include updated reaction summary — reconcile
+                if(payload && payload.message_id && payload.reactions){
+                    updateReactionBadgesFor(String(payload.message_id), payload.reactions);
+                }
+            }catch(e){ console.warn('react_ack handler failed', e); }
+        });
+
+        socket.on('group_message', function(data){
+            if(active.type==='group' && String(active.id) === String(data.group_id)){
+                addMessageBubble(data.content, data.sender_name, (data.sender_id==me), data.timestamp);
+            }
+        });
+    }
+
+    // Small utility: allow per-tab sign-in (creates a token for this tab). Useful for testing multiple users in same browser.
+    (function addTabSignInButton(){
+        const btn = document.createElement('button');
+        btn.id = 'tab-signin-btn';
+        btn.type = 'button';
+        btn.textContent = 'Tab Sign-in';
+        btn.title = 'Sign in for this tab (creates a per-tab token)';
+        Object.assign(btn.style, { position: 'fixed', right: '12px', bottom: '12px', zIndex: 2000, padding: '8px 10px', borderRadius: '8px', background: 'var(--accent-a)', color: '#fff', border: 'none', cursor: 'pointer' });
+        document.body.appendChild(btn);
+
+        async function promptSignIn(){
+            const username = prompt('Tab username (for token-based sign-in)');
+            if(!username) return;
+            const password = prompt('Password');
+            if(!password) return;
+            try{
+                const res = await fetch('/api/auth/token_login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+                const data = await res.json();
+                if(!res.ok){ alert('Sign-in failed: ' + (data.error || res.status)); return; }
+                if(data.token){
+                    localStorage.setItem('tab_token', data.token);
+                    alert('Tab signed in as ' + (data.user && data.user.username ? data.user.username : username) + '. The page will reload to apply the token.');
+                    location.reload();
+                }
+            }catch(err){ console.warn('Tab sign-in error', err); alert('Sign-in failed'); }
         }
-    </script>
-</body>
-</html>
+
+        btn.addEventListener('click', promptSignIn);
+    })();
+
+    // Sending messages
+    document.getElementById('send-btn').addEventListener('click', function(){
+        const txt = document.getElementById('message-input');
+        const content = txt.value.trim();
+        if(!content || !active.type) return;
+        if(socket){
+            if(active.type==='user'){
+                socket.emit('send_message', { content, receiver_id: active.id });
+            } else if(active.type==='group'){
+                socket.emit('send_group_message', { content, group_id: active.id });
+                addMessageBubble(content, 'You', true, new Date().toISOString());
+            }
+        } else {
+            // REST fallback for sending direct messages when Socket.IO isn't available
+            if(active.type === 'user'){
+                fetch(`/api/messages/send/${active.id}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({ content })
+                }).then(r=>{
+                    if(!r.ok) throw new Error('send failed');
+                    return r.json();
+                }).then(payload => {
+                    // payload.message expected
+                    if(payload && payload.message){
+                        const m = payload.message;
+                        addMessageBubble(m.content, '', true, m.timestamp, false, m.id || null);
+                    } else {
+                        // fallback to append local bubble
+                        addMessageBubble(content, 'You', true, new Date().toISOString());
+                    }
+                }).catch(err=>{
+                    console.warn('REST send failed', err);
+                });
+            } else {
+                // groups require realtime
+                alert('Group chat requires a realtime connection to send messages.');
+            }
+        }
+        txt.value = '';
+    });
+
+    // Emoji picker: basic client-side palette
+    (function setupEmojiPicker(){
+        const emojiBtn = document.getElementById('emoji-btn');
+        const picker = document.getElementById('emoji-picker');
+        const pickerGrid = picker && picker.querySelector('div');
+        const textarea = document.getElementById('message-input');
+        if(!emojiBtn || !picker || !pickerGrid || !textarea) return;
+
+        // A small curated emoji set (expandable)
+        const emojis = ['😀','😃','😄','😁','😆','😊','🙂','😍','😘','😂','😭','😅','🤗','😎','🤩','😡','😴','👍','👎','🙏','👏','🔥','🎉','💯','❤️','🤝','🤔','😇','🙌','🧡'];
+
+        // Populate grid
+        pickerGrid.innerHTML = emojis.map(e => `<button class="emoji-item" type="button" style="border:none; background:transparent; font-size:20px; padding:6px; cursor:pointer;">${e}</button>`).join('');
+
+        // Toggle picker
+        emojiBtn.addEventListener('click', function(e){
+            e.stopPropagation();
+            picker.style.display = (picker.style.display === 'none' || picker.style.display === '') ? 'block' : 'none';
+        });
+
+        // Click on emoji inserts at caret
+        pickerGrid.addEventListener('click', function(e){
+            const btn = e.target.closest('.emoji-item');
+            if(!btn) return;
+            const emoji = btn.textContent;
+            insertAtCaret(textarea, emoji);
+            textarea.focus();
+        });
+
+        // Close when clicking outside
+        document.addEventListener('click', function(e){
+            if(!picker.contains(e.target) && e.target !== emojiBtn){
+                picker.style.display = 'none';
+            }
+        });
+
+        // helper to insert at caret position
+        function insertAtCaret(el, text) {
+            if (!el) return;
+            // for modern browsers
+            const start = el.selectionStart || 0;
+            const end = el.selectionEnd || 0;
+            const before = el.value.substring(0, start);
+            const after  = el.value.substring(end, el.value.length);
+            el.value = before + text + after;
+            const newPos = start + text.length;
+            el.selectionStart = el.selectionEnd = newPos;
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    })();
+
+    document.getElementById('message-input').addEventListener('keydown', function(e){
+        if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); document.getElementById('send-btn').click(); }
+    });
+
+    // Attach button behavior & media upload flow
+    (function setupMediaAttach(){
+        const attachBtn = document.getElementById('attach-btn');
+        const mediaInput = document.getElementById('media-input');
+        const textarea = document.getElementById('message-input');
+        if(!attachBtn || !mediaInput) return;
+
+        attachBtn.addEventListener('click', function(){ mediaInput.click(); });
+
+        mediaInput.addEventListener('change', async function(ev){
+            const file = mediaInput.files && mediaInput.files[0];
+            if(!file) return;
+            // quick client-side size check (helpful UX)
+            const MAX = {{ (50 * 1024 * 1024) }}; // 50MB
+            if(file.size > MAX){ alert('File too large (max 50MB)'); mediaInput.value = ''; return; }
+
+            // Upload to server
+            const fd = new FormData();
+            fd.append('media', file);
+            try{
+                const res = await fetch('/api/messages/upload_media', { method: 'POST', body: fd });
+                const data = await res.json();
+                if(!res.ok || !data.success){ alert('Upload failed: ' + (data.error || res.status)); mediaInput.value = ''; return; }
+
+                // Build a message payload: include optional caption from textarea
+                const caption = textarea.value.trim() || '';
+                // If socket available, send via realtime; otherwise POST to send endpoint
+                if(socket){
+                    socket.emit('private_message', { recipient_id: active.id, message: caption, type: data.type, media_url: data.media_url });
+                    // optimistically append bubble
+                    const display = (data.type === 'image') ? `<img src="${data.media_url}" style="max-width:320px; border-radius:8px; display:block; margin-bottom:8px;"/>` : `<video controls src="${data.media_url}" style="max-width:320px; border-radius:8px; display:block; margin-bottom:8px;"></video>`;
+                    addMessageBubble((caption? caption + '<br/>' : '') + display, 'You', true, new Date().toISOString());
+                } else {
+                    // REST fallback: send to send_message endpoint as form-data (server handles media_url field)
+                    const form = new FormData();
+                    form.append('content', caption);
+                    form.append('media_url', data.media_url);
+                    const r = await fetch(`/api/messages/send/${active.id}`, { method: 'POST', body: form });
+                    if(r.ok){ const payload = await r.json(); if(payload && payload.message){ const m = payload.message; const display = (m.type === 'image') ? `<img src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block; margin-bottom:8px;"/>` : (m.type === 'video'? `<video controls src="${m.media_url}" style="max-width:320px; border-radius:8px; display:block; margin-bottom:8px;"></video>` : ''); addMessageBubble((m.content? m.content + '<br/>':'') + display, 'You', true, m.timestamp, false, m.id); }
+                    }
+                }
+            }catch(err){ console.warn('media upload failed', err); alert('Upload failed'); }
+            mediaInput.value = '';
+        });
+    })();
+});
+</script>
+{% endblock %}

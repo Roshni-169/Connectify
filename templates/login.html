@@ -385,6 +385,11 @@
                     <a href="{{ url_for('main.forgot_password') }}">Forgot Password?</a>
                     <a href="{{ url_for('main.signup') }}">New User? Sign Up</a>
                 </div>
+                {% if config.DEBUG or config.get('ENV') == 'development' or config.get('FLASK_ENV') == 'development' %}
+                <div style="margin-top:12px; text-align:center;">
+                    <a href="{{ url_for('main.dev_login') }}" class="btn btn-outline" style="display:inline-block;padding:8px 12px;">Dev Login (one-click)</a>
+                </div>
+                {% endif %}
                 
                 <div class="admin-info">
                     <h4><i class="fas fa-crown"></i> Admin Login</h4>

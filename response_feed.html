@@ -1,0 +1,397 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connectify - Log In</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 5px 10px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--gray-900);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .auth-container {
+            display: flex;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .auth-left {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+        }
+
+        .auth-left-content {
+            max-width: 400px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .auth-left h2 {
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+        }
+
+        .auth-left p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .auth-features {
+            list-style: none;
+        }
+
+        .auth-features li {
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .auth-features i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .auth-right {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background: var(--gray-100);
+        }
+
+        .auth-form {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 2rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+        }
+
+        .auth-form h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-check-input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .form-check-label {
+            font-size: 0.9rem;
+            color: var(--gray-700);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 14px 20px;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            width: 100%;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .auth-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .auth-link a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .auth-link a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .success {
+            background-color: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+        }
+
+        .error {
+            background-color: rgba(249, 65, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(249, 65, 68, 0.3);
+        }
+
+        .info {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(67, 97, 238, 0.3);
+        }
+
+        .admin-info {
+            background-color: rgba(249, 199, 79, 0.1);
+            color: var(--warning);
+            border: 1px solid rgba(249, 199, 79, 0.3);
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            text-align: left;
+            padding: 15px;
+            border-radius: var(--radius);
+        }
+
+        .admin-info h4 {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .admin-info ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .admin-info li {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+                max-width: 100%;
+                border-radius: 0;
+            }
+            
+            .auth-left {
+                display: none;
+            }
+            
+            .auth-link {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            body {
+                padding: 0;
+            }
+            
+            .auth-right {
+                padding: 1rem;
+            }
+            
+            .auth-form {
+                box-shadow: none;
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-left">
+            <div class="auth-left-content">
+                <h2>Welcome Back</h2>
+                <p>We're so excited to see you again! Continue your journey of connecting with amazing people.</p>
+                <ul class="auth-features">
+                    <li><i class="fas fa-clock"></i> Check your time capsule posts</li>
+                    <li><i class="fas fa-smile"></i> See what's new with your mood filters</li>
+                    <li><i class="fas fa-users"></i> Connect with your groups</li>
+                    <li><i class="fas fa-hourglass-end"></i> View stories before they disappear</li>
+                    <li><i class="fas fa-envelope"></i> Check your scheduled messages</li>
+                    <li><i class="fas fa-heart"></i> We care about your well-being</li>
+                </ul>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-form">
+                <h2>Log In</h2>
+                <div id="message">
+                    
+                        
+                            
+                                <div class="error">
+                                    
+                                        <i class="fas fa-exclamation-circle"></i>
+                                    
+                                    Please log in to access this page
+                                </div>
+                            
+                        
+                    
+                </div>
+<form id="login-form" method="POST" action="/login">
+   <input type="hidden" name="csrf_token" value="IjgxMGZmYjFiM2ZkN2MzZDhiMWY1Zjk2MDRhZTgwYzEzNTQwM2RiNmEi.aRVffg.CcDMZ8uzxtFDRgcmmpNXsBC07zE">
+    <div class="form-group">
+        <label for="login-username">Username</label>
+        <input type="text" id="login-username" name="username" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" class="form-control" required>
+    </div>
+    <div class="form-group">
+        <div class="form-check">
+            <input type="checkbox" id="remember" name="remember" class="form-check-input">
+            <label for="remember" class="form-check-label">Remember me</label>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Log In</button>
+</form>
+
+                
+                <div class="auth-link">
+                    <a href="/forgot_password">Forgot Password?</a>
+                    <a href="/signup">New User? Sign Up</a>
+                </div>
+                
+                <div class="admin-info">
+                    <h4><i class="fas fa-crown"></i> Admin Login</h4>
+                    <p>To access the admin dashboard, use these credentials:</p>
+                    <ul>
+                        <li>Username: <strong>admin</strong></li>
+                        <li>Password: <strong>password123</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

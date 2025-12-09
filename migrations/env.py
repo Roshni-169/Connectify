@@ -5,6 +5,26 @@ from flask import current_app
 
 from alembic import context
 
+# If alembic is invoked outside of a Flask app context (common when running
+# `alembic` from the CLI), create the Flask app here and push an application
+# context so that `current_app` and the Flask-SQLAlchemy `migrate` extension
+# are available. This mirrors the app factory used by the project.
+try:
+    # Try to access current_app to see if a context already exists
+    _ = current_app.name
+except RuntimeError:
+    # No app context — create one using the project's factory
+    try:
+        # Importing create_app should be safe; it only constructs the app and
+        # initializes extensions (it does not run the development server).
+        from app import create_app
+
+        _app = create_app()
+        _app.app_context().push()
+    except Exception as e:
+        # If importing the app factory fails, re-raise with extra context
+        raise RuntimeError(f"Failed to create Flask app for Alembic environment: {e}")
+
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

@@ -7,26 +7,27 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary: #4361ee;
-            --primary-dark: #3a0ca3;
-            --accent: #f72585;
-            --success: #4cc9f0;
+            /* mapped to centralized site palette */
+            --primary: var(--primary-1);
+            --primary-dark: var(--primary-2);
+            --accent: var(--accent-pink);
+            --success: var(--success-green);
             --warning: #f9c74f;
             --danger: #f94144;
-            --light: #f8f9fa;
-            --dark: #212529;
-            --gray-100: #f8f9fa;
-            --gray-200: #e9ecef;
-            --gray-300: #dee2e6;
-            --gray-400: #ced4da;
-            --gray-500: #adb5bd;
-            --gray-600: #6c757d;
-            --gray-700: #495057;
-            --gray-800: #343a40;
-            --gray-900: #212529;
-            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 5px 10px rgba(0, 0, 0, 0.05);
+            --light: var(--light);
+            --dark: var(--dark);
+            --gray-100: var(--gray-100);
+            --gray-200: var(--gray-200);
+            --gray-300: var(--gray-300);
+            --gray-400: var(--gray-400);
+            --gray-500: var(--gray-500);
+            --gray-600: var(--gray-600);
+            --gray-700: var(--gray-700);
+            --gray-800: var(--gray-800);
+            --gray-900: var(--gray-900);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
             --radius: 8px;
             --transition: all 0.3s ease;
         }
@@ -194,7 +195,7 @@
         .chat-header {
             padding: 1rem 1.5rem;
             border-bottom: 1px solid var(--gray-200);
-            background-color: var(--primary);
+            background: var(--primary-gradient);
             color: white;
         }
 
@@ -222,7 +223,7 @@
 
         .message.sent {
             align-self: flex-end;
-            background-color: var(--primary);
+            background-color: var(--primary-1);
             color: white;
             border-bottom-right-radius: 0;
         }
@@ -255,12 +256,12 @@
         }
 
         .chat-input input:focus {
-            border-color: var(--primary);
+            border-color: var(--primary-1);
         }
 
         .chat-input button {
             padding: 0.75rem 1rem;
-            background-color: var(--primary);
+            background: var(--primary-1);
             color: white;
             border: none;
             border-radius: var(--radius);
@@ -288,7 +289,7 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background-color: var(--primary);
+            background-color: var(--primary-1);
             color: white;
             display: flex;
             align-items: center;
@@ -827,7 +828,7 @@ function displayGroups(groups) {
 // Join a group
 async function joinGroup(groupId) {
     try {
-        const response = await fetch(`/join_group/${groupId}`, {
+        const response = await fetch(`/api/join_group/${groupId}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -863,7 +864,7 @@ async function joinGroup(groupId) {
 async function leaveGroup(groupId) {
     if (confirm('Are you sure you want to leave this group?')) {
         try {
-            const response = await fetch(`/leave_group/${groupId}`, {
+            const response = await fetch(`/api/leave_group/${groupId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1164,7 +1165,7 @@ document.getElementById('confirm-create-btn').addEventListener('click', async fu
     }
     
     try {
-        const response = await fetch('/create_group', {
+        const response = await fetch('/api/create_group', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

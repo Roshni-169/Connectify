@@ -1,0 +1,46 @@
+/* Global theme variables and gradient utilities
+   This file centralizes color tokens and gradient helpers so every page
+   can consume a consistent visual language. Imported by `site.css`. */
+
+:root {
+  /* Core brand colors */
+  --site-primary: #E2CBFA; /* Lavender */
+  --site-secondary: #7A3FF2; /* Royal Purple */
+  --site-accent: #FF8CEB; /* Accent Pink */
+
+  /* Background gradients */
+  --site-bg-color: linear-gradient(135deg, #F7E9FF 0%, #E2CBFA 100%);
+  --primary-gradient: linear-gradient(90deg, var(--site-primary), var(--site-secondary));
+  --accent-gradient: linear-gradient(135deg, var(--site-primary), var(--site-secondary));
+
+  /* Utility colors */
+  --card-bg: #ffffff;
+  --text-dark: #111827;
+
+  /* Shadows & radius */
+  --shadow-sm: 0 6px 18px rgba(17,24,39,0.06);
+  --shadow-md: 0 14px 38px rgba(17,24,39,0.08);
+  --radius: 12px;
+
+  /* Small helpers */
+  --focus-glow: 0 8px 30px rgba(122,63,242,0.12), 0 0 12px rgba(226,203,250,0.08);
+}
+
+/* Reusable utility class to apply the site primary→secondary gradient */
+.theme-gradient {
+  background-image: var(--primary-gradient) !important;
+  color: #fff !important;
+}
+
+/* Simple mixin-like helper for gradient borders (double-background technique) */
+.gradient-border {
+  border: 2px solid transparent;
+  background-image: linear-gradient(var(--card-bg), var(--card-bg)), var(--primary-gradient);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* Lightweight helper to force icons to use the secondary color */
+.icon-theme-secondary { color: var(--site-secondary) !important; }
+
+/* End of theme.css */

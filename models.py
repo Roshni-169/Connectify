@@ -34,6 +34,7 @@ class User(db.Model):
     bio = db.Column(db.Text, nullable=True)
     location = db.Column(db.String(100), nullable=True)
     profile_picture = db.Column(db.String(200), nullable=True)
+    
     is_online = db.Column(db.Boolean, default=False)
     last_seen = db.Column(db.DateTime, default=datetime.utcnow)
     last_login = db.Column(db.DateTime, default=datetime.utcnow)
@@ -112,12 +113,16 @@ class User(db.Model):
         ).filter(Friendship.status == 'accepted').count() > 0
 
     def get_avatar_url(self):
-        if self.profile_picture:
-            if self.profile_picture.startswith('#'):
-                return None
-            else:
-                return f"/static/uploads/avatars/{self.profile_picture}"
-        return None
+        if not self.profile_picture:
+            return None
+        # If stored as a color (e.g. "color:#4361ee") treat as no uploaded image
+        if isinstance(self.profile_picture, str) and self.profile_picture.startswith('color:'):
+            return None
+        # If it's already a full URL or path, return as-is
+        if isinstance(self.profile_picture, str) and (self.profile_picture.startswith('http') or self.profile_picture.startswith('/')):
+            return self.profile_picture
+        # Otherwise assume it's a filename in the avatars folder
+        return f"/static/uploads/avatars/{self.profile_picture}"
 
     def __repr__(self):
         return f'<User {self.username}>'
@@ -165,6 +170,7 @@ class Post(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     content = db.Column(db.Text, nullable=False)
     media_url = db.Column(db.String(200), nullable=True)
+    post_type = db.Column(db.String(20), default='post')
     mood = db.Column(db.String(50), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     publish_at = db.Column(db.DateTime, nullable=True)
@@ -186,6 +192,28 @@ class Post(db.Model):
 
     def __repr__(self):
         return f'<Post {self.id}>'
+
+# ------------------------------
+# Story model (24-hour ephemeral stories)
+# ------------------------------
+class Story(db.Model):
+    __tablename__ = 'stories'
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    media_filename = db.Column(db.String(300), nullable=False)
+    media_type = db.Column(db.String(20), default='image')  # 'image' or 'video'
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+
+    # Relationship back to User
+    user = db.relationship('User', backref=db.backref('stories', lazy='dynamic'))
+
+    def is_active(self):
+        return self.expires_at > datetime.utcnow()
+
+    def __repr__(self):
+        return f'<Story {self.id} by {self.user_id}>'
 
 # ------------------------------
 # Reaction model for posts
@@ -257,12 +285,20 @@ class Message(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     content = db.Column(db.Text, nullable=False)
     sender_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
-    receiver_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False, index=True)
+    # receiver_id is nullable to allow group messages which use group_id instead
+    receiver_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True, index=True)
+    # group_id links a message to a Group when it's a group message
+    group_id = db.Column(db.Integer, db.ForeignKey('groups.id'), nullable=True, index=True)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow, index=True)
     read_at = db.Column(db.DateTime, nullable=True)
     message_type = db.Column(db.String(20), default='text')
+    # Optional media URL for images/videos attached to the message
+    media_url = db.Column(db.String(300), nullable=True)
     
     reactions = db.relationship('MessageReaction', backref='message', lazy=True, cascade='all, delete-orphan')
+
+    # Relationship to Group (nullable)
+    group = db.relationship('Group', backref=db.backref('messages', lazy='dynamic'))
 
     def __repr__(self):
         return f'<Message {self.id}>'
@@ -377,3 +413,20 @@ class TimeCapsule(db.Model):
     
     def __repr__(self):
         return f'<TimeCapsule {self.id}>'
+
+
+# ------------------------------
+# Site settings (key/value)
+# ------------------------------
+class Setting(db.Model):
+    __tablename__ = 'settings'
+
+    id = db.Column(db.Integer, primary_key=True)
+    key = db.Column(db.String(100), unique=True, nullable=False, index=True)
+    value = db.Column(db.Text, nullable=True)
+    value_type = db.Column(db.String(20), default='string')
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def __repr__(self):
+        return f'<Setting {self.key}={self.value}>'

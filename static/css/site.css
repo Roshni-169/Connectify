@@ -1,0 +1,1212 @@
+/* Reaction chips and picker - centralized styles moved from inline JS */
+/* Messaging page theme and colorful adjustments */
+:root{
+    /* Primary accents — used by message bubbles and buttons */
+    --accent-a: #9b8ef6; /* soft lavender */
+    --accent-b: #8fd7df; /* soft aqua */
+    --accent-c: #ffb3b3; /* soft coral */
+
+    /* Chat-specific palettes */
+    --chat-own-gradient: linear-gradient(135deg,#e8e9ff 0%, #e6f7f9 100%);
+    --chat-other-bg: linear-gradient(135deg,#ffffff 0%, #fbfbfe 100%);
+    --conversation-active: linear-gradient(90deg,#fff7f3 0%, #fff1f6 100%);
+
+    /* Avatars */
+    --avatar-grad-1: linear-gradient(135deg,#fdebd9,#fff1d6);
+    --avatar-grad-2: linear-gradient(135deg,#e6fff2,#e6f7ff);
+
+    /* Page background */
+    --messages-bg: linear-gradient(180deg,#ffffff,#fcfdff);
+        /* Two-color full-page background (muted) */
+        --two-a: #eef2ff; /* very light lavender */
+        --two-b: #fff7f3; /* very light peach */
+        /* extra palette options */
+    --accent-d: #8ed6c2; /* muted teal */
+    --accent-e: #f7d7a3; /* soft amber */
+    --accent-f: #f3a6bf; /* soft pink */
+        --muted-ink: rgba(15,23,42,0.8);
+        /* message area tints */
+        --msg-shell-a: rgba(255,250,240,0.95);
+        --msg-shell-b: rgba(250,247,255,0.95);
+        --msg-recv-a: #fff8f2;
+        --msg-recv-b: #fff2f8;
+        --msg-accent-strip-a: var(--accent-e);
+        --msg-accent-strip-b: var(--accent-c);
+}
+
+/* Apply a gentle colorful background for the messages shell */
+.messages-shell{
+    /* very light neutral wash so the shell shows a soft, unobtrusive color */
+    background: linear-gradient(135deg, rgba(245,246,252,0.45), rgba(255,250,250,0.42));
+    padding:14px;
+    border-radius:12px;
+}
+
+/* Make inner cards slightly lighter so the shell tint is subtle but visible */
+.messages-shell .card{ background: rgba(255,255,255,0.98); border-radius:12px; border: 1px solid rgba(255,255,255,0.7); }
+
+/* Conversation column accents */
+.messages-shell aside .card h4{display:flex; align-items:center; gap:8px}
+.messages-shell aside .card h4::before{content:''; width:8px; height:8px; border-radius:4px; background: linear-gradient(180deg,var(--accent-e),var(--accent-d)); box-shadow:0 6px 18px rgba(0,0,0,0.04)}
+
+/* Avatars inside conversation items (handles inline-avatar divs too) */
+.conversation-item > div:first-child, .conversation-item .avatar {
+    width:44px; height:44px; display:flex; align-items:center; justify-content:center; font-weight:700; color:#fff; border-radius:8px;
+}
+.conversation-item.user-0 > div:first-child { background: linear-gradient(135deg,#eef2ff,#f7fbff); color: #4b5563; }
+.conversation-item.user-1 > div:first-child { background: linear-gradient(135deg,#fff7f3,#fffaf7); color: #4b5563; }
+.conversation-item.user-2 > div:first-child { background: linear-gradient(135deg,#f3fff7,#f3fbff); color: #4b5563; }
+.conversation-item.user-3 > div:first-child { background: linear-gradient(135deg,#fff1f6,#fff7fb); color: #4b5563; }
+
+/* If server-rendered inline avatars don't have classes, fall back to a subtle gradient */
+.conversation-item > div[style*="border-radius:50%"], .conversation-item > div[style*="border-radius:8px"] { background: linear-gradient(135deg, rgba(108,92,231,0.12), rgba(255,122,89,0.06)); color:var(--muted-ink); }
+
+/* Make left column headers pop */
+.messages-shell aside h4{ color: var(--accent-f); font-weight:700 }
+
+/* Active conversation header accent */
+.card #chat-header{ background: linear-gradient(90deg,var(--two-a),var(--two-b)); -webkit-background-clip:text; background-clip:text; color:transparent }
+
+/* Send button and emoji button colorful variants */
+#send-btn{ background: linear-gradient(90deg,var(--accent-f),var(--two-b)); border:0; color:#fff }
+#emoji-btn{ background: linear-gradient(90deg,var(--accent-d),var(--accent-e)); color:#fff; border:0 }
+
+/* Conversation item hover accent strip */
+.conversation-item.active{ box-shadow: 0 12px 30px rgba(124,58,237,0.06); border-left: 4px solid var(--accent-f); }
+
+
+/* Left column cards (conversations & groups) — brighter, slightly elevated) */
+.messages-shell aside .card{background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(250,248,255,0.95)); border:0; box-shadow:0 8px 26px rgba(12,12,30,0.04)}
+.messages-shell aside .card h4{color:var(--accent-a);}
+
+/* Conversation list items */
+.conversation-item{transition:transform .14s ease, box-shadow .14s ease, background .14s ease}
+.conversation-item:hover{transform:translateY(-3px); box-shadow:0 10px 30px rgba(12,12,30,0.06); background:rgba(255,255,255,0.9)}
+.conversation-item.active{background:var(--conversation-active); border-left:4px solid var(--accent-b)}
+.conversation-item .avatar{width:44px; height:44px; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-b); border-radius:8px}
+
+/* Main chat card */
+.card > #chat-header{color:var(--accent-c); font-weight:700}
+    .card > #chat-subheader{color:#000 !important}
+.card{overflow:hidden}
+
+/* Message bubbles */
+.msg-bubble{background:var(--chat-other-bg); color:#111; border-radius:12px; padding:10px 12px; max-width:70%; box-shadow:var(--shadow-sm); border:1px solid rgba(12,12,20,0.03)}
+.msg-bubble.msg-own{background:var(--chat-own-gradient); color:#111; box-shadow:0 8px 20px rgba(18,18,40,0.06); border:1px solid rgba(255,255,255,0.06)}
+.msg-bubble .msg-content{font-size:0.95rem}
+.msg-meta{color:rgba(255,255,255,0.9)}
+
+/* Light, pleasant background for the chat scroll area (neutral) */
+#chat-messages{ background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(252,252,255,0.98)); }
+
+/* Received messages get a very soft tinted background and a faint left accent */
+.msg-bubble:not(.msg-own){ background: linear-gradient(90deg, rgba(250,250,250,1), rgba(255,255,255,1)); color: #111; border:1px solid rgba(6,6,12,0.03); position:relative }
+.msg-bubble:not(.msg-own)::before{ content: ''; position:absolute; left:-6px; top:12px; bottom:12px; width:4px; border-radius:6px; background: linear-gradient(180deg, rgba(247,215,163,0.7), rgba(243,166,191,0.6)); opacity:0.5 }
+
+/* Sent messages get a faint right accent */
+.msg-bubble.msg-own::after{ content: ''; position:absolute; right:-6px; top:12px; bottom:12px; width:4px; border-radius:6px; background: linear-gradient(180deg, rgba(155,142,246,0.45), rgba(143,215,223,0.45)); opacity:0.5 }
+
+.msg-row{ margin-bottom:10px }
+
+/* Read tick styling for owned messages */
+.read-tick{margin-left:8px; font-weight:700}
+.read-tick.read{color:#d1f7c4}
+
+/* Buttons: primary and outline tuned for chat */
+.btn-primary{background:linear-gradient(90deg,var(--accent-a),var(--accent-b)); color:#fff; border:0; box-shadow:0 6px 18px rgba(99,102,241,0.06)}
+.btn-outline{border:1px solid rgba(6,182,212,0.12); color:var(--accent-b); background:transparent}
+
+/* Emoji picker adjustments to match theme */
+#emoji-picker{border-radius:10px; box-shadow:0 12px 36px rgba(12,12,20,0.08)}
+#emoji-picker .emoji-item{border-radius:8px}
+
+/* Make the chat input area feel elevated */
+#message-input{box-shadow:0 6px 18px rgba(12,12,20,0.04); border:1px solid rgba(12,12,20,0.04)}
+
+.reaction-badges{display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.reaction-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:999px;font-size:13px;border:1px solid rgba(0,0,0,0.06);box-shadow:0 6px 18px rgba(15,15,15,0.06);transition:transform .12s ease,box-shadow .12s ease;cursor:default}
+.reaction-chip span{display:inline-block;line-height:1}
+.reaction-chip span:first-child{font-size:16px}
+.reaction-chip:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 12px 30px rgba(15,15,15,0.09)}
+
+/* Reaction picker panel */
+#msg-reaction-picker{position:absolute;z-index:1200;display:flex;align-items:center;gap:8px;padding:10px;background:rgba(255,255,255,0.98);border-radius:12px;border:1px solid rgba(20,20,20,0.06);box-shadow:0 10px 40px rgba(12,12,12,0.12);backdrop-filter: blur(6px);transition:opacity .12s ease,transform .12s ease}
+.msg-reaction-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9px;font-size:18px;cursor:pointer;border:0;background:transparent;transition:transform .12s ease}
+.msg-reaction-btn:hover{transform:translateY(-3px) scale(1.06);filter:brightness(1.03)}
+
+/* Small debug/log overlay for the messaging page (dev-only, unobtrusive) */
+#msg-debug-log{position:fixed;right:18px;bottom:18px;z-index:1300;max-width:320px;max-height:240px;overflow:auto;padding:10px;background:rgba(10,10,10,0.72);color:#fff;font-size:12px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.35)}
+
+/* Shared site CSS: import fonts, color variables, utility classes, and common helpers */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+:root{
+    /* refined palette */
+    --bg-gradient-start: #F7F9FC;
+    --bg-gradient-end: #F3F6FB;
+    /* Global site theme colors (updated) */
+    --site-primary: #E2CBFA; /* Lavender (Primary) */
+    --site-secondary: #7A3FF2; /* Royal Purple (Secondary) */
+    --site-accent: #FF8CEB; /* Pink (Accent) */
+    /* Backwards-compatible primary tokens */
+    /* Global page background gradient */
+    --site-bg-color: linear-gradient(135deg, #F7E9FF 0%, #E2CBFA 100%); /* #F7E9FF → #E2CBFA */
+    --primary-1: var(--site-primary);
+    --primary-2: var(--site-secondary);
+    /* Two-color accent (used across profile and components) */
+    --accent-a: var(--site-accent);
+    --accent-b: var(--site-secondary);
+    --accent-gradient: linear-gradient(135deg, var(--primary-1), var(--primary-2));
+    --accent-muted-a: rgba(255,122,89,0.08);
+    --accent-muted-b: rgba(108,92,231,0.06);
+    /* stronger background tints for full-page coloring */
+    --accent-bg-a: rgba(255,122,89,0.12);
+    --accent-bg-b: rgba(108,92,231,0.10);
+    --primary-gradient: linear-gradient(90deg, var(--primary-1), var(--primary-2));
+    --accent-pink: var(--site-accent);
+    --success-green: #36C35E;
+    --text-dark: #111827;
+
+    --muted: #e6e9ef;
+    --muted-2: #f6f8fb;
+    --light: #ffffff;
+    --glass: rgba(255,255,255,0.6);
+
+    --shadow-sm: 0 4px 12px rgba(17,24,39,0.06);
+    --shadow-md: 0 10px 30px rgba(17,24,39,0.08);
+    --shadow-lg: 0 20px 50px rgba(17,24,39,0.12);
+
+    --radius: 12px;
+    --transition: all 0.28s cubic-bezier(.2,.9,.3,1);
+}
+
+/* Utility classes */
+.btn-combo1{ background: linear-gradient(90deg,#6B46C1,#9F7AEA); color: white; border: none; padding: .6rem 1rem; border-radius: 10px; }
+.btn-combo2{ background: linear-gradient(90deg,#2A7BF6,#E85C84); color: white; border: none; padding: .6rem 1rem; border-radius: 10px; }
+.btn-combo3{ background: linear-gradient(90deg,#16a085,#6c5ce7); color: white; border: none; padding: .6rem 1rem; border-radius: 10px; }
+.btn-combo4{ background: linear-gradient(90deg,#FFB86B,#D291BC); color: white; border: none; padding: .6rem 1rem; border-radius: 10px; }
+
+.bg-combo1{ background: var(--combo-grad-1); color: white; }
+.bg-combo2{ background: var(--combo-grad-2); color: white; }
+.bg-combo3{ background: var(--combo-grad-3); color: white; }
+.bg-combo4{ background: var(--combo-grad-4); color: white; }
+
+.navbar-gradient{ background: var(--accent-gradient); color: var(--light); box-shadow: 0 10px 30px rgba(108,92,231,0.12); }
+
+/* Global header / navbar styling applied across layouts
+   Uses the site theme colors: --site-primary -> --site-secondary gradient.
+   .header is sticky at the top; other header-like elements use the same visual style. */
+.header,
+.navbar,
+.notifications-header,
+.profile-header,
+.moderation-header,
+.message-header,
+.chat-header,
+.sidebar-header,
+.navbar-gradient {
+    background: linear-gradient(90deg, var(--site-primary), var(--site-secondary));
+    color: #ffffff;
+    padding: 0.75rem 1rem;
+}
+
+/* Keep the main site header sticky */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    backdrop-filter: blur(6px);
+}
+
+/* Ensure links inside header/nav are visible */
+.header a, .navbar a, .navbar .nav-links a {
+    color: #ffffff !important;
+}
+
+/* small helpers */
+.text-muted{ color: #6b7280; }
+.card{ background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(249,246,255,0.94)); border-radius: 12px; box-shadow: var(--shadow-sm); border: 1px solid rgba(108,92,231,0.04); }
+
+/* Typography and layout */
+html,body{ height:100%; }
+body{
+    margin: 0; /* remove default browser margin to avoid extra top spacing */
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    /* Unified page background for consistency across templates */
+    background: var(--site-bg-color);
+    color: var(--text-dark);
+    -webkit-font-smoothing:antialiased;
+    /* Apply fade-in animation on page load */
+    animation: pageFade 420ms ease both;
+}
+
+/* Blurred decorative background blobs placed behind all content */
+.bg-blobs {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: visible;
+}
+
+.bg-blobs .blob {
+    position: absolute;
+    width: 45vmax;
+    height: 45vmax;
+    border-radius: 50%;
+    opacity: 0.20; /* 20% opacity */
+    filter: blur(80px);
+    transform: translate3d(0,0,0);
+    will-change: transform, opacity;
+}
+
+.bg-blobs .blob-1 {
+    left: -10vmax;
+    top: -12vmax;
+    background: #E2CBFA;
+    animation: blobFloat1 18s ease-in-out infinite alternate;
+}
+
+.bg-blobs .blob-2 {
+    right: -12vmax;
+    top: -6vmax;
+    background: #7A3FF2;
+    animation: blobFloat2 22s ease-in-out infinite alternate;
+}
+
+.bg-blobs .blob-3 {
+    left: 10vmax;
+    bottom: -12vmax;
+    background: #FF8CEB;
+    animation: blobFloat3 26s ease-in-out infinite alternate;
+}
+
+@keyframes blobFloat1 {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(6vmin, 8vmin, 0) scale(1.05); }
+}
+
+@keyframes blobFloat2 {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-8vmin, 6vmin, 0) scale(1.08); }
+}
+
+@keyframes blobFloat3 {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(-6vmin, -6vmin, 0) scale(1.04); }
+}
+
+/* Ensure page content sits above the blobs */
+body > *:not(.bg-blobs) {
+    position: relative;
+    z-index: 1;
+}
+
+/* Global icon color + hover glow
+     - Default color: --site-secondary (#7A3FF2)
+     - Hover color:  --site-primary   (#E2CBFA)
+     The rules target font icons, commonly-used classes, and inline SVGs. */
+.icon, .icon *,
+.fa, .fas, .far, .fab,
+.material-icons,
+.comment-btn, .share-btn, .menu-btn, .notifications-btn, .chat-btn,
+.nav .icon, .navbar .icon, .btn .icon, button .icon {
+    color: var(--site-secondary) !important;
+    fill: currentColor;
+    stroke: currentColor;
+    transition: color 200ms ease, filter 220ms ease, transform 200ms ease;
+}
+
+/* Ensure inline SVGs inherit the color */
+.icon svg, .fa svg, .btn svg, button svg, .comment-btn svg, .share-btn svg, .notifications-btn svg, .chat-btn svg {
+    width: 1em;
+    height: 1em;
+    display: inline-block;
+    vertical-align: middle;
+    fill: currentColor !important;
+    stroke: currentColor !important;
+}
+
+/* Hover / focus state: lighter color and soft glow */
+.icon:hover, .icon:focus,
+.fa:hover, .fas:hover, .far:hover,
+.material-icons:hover,
+.comment-btn:hover, .share-btn:hover, .menu-btn:hover, .notifications-btn:hover, .chat-btn:hover,
+.btn:hover .icon, button:hover .icon {
+    color: var(--site-primary) !important;
+    filter: drop-shadow(0 8px 20px rgba(122,63,242,0.12)) drop-shadow(0 0 12px rgba(226,203,250,0.10));
+    transform: translateY(-1px);
+}
+
+/* Focus-visible for accessibility */
+.icon:focus-visible, .comment-btn:focus-visible, .share-btn:focus-visible, .menu-btn:focus-visible {
+    outline: 2px solid rgba(122,63,242,0.14);
+    outline-offset: 3px;
+}
+
+/* Prevent accidental global overrides: keep heavier UI elements' text color intact */
+.btn, .navbar, header, footer, .card { color: inherit; }
+
+/* Gradient border + rounded corners + soft shadow for card components */
+.post-card, .group-card, .profile-card, .message-card, .card {
+    /* Use double-background trick to create a gradient border without extra markup */
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background-image: linear-gradient(var(--card-bg, #fff), var(--card-bg, #fff)), linear-gradient(90deg, var(--site-primary), var(--site-secondary));
+    background-origin: padding-box, border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: 0 6px 18px rgba(20,20,40,0.06), 0 2px 6px rgba(20,20,40,0.04);
+    padding: 16px;
+    overflow: hidden;
+    transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.post-card:hover, .group-card:hover, .profile-card:hover, .message-card:hover, .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 40px rgba(20,20,40,0.09), 0 6px 18px rgba(122,63,242,0.06);
+}
+
+/* Ensure inner content respects rounded corners when using background-clip */
+.post-card > *, .group-card > *, .profile-card > *, .message-card > * {
+    position: relative;
+    z-index: 2;
+}
+
+/* Form controls: inputs, textareas, selects, search bars */
+input[type="text"], input[type="email"], input[type="password"], input[type="search"],
+input[type="url"], input[type="tel"], textarea, select,
+.form-control, .search-input, .search-bar input, .comment-form textarea, .comment-form input {
+    background: #F7E9FF; /* soft background tint */
+    border: 1.5px solid var(--site-primary); /* lavender border (#E2CBFA) */
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text-dark);
+    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 120ms ease;
+    outline: none;
+    -webkit-appearance: none;
+    box-shadow: none;
+}
+
+/* Placeholder styles for readability */
+input::placeholder, textarea::placeholder {
+    color: rgba(20,20,40,0.45);
+}
+
+/* Focus state: border to secondary (7A3FF2) and soft glow */
+input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus,
+input[type="search"]:focus, textarea:focus, select:focus, .form-control:focus, .search-input:focus {
+    border-color: var(--site-secondary);
+    box-shadow: 0 8px 30px rgba(122,63,242,0.12), 0 0 12px rgba(226,203,250,0.08);
+}
+
+/* Focus-visible for keyboard accessibility */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: 2px solid rgba(122,63,242,0.12);
+    outline-offset: 2px;
+}
+
+/* Slightly larger tap targets on mobile */
+input, textarea, select { min-height: 38px; }
+
+/* Remove default Safari yellow autofill background mismatch */
+input:-webkit-autofill, textarea:-webkit-autofill {
+    background-color: #F7E9FF !important;
+    box-shadow: 0 0 0px 1000px #F7E9FF inset !important;
+    -webkit-text-fill-color: inherit !important;
+}
+
+/* Profile page: header cover, tabs, and action buttons using theme gradient */
+.profile-header {
+    position: relative;
+    margin-bottom: 8px;
+}
+
+.profile-cover {
+    width: 100%;
+    height: 220px;
+    border-radius: 12px;
+    background-image: linear-gradient(90deg, var(--site-primary), var(--site-secondary));
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 8px 28px rgba(122,63,242,0.08);
+    overflow: hidden;
+    position: relative;
+}
+
+/* If a cover image is provided via inline style, keep it and overlay the gradient subtlely */
+.profile-cover.has-image {
+    background-blend-mode: overlay;
+}
+
+.profile-top {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+}
+
+.profile-actions .btn,
+.profile-top .btn,
+.profile-actions .btn-outline-primary {
+    background-image: linear-gradient(90deg, var(--site-primary), var(--site-secondary));
+    color: #fff;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(122,63,242,0.08);
+    transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.profile-actions .btn:hover, .profile-top .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 38px rgba(122,63,242,0.10);
+}
+
+/* Ensure icons inside action buttons are visible on gradient */
+.profile-actions .btn i, .profile-top .btn i, .btn-primary i {
+    color: #ffffff !important;
+    filter: drop-shadow(0 6px 18px rgba(0,0,0,0.12));
+}
+
+/* Tabs / mood-filters styled as pill tabs */
+.mood-filters { display:flex; gap:8px; flex-wrap:wrap; }
+.mood-filter {
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-dark);
+    border: 1px solid rgba(20,20,40,0.06);
+    cursor: pointer;
+    transition: background 160ms ease, color 160ms ease, transform 120ms ease;
+}
+.mood-filter:hover { transform: translateY(-2px); }
+.mood-filter.active {
+    background-image: linear-gradient(90deg, var(--site-primary), var(--site-secondary));
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(122,63,242,0.08);
+    border: none;
+}
+
+/* Ensure icons across profile inherit updated color scheme unless inside gradient buttons */
+.profile-sidebar i, .profile-header i, .profile-content i { color: var(--site-secondary); }
+
+
+.container{
+    max-width:1300px;
+    margin:0 auto;
+    padding: 20px;
+    border-radius: 16px;
+    /* make container match page background for a consistent look */
+    background: var(--site-bg-color);
+    box-shadow: 0 18px 50px rgba(15,15,30,0.06);
+    border: 1px solid rgba(255,255,255,0.5);
+    backdrop-filter: blur(6px);
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+/* Slight hover lift for the main container to feel interactive */
+.container:hover{ transform: translateY(-4px); box-shadow: 0 30px 80px rgba(15,15,30,0.08); }
+
+.btn{ border-radius: 10px; padding: .55rem .9rem; transition: var(--transition); font-weight:600; }
+.btn-primary{ background: var(--accent-gradient); color: white; box-shadow: 0 10px 26px rgba(108,92,231,0.12); border: none; }
+.btn-primary:hover{ transform: translateY(-2px); box-shadow: 0 16px 40px rgba(108,92,231,0.14); }
+.btn-secondary {
+    background: transparent;
+    color: var(--accent-b);
+    border: 1px solid rgba(99,102,241,0.18);
+    padding: .55rem .9rem;
+    border-radius: 10px;
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.btn-secondary:hover {
+    background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+    color: #ffffff;
+    border-color: rgba(99,102,241,0.28);
+    transform: translateY(-2px);
+}
+
+/* Global button styling: unify buttons across the site to use the theme gradient
+   Applies to `.btn`, native `button` elements, and `.action-btn` utility class. */
+button, .btn, .action-btn {
+    background: linear-gradient(90deg, var(--site-primary), var(--site-secondary));
+    color: #ffffff;
+    border: none;
+    padding: .55rem .9rem;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .28s ease, transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 8px 24px rgba(122,63,242,0.06);
+}
+
+button:hover, .btn:hover, .action-btn:hover {
+    background: linear-gradient(90deg, var(--site-secondary), var(--site-primary));
+    transform: scale(1.05);
+    box-shadow: 0 18px 40px rgba(122,63,242,0.12);
+}
+
+button:focus, .btn:focus, .action-btn:focus { outline: none; box-shadow: 0 6px 24px rgba(122,63,242,0.14); }
+
+/* Small exceptions: keep existing specialized classes able to override (e.g. .btn-primary if needed)
+   If a button needs a different style, use a more specific selector or utility class. */
+
+/* Page fade animation keyframes (used by body and can be reused on other wrappers) */
+@keyframes pageFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Smooth image placeholders */
+.profile-cover{ border-radius: 0; filter: saturate(1.03); transition: var(--transition); box-shadow: none; background-image: none; background-color: rgba(142,122,255,0.04); }
+.profile-cover:hover{ transform: scale(1.01); }
+
+/* subtle card style for profile top */
+.profile-top{ border-radius: 14px; box-shadow: var(--shadow-md); border-left: 6px solid transparent; background-clip: padding-box; }
+
+/* subtle colorful accent on the profile card */
+.profile-top {
+    background-image: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(250,249,255,0.98));
+    position: relative;
+    overflow: visible;
+}
+
+.profile-top::before {
+    /* soft colorful wash behind the profile card */
+    content: '';
+    position: absolute;
+    inset: -6px -6px 6px -6px;
+    border-radius: calc(var(--radius) + 6px);
+    background: linear-gradient(90deg, rgba(255,122,89,0.04), rgba(108,92,231,0.04));
+    z-index: -1;
+}
+
+/* Stats pills (moved further down and enhanced) */
+
+/* Avatar tweaks */
+.profile-avatar{ border: 5px solid white; box-shadow: 0 12px 30px rgba(17,24,39,0.12); }
+
+/* Edit button position */
+.profile-actions .btn{ font-size:0.95rem; }
+
+/* Responsive niceties */
+@media (max-width: 768px){
+    .container{ padding:12px; }
+    .profile-top{ padding: 1rem; }
+}
+
+/* End of site.css */
+
+/* ===== profile-specific styles (moved from templates/profile.html) ===== */
+/* Profile Header with Cover */
+.profile-header {
+    /* Removed the background wash so the cover appears clean and uninterrupted */
+    background: transparent;
+    margin-bottom: 1rem; /* reduced spacing under the cover */
+    position: relative;
+    padding: 0;
+    border-radius: 0;
+}
+
+/* Cover photo area */
+.profile-cover {
+    height: 120px; /* reduced height to eliminate excess top space */
+    width: 100%;
+    /* use a soft lavender tint so the cover area reads as a distinct band */
+    background-image: none;
+    background-color: rgba(142,122,255,0.06);
+    background-size: cover;
+    background-position: center;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: hidden;
+}
+
+
+/* Inner card that overlaps the cover — now with a soft tinted background */
+.profile-top {
+    background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(245,241,255,0.94));
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 20px 60px rgba(108,92,231,0.08); /* stronger accent-tinted shadow */
+    margin-top: -60px; /* overlap */
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    position: relative;
+    border: 1px solid rgba(108,92,231,0.06);
+}
+
+.profile-top:hover{ transform: translateY(-3px); box-shadow: 0 26px 70px rgba(108,92,231,0.08); }
+
+.profile-info p{ color: #6b7280; font-size: 0.98rem; }
+
+.profile-bio{ margin-top: 6px; }
+
+.profile-actions{ right: 22px; top: 18px; }
+
+.profile-stat{ transition: transform 180ms ease, box-shadow 180ms ease; }
+.profile-stat:hover{ transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,24,39,0.06); }
+
+.avatar-container {
+    position: relative;
+    flex-shrink: 0;
+    margin-top: -56px; /* pull avatar up to overlap cover */
+}
+
+.profile-avatar {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 3rem;
+    color: white;
+    font-weight: bold;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    transition: var(--transition);
+    border: 4px solid white; /* thin white border */
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12); /* soft shadow */
+}
+
+/* --- Accent enhancements: vibrant gradient treatments --- */
+/* Make primary buttons slightly more vibrant and add subtle glow */
+.btn-primary { background: var(--accent-gradient); box-shadow: 0 14px 40px rgba(108,92,231,0.12); }
+.btn-primary:active { transform: translateY(0); }
+
+/* Stat numbers keep the gradient but increase weight and size for emphasis */
+.profile-stat h3 { font-size: 1.6rem; background: var(--accent-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 800; }
+
+/* Accent left border for posts already exists; make it slightly brighter */
+.posts .post::before { background: linear-gradient(180deg, var(--accent-a), var(--accent-b)); box-shadow: 0 4px 18px rgba(108,92,231,0.06); }
+
+/* Mood pill color mapping */
+.mood-happy { background: linear-gradient(90deg, #FFD16622, #FFB70322); color: #C47A00; box-shadow: 0 6px 18px rgba(255,177,3,0.06); }
+.mood-chill { background: linear-gradient(90deg, rgba(76,201,240,0.08), rgba(108,92,231,0.06)); color: #1E88E5; }
+.mood-sad { background: linear-gradient(90deg, rgba(139,92,246,0.06), rgba(99,102,241,0.04)); color: #6B46C1; }
+.mood-inspired { background: linear-gradient(90deg, rgba(255,122,89,0.06), rgba(108,92,231,0.06)); color: var(--accent-b); }
+
+/* Give the avatar a subtle gradient ring using a pseudo-element so uploaded images still show */
+.profile-avatar { position: relative; z-index: 1; }
+.profile-avatar::before {
+    content: '';
+    position: absolute;
+    inset: -8px; /* ring thickness */
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    filter: blur(6px);
+    opacity: 0.18;
+    z-index: -1;
+}
+
+/* Thin accent bar under the cover to create separation */
+.profile-cover { position: relative; }
+.profile-cover::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+}
+
+/* Make edit button stand out with pill gradient */
+.profile-actions .btn { padding: .5rem .9rem; border-radius: 999px; background: var(--accent-gradient); color: #fff; box-shadow: 0 10px 30px rgba(108,92,231,0.08); }
+
+/* Slightly tint sidebar cards with a soft pastel of the accent */
+.profile-sidebar .profile-details { background: linear-gradient(180deg, rgba(255,122,89,0.03), rgba(108,92,231,0.03)); }
+
+/* Ensure post mood header/icon uses accent color */
+.post-mood { color: var(--accent-b); background: linear-gradient(90deg, rgba(108,92,231,0.06), rgba(255,122,89,0.03)); }
+
+.profile-avatar:hover {
+    opacity: 0.95;
+    transform: translateY(-2px);
+}
+
+/* Inline color swatches displayed in the sidebar under the avatar */
+
+
+.avatar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: var(--transition);
+    color: white;
+    font-size: 1.1rem;
+}
+
+.avatar-container:hover .avatar-overlay {
+    opacity: 1;
+}
+
+.profile-info {
+    flex: 1;
+}
+
+.profile-info h2 {
+    font-size: 1.95rem;
+    margin-bottom: 0.25rem;
+    color: var(--accent-b);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.verified-badge {
+    color: var(--primary-1);
+    font-size: 1.2rem;
+}
+
+.profile-info p {
+    color: var(--gray-600);
+    margin-bottom: 0.5rem;
+    line-height: 1.5;
+    max-width: 600px;
+}
+
+/* Centered stats row */
+.profile-stats {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    align-items: center;
+    margin-top: 0.75rem;
+}
+
+.profile-stat {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.profile-stat:hover{ transform: translateY(-6px); box-shadow: 0 18px 44px rgba(108,92,231,0.12); }
+
+/* Gradient text for stat numbers to make counts pop */
+.profile-stat h3{
+    background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+
+.profile-stat:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(108,92,231,0.06);
+}
+
+.profile-stat h3 {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+    color: var(--accent-b);
+    font-weight: 700;
+}
+
+.profile-stat span {
+    font-size: 0.9rem;
+    color: var(--gray-600);
+}
+
+.profile-actions {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Layout containers */
+.profile-content {
+    display: flex;
+    gap: 1.25rem; /* tighten horizontal gap between sidebar and feed */
+    align-items: flex-start;
+}
+
+.profile-sidebar {
+    flex: 0 0 340px; /* increased width to give sidebar more room */
+    align-self: flex-start;
+    position: sticky;
+    top: 84px;
+    height: fit-content;
+}
+
+.profile-feed {
+    flex: 1;
+    max-height: calc(100vh - 140px);
+    overflow: auto;
+    padding-right: 8px;
+}
+
+/* Add a soft background for the feed so the whole profile has color */
+.profile-feed {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(249,246,255,0.96));
+    padding: 12px; /* reduced padding inside feed to reduce perceived side space */
+    border-radius: 12px;
+    border: 1px solid rgba(108,92,231,0.04);
+}
+
+/* Filter options header and mood filters */
+.filter-options { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 16px; }
+.filter-options h3 { margin:0; font-size:1.15rem; color: rgba(15,23,42,0.9); font-weight:700; }
+.mood-filters { display:flex; gap:8px; align-items:center; }
+.mood-filter { padding:8px 12px; border-radius:999px; background: transparent; color: #374151; cursor: pointer; font-weight:600; border:1px solid transparent; transition: all 160ms ease; }
+.mood-filter:hover{ transform: translateY(-3px); box-shadow: 0 8px 22px rgba(108,92,231,0.06); }
+.mood-filter.active{ background: linear-gradient(90deg, var(--accent-a), var(--accent-b)); color: #fff; box-shadow: 0 10px 30px rgba(108,92,231,0.12); border-color: rgba(0,0,0,0.04); }
+
+/* Placeholder card for empty states or section dividers */
+.empty-placeholder { padding: 18px; border-radius: 12px; background: linear-gradient(180deg, rgba(249,246,255,0.9), rgba(255,255,255,0.95)); border: 1px dashed rgba(108,92,231,0.06); color: #6b7280; text-align:center; }
+.empty-placeholder i { display:block; font-size:28px; color: var(--accent-b); margin-bottom:8px; }
+
+/* Make the filter column on small screens wrap nicely */
+@media (max-width:480px){ .mood-filters{ flex-wrap:wrap; gap:6px } }
+
+/* Profile-specific responsive tweaks */
+@media (max-width: 992px) {
+    .profile-cover { height: 140px; }
+    .profile-top { margin-top: -50px; padding: 1rem; gap: 1rem; }
+    .profile-avatar { width: 110px; height: 110px; }
+}
+
+@media (max-width: 768px) {
+    .profile-cover { height: 120px; }
+    .profile-top { flex-direction: column; text-align: center; margin-top: -40px; padding: 1rem; }
+    .profile-avatar { width: 100px; height: 100px; margin-top: -40px; }
+    .profile-actions { position: absolute; top: 12px; right: 18px; }
+    .profile-stats { justify-content: center; }
+    /* Disable sticky sidebar and feed scrolling on small screens */
+    .profile-sidebar { position: static; }
+    .profile-feed { max-height: none; overflow: visible; padding-right: 0; }
+}
+
+@media (max-width: 480px) {
+    .profile-avatar { width: 88px; height: 88px; }
+    .profile-top { padding: 0.9rem; }
+}
+
+/* ===== end profile-specific styles ===== */
+
+    /* Override: completely remove the overlapping profile "card" so the layout is flat */
+    .profile-top {
+        background: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin-top: 0 !important; /* remove overlap */
+        padding: 0 !important; /* collapse card padding so content sits flush */
+        gap: 0 !important;
+        display: block !important;
+    }
+    /* Remove decorative pseudo-element and hover effects */
+    .profile-top::before { display: none !important; }
+    .profile-top:hover { transform: none !important; box-shadow: none !important; }
+    /* Ensure avatar keeps spacing when the card is removed */
+    .avatar-container { margin-top: 12px; }
+
+/* Avatar modal and default-avatar styles */
+.modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(10,12,16,0.45); z-index: 1200; padding: 20px; }
+.modal-content { background: #fff; border-radius: 12px; width: 720px; max-width: 100%; box-shadow: 0 30px 80px rgba(2,6,23,0.5); padding: 18px; }
+.modal-header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.modal-header h3{ margin:0; font-size:1.1rem; }
+.close-modal { background: transparent; border: none; font-size:1.4rem; cursor: pointer; color: #374151; }
+
+.avatar-preview { width: 88px; height:88px; border-radius:50%; background: var(--accent-gradient); color:#fff; display:flex; align-items:center; justify-content:center; font-size:2.25rem; margin: 12px 0; border:4px solid #fff; box-shadow: var(--shadow-sm); }
+
+.avatar-options { margin-top:10px; }
+.default-avatars { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.default-avatar { width:54px; height:54px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow: 0 6px 18px rgba(17,24,39,0.06); color: rgba(255,255,255,0.95); font-size:1.05rem; border: 2px solid rgba(255,255,255,0.12); }
+.default-avatar.selected { outline: 3px solid rgba(99,102,241,0.18); transform: translateY(-3px); }
+.default-avatar i { display:block; font-size:0.95rem; }
+
+.image-upload-option { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+.upload-btn { display:inline-flex; gap:8px; align-items:center; padding:8px 10px; border-radius:10px; background:#f3f4f6; color:#111827; cursor:pointer; border:1px solid #e6e9ef; }
+#avatar-upload { display:none; }
+#selected-file-name { font-size: 0.95rem; color:#6b7280; }
+
+.feedback-message { margin-top:8px; padding:8px 10px; border-radius:8px; display:none; }
+.feedback-message.success { background: rgba(54,195,94,0.08); color: var(--success-green); display:block; }
+.feedback-message.error { background: rgba(232,92,132,0.08); color: var(--accent-pink); display:block; }
+
+.form-actions { display:flex; gap:10px; justify-content:flex-end; margin-top:12px; }
+.form-actions .btn { min-width:96px; }
+
+/* Make avatar modal responsive */
+@media (max-width:640px){
+    .modal-content{ width: 100%; padding: 14px; }
+    .avatar-preview{ width:72px; height:72px; font-size:1.6rem }
+    .default-avatar{ width:48px; height:48px }
+}
+
+/* Post action controls (hidden until hover) */
+.posts .post { position: relative; padding: 14px; border-radius: 12px; background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(249,246,255,0.98)); box-shadow: 0 12px 30px rgba(17,24,39,0.04); margin-bottom: 18px; overflow: hidden; border: 1px solid rgba(108,92,231,0.06); }
+/* colorful left accent stripe for posts */
+.posts .post::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: linear-gradient(180deg, var(--accent-a), var(--accent-b));
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+}
+.post-header { display:flex; align-items:center; gap:12px; }
+.post-user { width:44px; height:44px; border-radius:50%; background: linear-gradient(135deg, rgba(255,122,89,0.12), rgba(108,92,231,0.08)); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--accent-b); }
+.post-user-info h3 { margin:0; font-size:1rem; }
+.post-user-info span { font-size:0.85rem; color:#6b7280; }
+.post-actions { position: absolute; top: 12px; right: 12px; display:flex; gap:10px; opacity:0; transform: translateY(-6px); transition: var(--transition); pointer-events: none; }
+.posts .post:hover .post-actions { opacity:1; transform: translateY(0); pointer-events: auto; }
+.btn-icon { background: rgba(108,92,231,0.06); border: 1px solid rgba(108,92,231,0.10); padding: 10px; border-radius: 10px; cursor: pointer; color: var(--accent-b); min-width:44px; height:44px; display:inline-flex; align-items:center; justify-content:center; font-size:1rem; transition: var(--transition); box-shadow: 0 6px 14px rgba(17,24,39,0.04); }
+.btn-icon .fa, .btn-icon .fas, .btn-icon .far { font-size: 1.05rem; }
+.btn-icon:hover { background: var(--accent-gradient); color: #fff; transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: rgba(0,0,0,0.06); }
+.btn-icon:focus { outline: 3px solid rgba(99,102,241,0.18); outline-offset: 2px; }
+
+/* Make sure touch devices have a comfortable hit target */
+@media (pointer: coarse) {
+    .btn-icon { min-width:48px; height:48px; padding: 12px; }
+    .post-actions { top: 8px; right: 8px; }
+}
+
+/* Post text clamp / read-more */
+.post-text { margin: 0 0 8px 0; color: #111827; line-height:1.55; }
+.post-text.clamp { line-clamp: 5; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.read-more { display:inline-block; font-weight:700; color: var(--accent-b); text-decoration:none; margin-top:6px; }
+.post-edit-controls { margin-top:8px; }
+
+/* small responsive tweaks for post layout */
+@media (max-width:768px){ .post-header{ gap:10px } .post-actions{ top:8px; right:8px } }
+
+/* Additional accent styles applied site-wide for profile */
+.post-footer { display:flex; gap:12px; align-items:center; }
+.post-footer .post-action { color: #6b7280; }
+.post-footer .post-action i { color: var(--accent-b); margin-right:6px; }
+
+/* Post mood pill */
+.post-mood { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; background: linear-gradient(90deg, rgba(108,92,231,0.08), rgba(255,122,89,0.06)); color: var(--accent-b); font-weight:600; }
+
+/* Minor accents on small UI elements */
+.verified-badge { color: var(--accent-b); }
+.profile-actions .btn { background: var(--accent-gradient); color: #fff; border: none; }
+
+/* ===== sidebar & details coloring ===== */
+.profile-sidebar .profile-details {
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(249,246,255,0.96));
+    border: 1px solid rgba(108,92,231,0.06);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 14px;
+    box-shadow: 0 10px 30px rgba(108,92,231,0.04);
+}
+
+.profile-details h3 {
+    font-size: 1rem;
+    margin: 0 0 8px;
+    color: var(--accent-b);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-details h3 i {
+    background: linear-gradient(90deg, var(--accent-a), var(--accent-b));
+    color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    box-shadow: 0 8px 22px rgba(108,92,231,0.08);
+}
+
+.detail-item { padding: 8px 0; border-bottom: 1px dashed rgba(108,92,231,0.04); }
+.detail-item:last-child { border-bottom: none; }
+.detail-item .label { font-size: 0.82rem; color: #6b7280; font-weight: 600; }
+.detail-item .value { font-size: 0.95rem; color: #0f172a; }
+
+/* Avatar glow / ring to match the accent */
+.profile-avatar {
+    box-shadow: 0 10px 30px rgba(17,24,39,0.12), 0 0 0 8px rgba(108,92,231,0.06);
+}
+
+/* Make the username use the accent gradient */
+.profile-info h2 {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Slightly tint sidebar background for contrast */
+.profile-sidebar { background: linear-gradient(180deg, rgba(255,255,255,0.99), rgba(250,249,255,0.98)); padding: 14px; border-radius: 12px; }
+
+/* Reactions UI */
+.reaction-badges { display: flex; gap: 8px; align-items: center; }
+.reaction-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    font-size: 13px;
+    border: 1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 6px 18px rgba(15,15,15,0.06);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+    cursor: default;
+}
+.reaction-chip span:first-child { font-size: 16px; line-height: 1; display: inline-block; }
+.reaction-chip span:last-child { font-weight: 700; opacity: 0.95; margin-left: 6px; }
+.reaction-chip:hover { transform: scale(1.04); box-shadow: 0 10px 28px rgba(15,15,15,0.08); }
+
+/* Reaction picker */
+#msg-reaction-picker { display: flex; gap: 8px; align-items: center; padding: 8px; border-radius: 10px; box-shadow: var(--shadow-md); background: linear-gradient(180deg, #fff, #fbfbff); }
+.msg-reaction-btn {
+    width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: none; cursor: pointer; font-size: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(245,245,250,0.98)); box-shadow: 0 6px 16px rgba(12,12,20,0.06); transition: transform 120ms ease, background 120ms ease;
+}
+.msg-reaction-btn:hover { transform: translateY(-2px) scale(1.03); background: linear-gradient(180deg, rgba(255,255,255,1), rgba(238,241,255,0.98)); }
+
+/* Debug overlay (small, dismissible via CSS or removed in prod) */
+#msg-debug-log { font-family: monospace; font-size: 12px; line-height: 1.2; max-width: 360px; max-height: 220px; overflow: auto; padding: 8px; border-radius: 10px; }
+
+/* Final header layout overrides to ensure left/center/right spacing and centered nav */
+.header {
+    height: 70px !important;
+    min-height: 70px !important;
+    display: block !important;
+}
+.header .container { height: 100%; display: flex; align-items: center; padding: 0 20px; }
+.header .header-content { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nav-center { flex: 1 1 auto; display: flex; justify-content: center; align-items: center; }
+.nav-center .nav-links { display: flex; gap: 20px; align-items: center; }
+.header-left, .header-right { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.nav-links a { color: rgba(255,255,255,0.95); height: 70px; display:flex; align-items:center; padding: 0 12px; }
+.user-profile { display:flex; align-items:center; gap:10px; white-space:nowrap; }
+.header-username { color: #fff !important; font-weight:600; white-space:nowrap; flex-shrink: 0; font-size: 16px; margin-left: 5px; display: inline-block; }
+.avatar-initial { width:28px; height:28px; border-radius:50%; background: rgba(255,255,255,0.12); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; flex-shrink: 0; }
+
+/* Ensure avatar images/elements and username don't shrink when space is tight */
+.user-profile img, .user-profile .avatar, .user-profile .profile-avatar { flex-shrink: 0; }
+
+/* Compact header navbar avatar: keep it crisp and visible */
+.header .user-profile img,
+.header .user-profile .avatar,
+.header .user-profile .avatar-initial,
+.header .user-profile .profile-avatar {
+    width: 35px !important;
+    height: 35px !important;
+    border-radius: 50% !important;
+    object-fit: cover;
+    display: block;
+    opacity: 1 !important;
+    filter: none !important;
+    flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+    .nav-center { display: none; }
+}
+
+/* ===== Header / Navbar Redesign Overrides =====
+   Modern flat top bar with left->right gradient (#7A3FF2 -> #E2CBFA),
+   60px height, no rounded container or card visuals in the header.
+*/
+.header, .navbar {
+    background: linear-gradient(90deg, var(--site-secondary), var(--site-primary)) !important;
+    color: #ffffff !important;
+    height: 60px !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    backdrop-filter: none !important;
+    position: sticky;
+    top: 0;
+    z-index: 1200;
+}
+
+/* Prevent header children from clipping content (username/avatar) */
+.header, .header .container, .header .header-content, .header-right, .user-profile { overflow: visible !important; }
+
+/* Prevent the `.container` inside the header from showing the rounded/boxed card effect */
+.header > .container {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 16px !important;
+}
+
+.header .header-content {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    gap: 12px;
+}
+
+/* Make nav links vertically centered in the 60px bar */
+.nav-links { height: 100%; display: flex; align-items: center; gap: 20px; }
+.nav-links a { height: 70px; display: flex; align-items: center; padding: 0 12px; border-radius: 0; }
+.nav-links a i { margin-right: 8px; }
+
+/* Compact logo sizing */
+.logo-icon { font-size: 1.1rem !important; }
+.logo-text { font-size: 1rem !important; }
+
+/* Tidy user area */
+.user-actions { height: 100%; display: flex; align-items: center; gap: 10px; }
+.user-profile { width: auto !important; height: 36px !important; }
+
+/* Ensure dropdowns, flash messages or other sticky elements sit above the header */
+.flash-messages, .modal, .msg-reaction-picker { z-index: 1300; }
+
+/* Small responsive tweaks for very narrow screens: slightly reduce spacing */
+@media (max-width: 480px) {
+    .header > .container { padding: 0 8px !important; }
+    .nav-links a { padding: 0 8px; }
+}
+
+/* End header overrides */
+
+/* Strong override: ensure chat usernames are always visible (dark black)
+   This selector is intentionally specific and uses !important so it
+   takes precedence over theme gradients and other color helpers. */
+.messages-shell .user-list .user-item .user-name,
+.chat-main .chat-header .user-name,
+.chat-main .current-user-name,
+.conversation-item .user-name,
+.user-profile .user-name,
+#current-chat-name {
+    color: #000 !important;
+    opacity: 1 !important;
+}
+
+/* Aggressive overrides for chat header/subheader to defeat gradient-text and inline styles */
+#chat-subheader,
+#chat-subheader *,
+.chat-main .chat-header .user-name,
+#current-chat-name,
+.chat-main .current-user-name {
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+    background-image: none !important;
+    -webkit-background-clip: initial !important;
+    background-clip: initial !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+    filter: none !important;
+}
+
+

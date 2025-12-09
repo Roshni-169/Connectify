@@ -1,0 +1,3586 @@
+﻿
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connectify - </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Add to your base.html head -->
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+
+    <style>
+        :root {
+            /* User palette (shared across site) */
+            --bg-gradient-start: #D9D0F2;
+            --bg-gradient-end: #F6D6E5;
+            --primary-1: #6B46C1; /* deep purple */
+            --primary-2: #9F7AEA; /* soft lavender */
+            --primary-gradient: linear-gradient(90deg, var(--primary-1), var(--primary-2));
+            --accent-pink: #E85C84;
+            --success-green: #36C35E;
+            --text-dark: #333333;
+
+            /* Backwards compatible variables */
+            --primary: var(--primary-1);
+            --primary-dark: #4c2fb0;
+            --accent: var(--accent-pink);
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray-100: #f8f9fa;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1), 0 5px 10px rgba(0, 0, 0, 0.05);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        /* Additional two-color combinations (quick utility classes) */
+        --combo-a1: #6B46C1; /* deep purple */
+        --combo-b1: #9F7AEA; /* lavender */
+        --combo-grad-1: linear-gradient(90deg, var(--combo-a1), var(--combo-b1));
+
+        --combo-a2: #2A7BF6; /* bright blue */
+        --combo-b2: #E85C84; /* pink */
+        --combo-grad-2: linear-gradient(90deg, var(--combo-a2), var(--combo-b2));
+
+        --combo-a3: #16a085; /* teal */
+        --combo-b3: #6c5ce7; /* indigo */
+        --combo-grad-3: linear-gradient(90deg, var(--combo-a3), var(--combo-b3));
+
+        --combo-a4: #FFB86B; /* peach */
+        --combo-b4: #D291BC; /* mauve */
+        --combo-grad-4: linear-gradient(90deg, var(--combo-a4), var(--combo-b4));
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(180deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            /* Use site primary gradient for the header background so it's visually prominent */
+            background: var(--primary-gradient);
+            color: white;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(6px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 1.8rem;
+            color: var(--primary-1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 0.5rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.95);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
+            gap: 0.5rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-profile {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--gray-200);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-weight: 600;
+        }
+
+        .user-profile img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        /* Flash messages */
+        .flash-messages {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background-color: white;
+            border-left: 4px solid var(--success);
+            color: var(--gray-800);
+        }
+
+        .alert-error, .alert-danger {
+            background-color: white;
+            border-left: 4px solid var(--danger);
+            color: var(--gray-800);
+        }
+
+        .alert-info {
+            background-color: white;
+            border-left: 4px solid var(--primary);
+            color: var(--gray-800);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(0.95);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--gray-100);
+        }
+
+        /* Utility combo classes (ready-to-use) */
+        .bg-combo1 { background: var(--combo-grad-1); color: white; }
+        .bg-combo2 { background: var(--combo-grad-2); color: white; }
+        .bg-combo3 { background: var(--combo-grad-3); color: white; }
+        .bg-combo4 { background: var(--combo-grad-4); color: white; }
+
+        .btn-combo1 { background: var(--combo-grad-1); color: white; border: none; }
+        .btn-combo2 { background: var(--combo-grad-2); color: white; border: none; }
+        .btn-combo3 { background: var(--combo-grad-3); color: white; border: none; }
+        .btn-combo4 { background: var(--combo-grad-4); color: white; border: none; }
+
+        /* small helper for navbar gradient usage */
+        .navbar-gradient { background: var(--primary-gradient); color: white; box-shadow: var(--shadow-sm); }
+
+        /* Cards */
+        .card {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .user-actions {
+                margin-top: 0.5rem;
+            }
+            
+            .flash-messages {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+    <link rel="stylesheet" href="/static/css/site.css">
+    
+<style>
+/* User-provided overrides: force Instagram-like centered feed */
+:root {
+    --primary: #8f42f5; /* map pink -> purple as requested */
+    --primary-dark: #6b2fd6;
+}
+.feed, #posts-container {
+    max-width: 650px !important;
+    margin: 0 auto !important;
+    width: 100% !important;
+}
+.container {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+body {
+    background: #f4e7ff !important; /* light purple */
+}
+/* Ensure primary gradient uses new color mapping where used */
+.top-nav { background: linear-gradient(90deg, var(--primary), var(--primary-dark)) !important; }
+
+/* Force important visibility for developer testing */
+.create-post { display: block !important; visibility: visible !important; opacity: 1 !important; }
+.sidebar { display: block !important; visibility: visible !important; }
+.stories { -webkit-overflow-scrolling: touch; }
+
+/* Top navigation / header */
+.top-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: linear-gradient(90deg, #7b2ff7 0%, #ff416c 100%);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+.top-nav .logo { font-weight:700; font-size:1.1rem; display:flex; align-items:center; gap:10px; }
+.top-nav .logo-mark { display:inline-flex; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background: rgba(255,255,255,0.12); font-weight:800; color:#fff; }
+.top-nav .nav-links { display:flex; gap:14px; align-items:center; }
+.top-nav .nav-links a { color:rgba(255,255,255,0.95); text-decoration:none; padding:6px 10px; border-radius:8px; }
+.top-nav .nav-links a:hover { background: rgba(255,255,255,0.08); }
+.top-nav .nav-actions { display:flex; gap:12px; align-items:center; }
+.profile-dropdown { position:relative; }
+.profile-dropdown .dropdown-menu { display:none; position:absolute; right:0; top:48px; background:#fff; color:#111; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.12); min-width:160px; overflow:hidden; }
+.profile-dropdown .dropdown-menu a { display:block; padding:10px 12px; color:inherit; text-decoration:none; }
+.profile-dropdown .dropdown-menu a:hover { background:#f5f5f5; }
+.profile-avatar { width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.2); cursor:pointer; }
+
+/* Gradient Post button */
+.btn-gradient { background: linear-gradient(90deg,#7b2ff7,#ff416c); color:white; border:none; }
+.btn-gradient:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(123,47,247,0.18); }
+
+/* Ensure header doesn't overlap the content on small screens */
+.main-wrapper { 
+    /* Leave extra space so the feed sits fully below the sticky header
+       and any optional debug/banner shown in dev. Increase if header
+       height or banners change. */
+    padding-top: 120px; 
+}
+@media (max-width: 768px) {
+    /* Reduce top padding on smaller screens to avoid excessive whitespace */
+    .main-wrapper { padding-top: 96px; }
+}
+@media (max-width: 480px) {
+    .main-wrapper { padding-top: 80px; }
+}
+
+/* Page container / layout centering */
+.container {
+    max-width: 1100px;
+    /* Center the overall container horizontally below the header */
+    margin: 0 auto; /* center the container */
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+/* Center the main content area and keep feed and sidebar together
+   inside a centered inner wrapper. Use flex layout so the sidebar and
+   feed appear merged rather than the sidebar floating outside the feed. */
+.main-content { display:flex; gap:24px; width:100%; align-items:flex-start; }
+.main-content-inner { max-width: 1100px; margin: 0 auto; width:100%; display:flex; gap:24px; align-items:flex-start; }
+
+/* Nudge the centered feed block left so it sits in the center-left empty area
+    visible in the screenshots. Disabled on smaller screens. */
+
+/* Feed and sidebar sizes inside the centered inner container */
+.main-content-inner .feed { flex: 1 1 0; min-width: 0; max-width: 720px; }
+.main-content-inner .sidebar { flex: 0 0 260px; max-width: 260px; width: 260px; }
+
+@media (max-width: 992px) {
+    /* Stack on small screens */
+    .main-content-inner { display: block; }
+    .main-content-inner .feed { margin: 0; max-width: 100%; }
+    .main-content-inner .sidebar { display: none; }
+}
+
+/* Disable the left nudge on narrow/medium screens so layout stays centered */
+.main-content-inner { transform: none; }
+
+/* Keep the nudge on most desktop sizes; disable only on narrower viewports */
+@media (max-width: 1200px) {
+    .main-content-inner { transform: none; }
+}
+
+/* Constrain posts column for better readability */
+/* Ensure feed stacks top-to-bottom and center create-post */
+.feed { display:flex; flex-direction:column; gap:1rem; }
+
+/* Debug highlight for create-post so it's easy to spot during development */
+.create-post { border-left: 6px solid rgba(123,47,247,0.08); box-shadow: 0 12px 30px rgba(123,47,247,0.04); }
+
+.create-post { display: block !important; z-index: 50; width: 100%; max-width: 720px; margin: 0 auto 1rem; }
+
+.posts { max-width: 720px; margin: 0 auto; width: 100%; }
+
+#posts-container { margin-top: 0; }
+
+/* Client-rendered posts container (used by JS) */
+#posts-container { max-width: 720px; margin: 0 auto; width: 100%; }
+
+/* Mobile responsive tweaks */
+@media (max-width: 992px) {
+    .container { max-width: 920px; padding: 0 12px; }
+    .sidebar { display: none; }
+    .feed { width: 100%; }
+    .top-nav .nav-links { display: none; }
+    .top-nav .nav-actions { gap:8px; }
+}
+
+@media (max-width: 480px) {
+    .posts { padding: 0; }
+    .create-post textarea { min-height: 80px; }
+    .post { padding: 12px; }
+}
+
+/* Subtle card polish */
+.post, .create-post, .sidebar-section, .group-card {
+    border: 1px solid rgba(15,15,15,0.04);
+    box-shadow: 0 6px 18px rgba(19,19,24,0.04);
+}
+.create-post { padding: 18px; }
+.post { transition: transform 0.12s ease, box-shadow 0.12s ease; }
+.post:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(19,19,24,0.06); }
+
+/* Hamburger / mobile nav styles */
+.nav-toggle { display:none; background:transparent; border:none; color:white; font-size:1.1rem; padding:6px; cursor:pointer; }
+.nav-links.mobile-open { display:flex !important; position:absolute; left:12px; right:12px; top:58px; background:white; color:#111; flex-direction:column; gap:8px; padding:12px; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.12); z-index:2100; }
+.nav-links.mobile-open a { color: #111; }
+
+@media (max-width: 992px) {
+    .nav-toggle { display:inline-flex; }
+    .nav-links { display:none; }
+}
+
+/* Live New Posts Notification Bar */
+#new-posts-bar {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1100;
+    background: var(--primary);
+    color: #fff;
+    text-align: center;
+    padding: 12px 0;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    letter-spacing: 0.5px;
+    transition: top 0.3s, opacity 0.3s;
+}
+#new-posts-bar:hover {
+    background: var(--primary-dark);
+}
+</style>
+<!-- Live New Posts Notification Bar -->
+<div id="new-posts-bar">New posts available! Click to refresh.</div>
+<script>
+// Live New Posts Notification Bar logic
+// Keep feedSort global so other scripts (new-post notifier) can read it
+var feedSort = 'newest';
+let latestPostId = null;
+function getLatestPostId() {
+    const firstPost = document.querySelector('.post');
+    return firstPost ? firstPost.id.replace('post-', '') : null;
+}
+function checkForNewPosts() {
+    // Use the global feedSort (set by the feed loader) or fallback to the select value
+    const sortEl = document.getElementById('sort-feed');
+    const effectiveSort = (typeof feedSort !== 'undefined' && feedSort) ? feedSort : (sortEl ? sortEl.value : 'newest');
+    fetch(`/api/feed?sort=${effectiveSort}&offset=0&limit=1`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.posts && data.posts.length) {
+                const newId = data.posts[0].id;
+                if (latestPostId && newId != latestPostId) {
+                    const newPostsBar = document.getElementById('new-posts-bar');
+                    if (newPostsBar) newPostsBar.style.display = 'block';
+                }
+            }
+        });
+}
+const _newPostsBar = document.getElementById('new-posts-bar');
+if (_newPostsBar) {
+    _newPostsBar.onclick = function() {
+        this.style.display = 'none';
+        if (typeof loadFeedPosts === 'function') loadFeedPosts({reset:true});
+        setTimeout(() => { latestPostId = getLatestPostId(); }, 500);
+    };
+}
+// Initialize latestPostId after first load
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(() => { latestPostId = getLatestPostId(); }, 1000);
+    setInterval(checkForNewPosts, 30000); // check every 30s
+});
+</script>
+<style>
+/* MOVE FEED LEFT INTO CENTER AREA */
+.feed-wrapper,
+#feed-section,
+#posts-container,
+.feed,
+.posts {
+    max-width: 700px !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+/* Reduce unnecessary spacing */
+.page-content,
+.main-content {
+    padding-left: 20px !important;
+}
+
+/* Remove accidental large left gaps */
+/* Removed global left-margin reset to allow normal centering of containers */
+/* (This rule forced all elements to align to the left - disabling it centers the layout) */
+/* body * { margin-left: 0 !important; } */
+
+/* Keep sidebar aligned on right */
+.sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 80px;
+}
+
+/* Ensure mood/time-capsule selectors appear above surrounding content */
+#mood-selector, #time-capsule-selector {
+    position: relative;
+    z-index: 60;
+}
+/* Ensure create-post and its option buttons are clickable above any nearby layers */
+.create-post, .post-option, #media-option, #mood-option, #time-capsule-option {
+    position: relative;
+    z-index: 80;
+    pointer-events: auto;
+}
+</style>
+<style>
+/* Back to Top Button */
+#back-to-top-btn {
+    display: none;
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    z-index: 1200;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s, opacity 0.2s;
+    opacity: 0.85;
+}
+#back-to-top-btn:hover {
+    background: var(--primary-dark);
+    opacity: 1;
+}
+</style>
+<!-- Back to Top Button -->
+<button id="back-to-top-btn" title="Back to Top">↑</button>
+<script>
+// Back to Top Button logic
+const backToTopBtn = document.getElementById('back-to-top-btn');
+</script>
+<style>
+.groups-list, .mood-list { 
+    list-style: none; 
+    padding: 0; 
+}
+
+.groups-list li, .mood-list li { 
+    margin-bottom: 0.8rem; 
+}
+
+.groups-list a, .mood-list a { 
+    text-decoration: none; 
+    color: var(--gray-700); 
+    display: flex; 
+    align-items: center; 
+    padding: 0.5rem; 
+    border-radius: var(--radius); 
+    transition: var(--transition); 
+    gap: 0.5rem; 
+}
+
+.groups-list a:hover, .mood-list a:hover { 
+    background-color: var(--gray-100); 
+    color: var(--primary); 
+}
+
+.groups-list i, .mood-list i { 
+    width: 20px; 
+    text-align: center; 
+}
+
+.mood-color { 
+    width: 12px; 
+    height: 12px; 
+    border-radius: 50%; 
+    margin-right: 10px; 
+}
+
+.mood-happy { background-color: var(--success); }
+.mood-chill { background-color: var(--primary); }
+.mood-sad { background-color: var(--warning); }
+.mood-inspired { background-color: var(--accent); }
+
+/* Feed content */
+.create-post { 
+    background-color: white; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    box-shadow: var(--shadow-sm); 
+    margin-bottom: 2rem; 
+    transition: var(--transition); 
+}
+
+.create-post:hover { 
+    box-shadow: var(--shadow-md); 
+}
+
+.create-post textarea { 
+    width: 100%; 
+    min-height: 100px; 
+    border: 1px solid var(--gray-300); 
+    border-radius: var(--radius); 
+    padding: 1rem; 
+    margin-bottom: 1rem; 
+    resize: vertical; 
+    font-family: inherit; 
+    transition: var(--transition); 
+}
+
+.create-post textarea:focus { 
+    border-color: var(--primary); 
+    outline: none; 
+    box-shadow: 0 0 0 3px rgba(67,97,238,0.1); 
+}
+
+.post-options { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 0.75rem; 
+    margin-bottom: 1rem; 
+}
+
+.post-option { 
+    display: flex; 
+    align-items: center; 
+    background-color: var(--gray-100); 
+    padding: 0.5rem 1rem; 
+    border-radius: 20px; 
+    cursor: pointer; 
+    transition: var(--transition); 
+    gap: 0.5rem; 
+    font-size: 0.9rem; 
+}
+
+.post-option:hover { 
+    background-color: var(--gray-200); 
+}
+
+.post-option i { 
+    color: var(--primary); 
+}
+
+/* Ensure long filenames don't push the Post button off-screen */
+#media-option span {
+    display: inline-block;
+    max-width: 140px; /* keep smaller so actions remain visible */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    cursor: default;
+}
+
+.create-post .post-options { flex: 1 1 auto; min-width: 0; }
+.create-post .post-actions .btn { white-space: nowrap; }
+/* Place the Post button below selectors and center it in the create-post card */
+.create-post {
+    position: relative; /* allow absolute positioning of the Post button */
+    padding-bottom: 72px; /* reserve space for the button so it doesn't overlap content */
+}
+.create-post .post-actions { 
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 30;
+}
+
+/* Floating Post button on bottom-left inside create-post */
+.floating-post-btn {
+    position: absolute;
+    left: 16px;
+    bottom: 12px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 480px) {
+    .floating-post-btn { left: 12px; bottom: 8px; }
+}
+
+/* Share modal search loading UI */
+.share-user-list .search-loading { display:flex; align-items:center; gap:8px; padding:8px; color:var(--gray-600); }
+.share-user-list .spinner {
+    width:16px; height:16px; border:2px solid rgba(0,0,0,0.12); border-top-color: var(--primary); border-radius:50%; animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+
+@media (max-width: 480px) {
+    .create-post { padding-bottom: 88px; }
+    .create-post .post-actions { bottom: 10px; }
+}
+
+.post-actions { 
+    display: flex; 
+    justify-content: flex-end; 
+    align-items: center; 
+    flex-wrap: nowrap; /* prevent the actions (Post button) from wrapping to a new line */
+    gap: 1rem; 
+}
+
+.mood-selector, .time-capsule-selector { 
+    display: flex; 
+    align-items: center; 
+    gap: 0.5rem; 
+}
+
+.mood-selector select, .time-capsule-selector select { 
+    padding: 8px 12px; 
+    border: 1px solid var(--gray-300); 
+    border-radius: var(--radius); 
+    font-family: inherit; 
+    transition: var(--transition); 
+}
+
+.mood-selector select:focus, .time-capsule-selector select:focus { 
+    border-color: var(--primary); 
+    outline: none; 
+    box-shadow: 0 0 0 3px rgba(67,97,238,0.1); 
+}
+
+.btn { 
+    display: inline-flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 0.5rem; 
+    padding: 8px 16px; 
+    border: none; 
+    border-radius: var(--radius); 
+    font-weight: 500; 
+    cursor: pointer; 
+    transition: var(--transition); 
+    text-decoration: none; 
+}
+
+.btn-primary { 
+    background-color: var(--primary); 
+    color: white; 
+}
+
+.btn-primary:hover { 
+    background-color: var(--primary-dark); 
+    transform: translateY(-1px); 
+    box-shadow: var(--shadow-md); 
+}
+
+.posts { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 1.5rem; 
+    margin: 0 auto; /* center posts column inside the container */
+}
+
+.post { 
+    background-color: white; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    box-shadow: var(--shadow-sm); 
+    transition: var(--transition); 
+}
+
+.post-user { 
+    width: 40px; 
+    height: 40px; 
+    border-radius: 50%; 
+    background-color: var(--gray-200); 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    flex-shrink: 0; 
+    font-weight: 600; 
+}
+
+.post-user-info h3 { 
+    font-size: 1rem; 
+    margin-bottom: 2px; 
+    color: var(--gray-800); 
+}
+
+.post-user-info span { 
+    font-size: 0.8rem; 
+    color: var(--gray-500); 
+}
+
+.post-content p { 
+    line-height: 1.6; 
+    margin-bottom: 1rem; 
+    color: var(--gray-800); 
+}
+
+.post-media { 
+    max-width: 100%; 
+    border-radius: 8px; 
+    margin-top: 10px; 
+}
+
+video.post-media { 
+    max-height: 400px; 
+}
+
+.post-mood { 
+    display: inline-flex; 
+    align-items: center; 
+    gap: 0.5rem; 
+    padding: 4px 12px; 
+    border-radius: 20px; 
+    font-size: 0.8rem; 
+    margin-bottom: 1rem; 
+    font-weight: 500; 
+}
+
+.mood-happy { background-color: rgba(76,201,240,0.2); color: var(--success); }
+.mood-chill { background-color: rgba(67,97,238,0.2); color: var(--primary); }
+.mood-sad { background-color: rgba(249,199,79,0.2); color: var(--warning); }
+.mood-inspired { background-color: rgba(247,37,133,0.2); color: var(--accent); }
+
+.post-footer { 
+    display: flex; 
+    border-top: 1px solid var(--gray-200); 
+    padding-top: 1rem; 
+}
+
+.post-action { 
+    display: flex; 
+    align-items: center; 
+    color: var(--gray-600); 
+    cursor: pointer; 
+    transition: var(--transition); 
+    gap: 0.5rem; 
+    padding: 0.5rem; 
+    border-radius: var(--radius); 
+}
+
+.post-action:hover { 
+    color: var(--primary); 
+    background-color: var(--gray-100); 
+}
+
+.post-action.liked i { 
+    color: var(--danger); 
+}
+
+.post-action i { 
+    font-size: 0.9rem; 
+}
+
+/* Additional CSS for new functionality */
+.liked {
+    color: #e0245e;
+}
+
+.comment {
+    border-top: 1px solid #eee;
+    padding: 10px;
+    margin-top: 10px;
+}
+
+.comment-form {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.comment-form textarea {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+.edit-post-form {
+    display: none;
+    margin-top: 10px;
+}
+
+.edit-post-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+/* Group management styles */
+.group-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.group-card:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.group-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.group-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.group-members {
+    color: var(--gray-600);
+    font-size: 0.9rem;
+}
+
+/* Follow button styles */
+.follow-btn, .unfollow-btn {
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.follow-btn {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+}
+
+.follow-btn:hover {
+    background-color: var(--primary-dark);
+}
+
+.unfollow-btn {
+    background-color: var(--gray-200);
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+}
+
+.unfollow-btn:hover {
+    background-color: var(--gray-300);
+}
+
+/* Time capsule styles */
+.time-capsule-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    background: var(--gray-100);
+    margin-bottom: 8px;
+    cursor: pointer;
+}
+
+.time-capsule-option:hover {
+    background: var(--gray-200);
+}
+
+.time-capsule-option.selected {
+    background: rgba(67, 97, 238, 0.1);
+    border: 1px solid var(--primary);
+}
+
+/* Modal styles */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 500px;
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+/* User profile link styles */
+.user-profile-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: var(--transition);
+}
+
+.user-profile-link:hover {
+    color: var(--primary);
+}
+
+/* Online status indicator */
+.online-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--success);
+    margin-left: 5px;
+}
+
+.offline-status {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--gray-400);
+    margin-left: 5px;
+}
+
+/* Wellness Reminder */
+.wellness-reminder { 
+    position: fixed; 
+    bottom: 20px; 
+    right: 20px; 
+    background-color: white; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    box-shadow: var(--shadow-lg); 
+    max-width: 300px; 
+    transform: translateY(150%); 
+    transition: transform 0.5s ease; 
+    z-index: 1000; 
+}
+
+.wellness-reminder.show { 
+    transform: translateY(0); 
+}
+
+.wellness-reminder h3 { 
+    display: flex; 
+    align-items: center; 
+    margin-bottom: 1rem; 
+    color: var(--primary); 
+    gap: 0.5rem; 
+}
+
+.wellness-reminder p { 
+    margin-bottom: 1rem; 
+    line-height: 1.6; 
+    color: var(--gray-700); 
+}
+
+.wellness-actions { 
+    display: flex; 
+    justify-content: flex-end; 
+}
+
+/* Responsive */
+@media (max-width: 992px) { 
+    .main-content { 
+        flex-direction: column; 
+    } 
+    .sidebar { 
+        flex: 1; 
+        position: static; 
+        width: 100%;
+    } 
+}
+
+@media (max-width: 768px) { 
+    .post-options { 
+        flex-direction: column; 
+        gap: 0.5rem; 
+    } 
+    .post-actions { 
+        flex-direction: column; 
+        align-items: stretch; 
+        gap: 1rem; 
+    } 
+    .mood-selector, .time-capsule-selector { 
+        width: 100%; 
+        justify-content: space-between; 
+    } 
+    .post-footer { 
+        flex-wrap: wrap; 
+        gap: 0.5rem; 
+    } 
+    .post-action { 
+        flex: 1; 
+        justify-content: center; 
+    } 
+}
+
+/* New styles for enhanced features */
+.sidebar-section .user-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    border-radius: var(--radius);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.sidebar-section .user-item:hover {
+    background-color: var(--gray-100);
+}
+
+.sidebar-section .user-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--gray-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.sidebar-section .user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebar-section .user-name {
+    font-weight: 500;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar-section .user-status {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+}
+
+.chat-notification {
+    position: relative;
+}
+
+.chat-notification::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--danger);
+}
+
+.empty-feed {
+    text-align: center;
+    padding: 3rem;
+    color: var(--gray-500);
+}
+
+.empty-feed i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    color: var(--gray-300);
+}
+
+.empty-feed h3 {
+    margin-bottom: 0.5rem;
+    color: var(--gray-600);
+}
+
+.empty-feed p {
+    margin-bottom: 1.5rem;
+}
+
+/* Real-time notification styles */
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: var(--danger);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* Animation for new content */
+@keyframes highlight {
+    0% { background-color: rgba(67, 97, 238, 0.1); }
+    100% { background-color: transparent; }
+}
+
+.new-content {
+    animation: highlight 2s ease;
+}
+
+/* Search container styles */
+.search-container {
+    background-color: white;
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid var(--gray-300);
+    border-radius: 20px;
+    outline: none;
+    font-size: 0.9rem;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+.search-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    margin-top: 5px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.search-result-item {
+    padding: 10px 15px;
+    border-bottom: 1px solid var(--gray-200);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-result-item:hover {
+    background: var(--gray-100);
+}
+
+.search-result-item img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-result, .post-result, .group-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.no-results {
+    padding: 15px;
+    text-align: center;
+    color: var(--gray-500);
+}
+
+/* Notification styles */
+.notification-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1100;
+}
+
+.notification {
+    padding: 12px 20px;
+    margin-bottom: 10px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+    max-width: 350px;
+}
+
+.notification.success {
+    background-color: rgba(76, 201, 240, 0.1);
+    border-left: 4px solid var(--success);
+    color: var(--success);
+}
+
+.notification.error {
+    background-color: rgba(249, 65, 68, 0.1);
+    border-left: 4px solid var(--danger);
+    color: var(--danger);
+}
+
+.notification.info {
+    background-color: rgba(67, 97, 238, 0.1);
+    border-left: 4px solid var(--primary);
+    color: var(--primary);
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Edit/Delete buttons */
+.edit-delete-actions {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+}
+
+.edit-post-btn, .delete-post-btn {
+    background: none;
+    border: none;
+    color: var(--gray-600);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    transition: var(--transition);
+}
+
+.edit-post-btn:hover {
+    color: var(--primary);
+    background-color: var(--gray-100);
+}
+
+.delete-post-btn:hover {
+    color: var(--danger);
+    background-color: var(--gray-100);
+}
+
+/* Create group section */
+.create-group-section {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+}
+</style>
+
+</head>
+<body>
+    
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="brand">
+                    <div class="logo-icon">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <a href="/feed" class="logo-text">Connectify</a>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="/feed" class="active"><i class="fas fa-home"></i> Feed</a></li>
+                    <!-- Groups page merged into Home feed -->
+                    <li><a href="/profile" class=""><i class="fas fa-user"></i> Profile</a></li>
+                    
+                    <li><a href="/login"><i class="fas fa-sign-in-alt"></i> Login</a></li>
+                    
+                </ul>
+                <!-- Development helper: Dev Login (safe — route only allows debug mode) -->
+                <a href="/__dev_login" class="btn btn-outline" title="Dev Login (development only)" style="padding:6px 10px; font-size:0.9rem; margin-right:8px;">Dev Login</a>
+
+                <!-- Updated user profile section -->
+                <div class="user-actions">
+                    <div class="user-profile">
+                        
+                            <i class="fas fa-user"></i>
+                        
+                    </div>
+                    <span id="username">
+                        
+                            Guest
+                        
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash messages -->
+    
+        
+    
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            
+<!-- Top navigation removed from this template to avoid duplicate header (use site-wide header in base.html) -->
+<!-- Debug banner removed in production templates -->
+<script>
+// Lightweight fallback for showNotification so early scripts won't throw.
+if (typeof window.showNotification !== 'function') {
+    window.showNotification = function(message, type) {
+        try {
+            console.log('showNotification', type, message);
+            var container = document.getElementById('notification-container') || document.getElementById('ajax-debug');
+            if (container) {
+                // append simple transient message
+                var n = document.createElement('div');
+                n.style.padding = '8px 10px';
+                n.style.marginBottom = '6px';
+                n.style.borderRadius = '6px';
+                n.style.background = (type === 'success') ? 'rgba(76,201,240,0.08)' : (type === 'error' ? 'rgba(249,65,68,0.08)' : 'rgba(0,0,0,0.04)');
+                n.textContent = message;
+                container.appendChild(n);
+                setTimeout(function(){ n.remove(); }, 4000);
+            }
+        } catch (e) { console.log('showNotification fallback error', e); }
+    };
+}
+</script>
+<div class="main-wrapper">
+<div class="container">
+    <div class="main-content">
+        <div class="main-content-inner">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3><i class="fas fa-users"></i> Your Groups</h3>
+                <ul class="groups-list">
+                    <li><a href="#" data-group-id="1"><i class="fas fa-code"></i> Web Developers</a></li>
+                    <li><a href="#" data-group-id="2"><i class="fas fa-camera"></i> Photography</a></li>
+                    <li><a href="#" data-group-id="3"><i class="fas fa-running"></i> Fitness Community</a></li>
+                    <li><a href="#" id="discover-groups"><i class="fas fa-plus"></i> Discover More</a></li>
+                </ul>
+            </div>
+            
+            <!-- Online Users Section -->
+            <div class="sidebar-section">
+                <h3><i class="fas fa-circle"></i> Online Now</h3>
+                <div id="online-users-list">
+                    <!-- Online users will be loaded here dynamically -->
+                </div>
+            </div>
+
+            <!-- Group Management Section -->
+            <div class="sidebar-section" id="group-management">
+                <h3><i class="fas fa-layer-group"></i> Manage Groups</h3>
+                <div id="user-groups-list">
+                    <!-- User's groups will be loaded here dynamically -->
+                </div>
+                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" id="create-group-btn">
+                    <i class="fas fa-plus"></i> Create New Group
+                </button>
+            </div>
+
+            <div class="sidebar-section">
+                <h3><i class="fas fa-filter"></i> Filter by Mood</h3>
+                <ul class="mood-list">
+                    <li><a href="#" data-mood="happy"><span class="mood-color mood-happy"></span> Happy</a></li>
+                    <li><a href="#" data-mood="chill"><span class="mood-color mood-chill"></span> Chill</a></li>
+                    <li><a href="#" data-mood="inspired"><span class="mood-color mood-inspired"></span> Inspired</a></li>
+                    <li><a href="#" data-mood="sad"><span class="mood-color mood-sad"></span> Reflective</a></li>
+                    <li><a href="#" id="show-all-posts"><i class="fas fa-eye"></i> Show All</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-section">
+                <h3><i class="fas fa-heart"></i> Wellness Tip</h3>
+                <p>Remember to take breaks from scrolling. Your mental health is important! 💙</p>
+            </div>
+        </div>
+
+        <!-- Feed -->
+        <div class="feed">
+            <!-- Stories carousel (simple horizontal scroll) -->
+            <div class="stories" style="display:flex;gap:12px;overflow-x:auto;padding:12px 6px;margin-bottom:12px;">
+                
+                
+                <div class="story-card" style="min-width:84px;max-width:84px;background:white;border-radius:12px;padding:8px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:8px;">
+                    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">U</div>
+                    <div style="font-size:0.78rem;color:var(--gray-700);">User 1</div>
+                </div>
+                
+                <div class="story-card" style="min-width:84px;max-width:84px;background:white;border-radius:12px;padding:8px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:8px;">
+                    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">U</div>
+                    <div style="font-size:0.78rem;color:var(--gray-700);">User 2</div>
+                </div>
+                
+                <div class="story-card" style="min-width:84px;max-width:84px;background:white;border-radius:12px;padding:8px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:8px;">
+                    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">U</div>
+                    <div style="font-size:0.78rem;color:var(--gray-700);">User 3</div>
+                </div>
+                
+                <div class="story-card" style="min-width:84px;max-width:84px;background:white;border-radius:12px;padding:8px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:8px;">
+                    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">U</div>
+                    <div style="font-size:0.78rem;color:var(--gray-700);">User 4</div>
+                </div>
+                
+                <div class="story-card" style="min-width:84px;max-width:84px;background:white;border-radius:12px;padding:8px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;gap:8px;">
+                    <div style="width:56px;height:56px;border-radius:50%;background:linear-gradient(90deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;">U</div>
+                    <div style="font-size:0.78rem;color:var(--gray-700);">User 5</div>
+                </div>
+                
+                
+            </div>
+
+            <!-- Search Container -->
+            <div class="search-container">
+                <div class="search-box">
+                    <input type="text" id="search-input" placeholder="Search users, posts, groups...">
+                    <button id="search-btn" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                </div>
+                <div id="search-results" class="search-results"></div>
+            </div>
+
+            <div class="create-post">
+                <form method="POST" action="/create_post" enctype="multipart/form-data" id="post-form">
+                    <input type="hidden" name="csrf_token" value="IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U"/>
+                    <div style="display:flex; gap:12px; align-items:flex-start;">
+                        <div style="flex:0 0 48px;">
+                            
+                                <div class="post-user" style="width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--gray-200);">J</div>
+                            
+                        </div>
+                        <div style="flex:1; min-width:0;">
+                            <textarea name="content" placeholder="What's on your mind?" aria-label="Create post"></textarea>
+
+                            <div class="post-options" style="margin-top:8px;">
+                                <label class="post-option" id="media-option" for="media-upload" style="cursor:pointer;">
+                                    <i class="fas fa-image"></i>
+                                    <span>Photo/Video</span>
+                                    <input type="file" name="media" accept="image/*,video/*" style="display: none;" id="media-upload">
+                                </label>
+                                <div class="post-option" id="mood-option">
+                                    <i class="fas fa-smile"></i><span>Mood</span>
+                                </div>
+                                <div class="post-option" id="time-capsule-option">
+                                    <i class="fas fa-clock"></i><span>Time Capsule</span>
+                                </div>
+                            </div>
+
+                            <!-- Mood Selector (initially hidden) -->
+                            <div class="mood-selector" id="mood-selector" style="display: none; margin-top:8px;">
+                                <label for="mood">Mood:</label>
+                                <select name="mood" id="mood">
+                                    <option value="">How are you feeling?</option>
+                                    <option value="happy">😊 Happy</option>
+                                    <option value="excited">😆 Excited</option>
+                                    <option value="chill">😌 Chill</option>
+                                    <option value="inspired">💡 Inspired</option>
+                                    <option value="sad">😢 Sad</option>
+                                </select>
+                            </div>
+
+                            <!-- Time Capsule Selector (initially hidden) -->
+                            <div class="time-capsule-selector" id="time-capsule-selector" style="display: none; margin-top:8px;">
+                                <label for="time-capsule">Schedule Post:</label>
+                                <select name="time-capsule" id="time-capsule">
+                                    <option value="">Post now</option>
+                                    <option value="1h">In 1 hour</option>
+                                    <option value="3h">In 3 hours</option>
+                                    <option value="6h">In 6 hours</option>
+                                    <option value="12h">In 12 hours</option>
+                                    <option value="24h">In 24 hours</option>
+                                </select>
+                            </div>
+
+                            <div class="post-actions">
+                                <button type="button" class="btn btn-gradient" id="inline-post-btn">
+                                    <i class="fas fa-paper-plane"></i> Post
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <!-- Floating Post button (also triggers the same form submit). Visible even if layout shifts -->
+                <button type="button" id="floating-post-btn" class="btn btn-gradient floating-post-btn">
+                    <i class="fas fa-paper-plane"></i> Post
+                </button>
+            </div>
+
+            <div style="display:flex; justify-content: flex-end; align-items:center; gap:1rem; margin-bottom:1rem;">
+                <label for="sort-feed" style="font-weight:500;">Sort by:</label>
+                <select id="sort-feed" style="padding:6px 12px; border-radius:8px; border:1px solid var(--gray-300);">
+                    <option value="newest">Newest</option>
+                    <option value="most_liked">Most Liked</option>
+                    <option value="most_commented">Most Commented</option>
+                </select>
+            </div>
+
+                        <button id="dark-mode-toggle" class="btn btn-secondary" style="position:fixed;top:20px;right:20px;z-index:2000;">🌙 Dark Mode</button>
+                        <script>
+                        (function(){
+                            // Single-instance dark mode initializer
+                            var darkModeBtn = document.getElementById('dark-mode-toggle');
+                            if (!darkModeBtn) return;
+                            darkModeBtn.onclick = function() {
+                                document.body.classList.toggle('dark-mode');
+                                if (document.body.classList.contains('dark-mode')) {
+                                    localStorage.setItem('theme', 'dark');
+                                    this.textContent = '☀️ Light Mode';
+                                } else {
+                                    localStorage.setItem('theme', 'light');
+                                    this.textContent = '🌙 Dark Mode';
+                                }
+                            };
+                            if (localStorage.getItem('theme') === 'dark') {
+                                document.body.classList.add('dark-mode');
+                                darkModeBtn.textContent = '☀️ Light Mode';
+                            }
+                        })();
+                        </script>
+                        <div class="posts" id="posts-container" style="position:relative;"></div>
+                        <!-- Temporary AJAX debug panel (visible to developer) -->
+                        <div id="ajax-debug" style="position:fixed;bottom:12px;left:12px;z-index:9999;background:#fff;border:1px solid rgba(0,0,0,0.08);padding:10px;border-radius:8px;max-width:380px;max-height:240px;overflow:auto;font-size:0.85rem;box-shadow:0 6px 20px rgba(0,0,0,0.08);">AJAX debug: idle</div>
+<script>
+// Infinite scroll feed logic
+document.addEventListener('DOMContentLoaded', function() {
+    const sortFeed = document.getElementById('sort-feed');
+    const postsContainer = document.getElementById('posts-container');
+
+    let feedOffset = 0;
+    const FEED_LIMIT = 10;
+    // assign to global feedSort declared earlier so other scripts can reference it
+    feedSort = sortFeed ? sortFeed.value : 'newest';
+    let feedLoading = false;
+    let feedHasMore = true;
+
+    function renderPosts(posts, append = false) {
+        const html = posts.map(post => {
+            // Default: reactions are empty or zero
+            const reactions = post.reactions || { 'like': 0, 'love': 0, 'laugh': 0, 'wow': 0, 'sad': 0 };
+            // Build media URL: server sometimes returns filename only, sometimes full path
+            let mediaHtml = '';
+            if (post.media_url) {
+                const mediaUrl = (typeof post.media_url === 'string' && post.media_url.startsWith('/static')) ? post.media_url : `/static/uploads/images/${post.media_url}`;
+                if (/\.(mp4|mov|avi|webm)$/i.test(mediaUrl)) {
+                    mediaHtml = `<video controls class="post-media"><source src="${mediaUrl}" type="video/mp4"></video>`;
+                } else {
+                    mediaHtml = `<img src="${mediaUrl}" class="post-media">`;
+                }
+            }
+            return `
+            <div class="post new-post-animate" id="post-${post.id}">
+                <div class="post-header">
+                    <a href="/user/${post.author_username}" class="user-profile-link">
+                        <div class="post-user">${post.author_username[0].toUpperCase()}</div>
+                        <div class="post-user-info">
+                            <h3>${post.author_username}</h3>
+                            <span>${post.created_at}</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="post-content">
+                    <p>${post.content}</p>
+                    ${post.mood ? `<div class="post-mood mood-${post.mood}">${post.mood}</div>` : ''}
+                    ${mediaHtml}
+                </div>
+                                <div class="post-footer">
+                                    <div class="post-action like-btn" data-post-id="${post.id}"><i class="fas fa-heart"></i> <span class="like-text">Like</span> <span class="like-count">${post.likes}</span></div>
+                                    <div class="post-action comment-btn" data-post-id="${post.id}"><i class="fas fa-comment"></i> Comment <span class="comment-count">${post.comments}</span></div>
+                                    <div class="post-action share-btn" data-post-id="${post.id}"><i class="fas fa-share"></i> Share <span class="share-count">${post.shares}</span></div>
+                                    <div class="post-action" data-post-id="${post.id}" title="Send">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </div>
+                                </div>
+            </div>
+            `;
+        }).join('');
+        
+        if (append) {
+            // Insert and trigger animation
+            const temp = document.createElement('div');
+            temp.innerHTML = html;
+            Array.from(temp.children).forEach(el => {
+                postsContainer.appendChild(el);
+                setTimeout(() => el.classList.remove('new-post-animate'), 700);
+            });
+        } else {
+            postsContainer.innerHTML = html;
+            // Remove animation after initial load
+            postsContainer.querySelectorAll('.new-post-animate').forEach(el => {
+                setTimeout(() => el.classList.remove('new-post-animate'), 700);
+            });
+        }
+    }
+
+    function loadFeedPosts({reset=false} = {}) {
+        if (feedLoading || !feedHasMore) return;
+        feedLoading = true;
+        if (reset) {
+            feedOffset = 0;
+            feedHasMore = true;
+            postsContainer.innerHTML = '';
+        }
+        fetch(`/api/feed?sort=${feedSort}&offset=${feedOffset}&limit=${FEED_LIMIT}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.posts && data.posts.length) {
+                    renderPosts(data.posts, !reset && feedOffset > 0);
+                    feedOffset += data.posts.length;
+                    feedHasMore = data.has_more;
+                } else {
+                    feedHasMore = false;
+                }
+            })
+            .finally(() => { feedLoading = false; });
+    }
+
+    // Expose loader globally so other scripts (e.g., New Posts bar) can call it
+    window.loadFeedPosts = loadFeedPosts;
+
+    // Initial load
+    loadFeedPosts();
+
+    // Sort change
+    if (sortFeed) {
+        sortFeed.addEventListener('change', function() {
+            feedSort = this.value;
+            loadFeedPosts({reset:true});
+        });
+    }
+
+    // Infinite scroll
+    window.addEventListener('scroll', function() {
+        if (!feedHasMore || feedLoading) return;
+        const scrollY = window.scrollY || window.pageYOffset;
+        const windowH = window.innerHeight;
+        const docH = document.documentElement.scrollHeight;
+        if (scrollY + windowH > docH - 300) {
+            loadFeedPosts();
+        }
+    });
+});
+</script>
+                
+                    
+                    <div class="post" id="post-1">
+                        <div class="post-header">
+                            <a href="/profile/john_doe" class="user-profile-link">
+                                <div class="post-user">
+                                    
+                                        J
+                                    
+                                </div>
+                                <div class="post-user-info">
+                                    <h3>john_doe</h3>
+                                    <span>September 14, 2025 at 06:36 PM</span>
+                                </div>
+                            </a>
+                            
+                            <div class="edit-delete-actions">
+                                <button class="edit-post-btn" data-post-id="1">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="delete-post-btn" data-post-id="1">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                            
+                        </div>
+                        <div class="post-content">
+                            <p>Just finished my morning meditation. Feeling refreshed and ready for the day! 🧘‍♀️</p>
+                            
+                            <div class="post-mood mood-chill">
+                                
+                                
+                                😌 
+                                
+                                
+                                Chill
+                            </div>
+                            
+                            
+                        </div>
+                        <div class="post-footer">
+                            <div class="post-action like-btn " data-post-id="1" title="Like">
+                                <i class="fas fa-heart"></i> <span class="like-text">Like</span> <span class="like-count">0</span>
+                            </div>
+                            <div class="post-action comment-btn" data-post-id="1" title="Comment">
+                                <i class="fas fa-comment"></i> <span class="comment-count">0</span>
+                            </div>
+                            <div class="post-action share-btn" data-post-id="1" title="Share">
+                                <i class="fas fa-share"></i> <span class="share-count">0</span>
+                            </div>
+                            <div class="post-action" data-post-id="1" title="Send">
+                                <i class="fas fa-paper-plane"></i>
+                            </div>
+                            
+                        </div>
+<style>
+body.dark-mode {
+    background: #18191a;
+    color: #e4e6eb;
+}
+body.dark-mode .post, body.dark-mode .create-post, body.dark-mode .sidebar-section {
+    background: #242526;
+    color: #e4e6eb;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+body.dark-mode .post-action, body.dark-mode .btn {
+    color: #e4e6eb;
+}
+body.dark-mode .post-action:hover {
+    background: #3a3b3c;
+    color: #4cc9f0;
+}
+body.dark-mode .post-action.liked i {
+    color: #f94144;
+}
+body.dark-mode .btn-primary {
+    background: #3a0ca3;
+    color: #fff;
+}
+body.dark-mode .btn-primary:hover {
+    background: #4361ee;
+}
+body.dark-mode .sidebar-section {
+    background: #242526;
+    color: #e4e6eb;
+}
+body.dark-mode .modal-content {
+    background: #242526;
+    color: #e4e6eb;
+}
+    .post-action {
+        transition: background 0.2s, color 0.2s, transform 0.1s;
+    }
+    .post-action:active {
+        transform: scale(0.95);
+    }
+    .post-action.liked i {
+        animation: heart-burst 0.3s;
+    }
+    @keyframes heart-burst {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.3); }
+        100% { transform: scale(1); }
+    }
+</style>
+<!-- Trending Posts Section removed per request -->
+<script>
+// Like & Share button AJAX (robust, no layout change)
+document.addEventListener('DOMContentLoaded', function() {
+    // Share modal logic
+    // Prevent creating the share modal multiple times if this script runs more than once
+    let shareModal = document.getElementById('share-modal');
+    if (!shareModal) {
+        shareModal = document.createElement('div');
+        shareModal.id = 'share-modal';
+        shareModal.style.display = 'none';
+        shareModal.innerHTML = `
+            <div class="modal-backdrop" style="position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.4);z-index:1000;"></div>
+            <div class="modal-content" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:2rem;border-radius:10px;z-index:1001;min-width:300px;max-width:90vw;position:relative;">
+                <button id="share-close-x" aria-label="Close" title="Close" style="position:absolute;top:8px;right:10px;border:none;background:transparent;font-size:1.2rem;cursor:pointer;color:#555;">&times;</button>
+                <h4 style="margin-top:0;">Select user to share with</h4>
+                <input type="text" id="share-user-search" placeholder="Search user..." style="width:100%;margin-bottom:10px;">
+                <div id="share-user-list" style="max-height:200px;overflow:auto;margin-bottom:10px;"></div>
+                <button id="share-cancel-btn" class="btn btn-secondary">Cancel</button>
+            </div>
+        `;
+        document.body.appendChild(shareModal);
+    }
+
+    let currentSharePostId = null;
+    let selectedUserId = null;
+
+    function openShareModal(postId) {
+        currentSharePostId = postId;
+        selectedUserId = null;
+        console.debug('openShareModal', postId);
+        shareModal.style.display = '';
+        const searchInputEl = document.getElementById('share-user-search');
+        if (searchInputEl) { searchInputEl.value = ''; searchInputEl.focus(); }
+        const listEl = document.getElementById('share-user-list');
+        if (listEl) listEl.innerHTML = '<div>Type to search users...</div>';
+    }
+    function closeShareModal() {
+        console.debug('closeShareModal');
+        shareModal.style.display = 'none';
+        currentSharePostId = null;
+        selectedUserId = null;
+    }
+    // Only close when clicking the backdrop itself (not from bubbling)
+    shareModal.querySelector('.modal-backdrop').onclick = function(e) { if (e.target === e.currentTarget) closeShareModal(); };
+    shareModal.querySelector('#share-cancel-btn').onclick = closeShareModal;
+    // Close button (top-right X)
+    const shareCloseX = shareModal.querySelector('#share-close-x');
+    if (shareCloseX) shareCloseX.onclick = closeShareModal;
+
+    // share buttons will be handled by delegated event listener below
+
+    // User search in share modal with loading state and debounce
+    (function(){
+        let shareSearchTimer = null;
+        const inputEl = document.getElementById('share-user-search');
+        const listDiv = document.getElementById('share-user-list');
+        if (!inputEl || !listDiv) return;
+
+        inputEl.addEventListener('input', function() {
+            const q = this.value.trim();
+            clearTimeout(shareSearchTimer);
+            if (!q) { listDiv.innerHTML = '<div>Type to search users...</div>'; return; }
+
+            // show loading state immediately
+            listDiv.innerHTML = `<div class="search-loading"><span class="spinner"></span> Searching...</div>`;
+
+            // debounce the network call
+            shareSearchTimer = setTimeout(() => {
+                inputEl.disabled = true;
+                fetch(`/api/search?q=${encodeURIComponent(q)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.users && data.users.length) {
+                            listDiv.innerHTML = data.users.map(u => `<div class="share-user-item" data-user-id="${u.id}" style="padding:5px;cursor:pointer;">${u.username}</div>`).join('');
+                            // Items will be handled by the delegated click listener on #share-user-list
+                        } else {
+                            listDiv.innerHTML = '<div>No users found.</div>';
+                        }
+                    })
+                    .catch(() => { listDiv.innerHTML = '<div class="no-results">Error searching users</div>'; })
+                    .finally(() => { inputEl.disabled = false; });
+            }, 300);
+        });
+    })();
+
+    // Handle clicks on items in the share user list (delegated) - perform the share action
+    const shareListDiv = document.getElementById('share-user-list');
+    if (shareListDiv) {
+        shareListDiv.addEventListener('click', function(ev) {
+            const item = ev.target.closest('.share-user-item');
+            if (!item) return;
+            ev.preventDefault(); ev.stopPropagation();
+            const targetUserId = item.getAttribute('data-user-id') || item.dataset.userId;
+            if (!targetUserId || !currentSharePostId) return;
+            // disable UI while sharing
+            item.style.pointerEvents = 'none';
+            const origText = item.textContent;
+            item.textContent = 'Sharing...';
+
+            // Use fetch with credentials and CSRF header
+            const csrf = (document.querySelector('input[name="csrf_token"]') || {}).value || '';
+            fetch(`/share_post/${currentSharePostId}`, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrf
+                },
+                body: JSON.stringify({ target_user_id: parseInt(targetUserId,10) })
+            }).then(async res => {
+                let data = {};
+                try { data = await res.json(); } catch (e) { /* ignore */ }
+                if (!res.ok) {
+                    showNotification((data.detail || data.error) || 'Error sharing post', 'error');
+                } else {
+                    showNotification('Post shared', 'success');
+                    // Update share-count in the UI for this post if present
+                    const postEl = document.getElementById(`post-${currentSharePostId}`);
+                    if (postEl) {
+                        const sc = postEl.querySelector('.share-count');
+                        if (sc && data.shares_count !== undefined) sc.textContent = data.shares_count;
+                    }
+                    closeShareModal();
+                }
+            }).catch(err => { console.debug('share error', err); showNotification('Network error sharing post','error'); })
+            .finally(() => { item.style.pointerEvents = ''; item.textContent = origText; });
+        });
+    }
+
+    // Search bar AJAX
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const searchResults = document.getElementById('search-results');
+    function doSearch() {
+        const q = searchInput.value.trim();
+        if (!q) { searchResults.style.display = 'none'; return; }
+        fetch(`/api/search?q=${encodeURIComponent(q)}`)
+            .then(res => res.json())
+            .then(data => {
+                let html = '';
+                if (data.users && data.users.length) {
+                    html += '<div><b>Users</b></div>';
+                    data.users.forEach(u => {
+                        html += `<div class='search-result-item user-result'><a href='/user/${u.username}'>${u.username}</a></div>`;
+                    });
+                }
+                if (data.posts && data.posts.length) {
+                    html += '<div><b>Posts</b></div>';
+                    data.posts.forEach(p => {
+                        html += `<div class='search-result-item post-result'><a href='#post-${p.id}'>${p.content.substring(0,40)}...</a></div>`;
+                    });
+                }
+                if (data.groups && data.groups.length) {
+                    html += '<div><b>Groups</b></div>';
+                    data.groups.forEach(g => {
+                        html += `<div class='search-result-item group-result'><a href='#'>${g.name}</a></div>`;
+                    });
+                }
+                if (!html) html = '<div class="no-results">No results found.</div>';
+                searchResults.innerHTML = html;
+                searchResults.style.display = 'block';
+            });
+    }
+    if (searchBtn) searchBtn.addEventListener('click', function(e) { e.preventDefault(); doSearch(); });
+    if (searchInput) searchInput.addEventListener('input', function() { if (this.value.length > 1) doSearch(); else if (searchResults) searchResults.style.display = 'none'; });
+    document.addEventListener('click', function(e) { if (searchResults && !searchResults.contains(e.target) && e.target !== searchInput) searchResults.style.display = 'none'; });
+
+    // Trending posts removed — no client-side fetch needed
+    // Delegated handlers: like, comment toggle/creation, share open
+    document.body.addEventListener('click', function(e) {
+        // Like button (delegated) - robust postId extraction
+        const likeBtn = e.target.closest('.like-btn');
+        if (likeBtn) {
+            e.preventDefault(); e.stopPropagation();
+            if (likeBtn.classList.contains('like-loading')) return;
+            likeBtn.classList.add('like-loading');
+            likeBtn.style.pointerEvents = 'none';
+            // robustly obtain postId
+            let postId = likeBtn.getAttribute('data-post-id') || likeBtn.dataset.postId;
+            if (!postId) {
+                const p = likeBtn.closest('.post');
+                if (p && p.id && p.id.indexOf('post-') === 0) postId = p.id.replace('post-', '');
+            }
+            if (!postId) {
+                likeBtn.classList.remove('like-loading'); likeBtn.style.pointerEvents = '';
+                return;
+            }
+            fetch(`/like_post/${postId}`, { method: 'POST', credentials: 'same-origin', headers: {'X-CSRFToken': getCSRF()} })
+            .then(async res => {
+                let data = {};
+                try { data = await res.json(); } catch (e) { /* ignore */ }
+                if (!res.ok) { showNotification(data.error || 'Error liking post', 'error'); return; }
+                if (data.liked !== undefined) {
+                    likeBtn.classList.toggle('liked', data.liked);
+                    const lt = likeBtn.querySelector('.like-text'); if (lt) lt.textContent = data.liked ? 'Liked' : 'Like';
+                    const lc = likeBtn.querySelector('.like-count'); if (lc && data.likes_count !== undefined) lc.textContent = data.likes_count;
+                }
+            })
+            .catch(()=>showNotification('Error liking post','error'))
+            .finally(()=>{ likeBtn.classList.remove('like-loading'); likeBtn.style.pointerEvents = ''; });
+            return;
+        }
+
+        // Comment button (delegated) - toggle/create comments section and focus textarea
+        const commentBtn = e.target.closest('.comment-btn');
+        if (commentBtn) {
+            e.preventDefault(); e.stopPropagation();
+            // Prefer explicit data-post-id, fall back to closest .post ancestor
+            let postId = commentBtn.getAttribute('data-post-id') || commentBtn.dataset.postId;
+            let postEl = null;
+            if (postId) {
+                postEl = document.getElementById(`post-${postId}`);
+            }
+            if (!postEl) {
+                // Find closest post container and derive id
+                postEl = commentBtn.closest('.post');
+                if (postEl && postEl.id && postEl.id.indexOf('post-') === 0) {
+                    postId = postEl.id.replace('post-', '');
+                }
+            }
+            if (!postEl || !postId) return;
+            let commentsSection = document.getElementById(`comments-${postId}`);
+            if (!commentsSection) {
+                // create comments section dynamically (for client-rendered posts)
+                try {
+                    commentsSection = document.createElement('div');
+                    commentsSection.className = 'comments-section';
+                    commentsSection.id = `comments-${postId}`;
+                    commentsSection.style.display = 'none';
+                    commentsSection.innerHTML = `
+                        <div id="comments-list-${postId}"></div>
+                        <form class="comment-form" data-post-id="${postId}">
+                            <input type="hidden" name="csrf_token" value="${(document.querySelector('input[name="csrf_token"]') || {}).value || ''}"/>
+                            <textarea name="content" placeholder="Write a comment..." required></textarea>
+                            <button type="submit" class="btn btn-primary">Comment</button>
+                        </form>
+                    `;
+                    postEl.appendChild(commentsSection);
+                } catch (err) { console.error('create comments section error', err); return; }
+            }
+            // toggle visibility
+            commentsSection.style.display = commentsSection.style.display === 'none' ? '' : 'none';
+            const ta = commentsSection.querySelector('textarea');
+            if (ta) ta.focus();
+            return;
+        }
+
+        // Share button (delegated) - open share modal if available
+        const shareBtn = e.target.closest('.share-btn');
+        if (shareBtn) {
+            e.preventDefault(); e.stopPropagation();
+            // Support missing data-post-id by using closest .post
+            let postId = shareBtn.getAttribute('data-post-id') || shareBtn.dataset.postId;
+            if (!postId) {
+                const p = shareBtn.closest('.post');
+                if (p && p.id && p.id.indexOf('post-') === 0) postId = p.id.replace('post-', '');
+            }
+            if (typeof openShareModal === 'function') {
+                openShareModal(postId);
+            } else {
+                console.debug('Share modal not initialized yet for post', postId);
+            }
+            return;
+        }
+    });
+
+    // Delegated submit handler for comment forms (supports dynamically created forms)
+    document.body.addEventListener('submit', function(e) {
+        const form = e.target.closest('.comment-form');
+        if (!form) return;
+        e.preventDefault();
+        const postId = form.getAttribute('data-post-id');
+        if (!postId) return;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.dataset.origText = submitBtn.textContent; submitBtn.textContent = 'Posting...'; }
+        const formData = new FormData(form);
+        fetch(`/add_comment/${postId}`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: formData
+        }).then(async res => {
+            let data = {};
+            try { data = await res.json(); } catch (e) { /* ignore */ }
+            if (!res.ok) {
+                showNotification(data.error || 'Error posting comment', 'error');
+                return;
+            }
+            // Append the new comment to the list
+            const listEl = document.getElementById(`comments-list-${postId}`);
+            if (listEl) {
+                const commentHtml = data.comment ? `<div class="comment"><a href="/user/${data.comment.user.username}" class="user-profile-link"><strong>${data.comment.user.username}</strong></a><p>${data.comment.content}</p><span>${data.comment.created_at}</span></div>` : `<div class="comment"><strong>You</strong><p>${form.querySelector('textarea').value}</p></div>`;
+                const temp = document.createElement('div');
+                temp.innerHTML = commentHtml;
+                listEl.appendChild(temp.firstElementChild);
+            }
+            // Clear textarea
+            const ta = form.querySelector('textarea');
+            if (ta) ta.value = '';
+            // update comment count in footer
+            const postEl = document.getElementById(`post-${postId}`);
+            if (postEl) {
+                const cc = postEl.querySelector('.comment-count');
+                if (cc) {
+                    const n = parseInt(cc.textContent || '0', 10) + 1;
+                    cc.textContent = n;
+                }
+            }
+        }).catch(err => {
+            console.error('comment submit error', err);
+            showNotification('Network error posting comment', 'error');
+        }).finally(() => {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = submitBtn.dataset.origText || 'Comment'; }
+        });
+    });
+});
+</script>
+                        <div class="comments-section" id="comments-1" style="display:none;">
+                            <div id="comments-list-1">
+                                
+                            </div>
+                            <form class="comment-form" data-post-id="1">
+                                    <input type="hidden" name="csrf_token" value="IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U"/>
+                                    <textarea name="content" placeholder="Write a comment..." required></textarea>
+                                <button type="submit" class="btn btn-primary">Comment</button>
+                            </form>
+                        </div>
+                        
+                        <div class="edit-post-form" id="edit-form-1">
+                            <textarea>Just finished my morning meditation. Feeling refreshed and ready for the day! 🧘‍♀️</textarea>
+                            <div class="edit-actions">
+                                <button class="btn btn-primary save-edit-btn" data-post-id="1">Save</button>
+                                <button class="btn cancel-edit-btn" data-post-id="1">Cancel</button>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                
+            </div>
+        </div>
+        </div>
+    </div>
+</div>
+
+<!-- close main-wrapper opened for header spacing -->
+</div>
+
+<!-- profile dropdown toggle -->
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const avatar = document.getElementById('profileAvatar');
+    const menu = document.getElementById('profileMenu');
+    if (!avatar || !menu) return;
+    avatar.addEventListener('click', function(e){
+        e.stopPropagation();
+        menu.style.display = (menu.style.display === 'block') ? 'none' : 'block';
+    });
+    document.addEventListener('click', function(){ if (menu) menu.style.display = 'none'; });
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    const navToggle = document.getElementById('navToggle');
+    const mainNav = document.getElementById('mainNav');
+    if (!navToggle || !mainNav) return;
+    navToggle.addEventListener('click', function(e){
+        const expanded = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        mainNav.classList.toggle('mobile-open');
+        // when opening, set focus to first link
+        if (!expanded) {
+            const first = mainNav.querySelector('a'); if (first) first.focus();
+        }
+    });
+});
+</script>
+
+<!-- Wellness Reminder -->
+<div class="wellness-reminder" id="wellnessReminder">
+    <h3><i class="fas fa-heart"></i> Wellness Check</h3>
+    <p>You've been scrolling for a while. How about taking a short break? 😊</p>
+    <div class="wellness-actions">
+        <button class="btn" id="dismiss-wellness">I'll take a break</button>
+    </div>
+</div>
+
+<!-- Create Group Modal -->
+<div class="modal" id="createGroupModal">
+    <div class="modal-content">
+        <div class="create-group-section">
+            <h3><i class="fas fa-users"></i> Create New Group</h3>
+            <form id="create-group-form">
+                <input type="hidden" name="csrf_token" value="IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U"/>
+                <div class="form-group">
+                    <label for="group-name">Group Name</label>
+                    <input type="text" id="group-name" name="group-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="group-description">Description</label>
+                    <textarea id="group-description" name="group-description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="group-privacy">Privacy</label>
+                    <select id="group-privacy" name="group-privacy">
+                        <option value="public">Public</option>
+                        <option value="private">Private</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn" id="cancel-create-group">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Group</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Send Message Modal -->
+<div class="modal" id="sendMessageModal">
+    <div class="modal-content">
+        <div class="create-group-section">
+            <h3><i class="fas fa-paper-plane"></i> Send Message</h3>
+            <form id="send-message-form">
+                <input type="hidden" name="csrf_token" value="IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U"/>
+                <div class="form-group">
+                    <label for="message-recipient">To</label>
+                    <select id="message-recipient" required>
+                        <option value="">Select a user</option>
+                        <!-- Users will be populated dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="message-content">Message</label>
+                    <textarea id="message-content" required placeholder="Write your message..."></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn" id="cancel-message">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Notification Container -->
+<div class="notification-container" id="notification-container"></div>
+
+<script>
+// Initialize SocketIO for real-time features
+// const socket = io(); // Uncomment when you have SocketIO set up
+
+// Global variables
+let currentUserId = null;
+
+// Utility function to show notifications
+function showNotification(message, type) {
+    try {
+        let notificationContainer = document.getElementById('notification-container');
+        // If container doesn't exist, try to create one at top-right of body
+        if (!notificationContainer) {
+            try {
+                notificationContainer = document.createElement('div');
+                notificationContainer.id = 'notification-container';
+                notificationContainer.style.position = 'fixed';
+                notificationContainer.style.top = '12px';
+                notificationContainer.style.right = '12px';
+                notificationContainer.style.zIndex = '12000';
+                notificationContainer.style.display = 'flex';
+                notificationContainer.style.flexDirection = 'column';
+                notificationContainer.style.gap = '8px';
+                document.body.appendChild(notificationContainer);
+            } catch (e) {
+                // If we cannot create a container, fall back to ajax-debug panel or console
+                const debugEl = document.getElementById('ajax-debug');
+                if (debugEl) {
+                    const time = new Date().toLocaleTimeString();
+                    debugEl.innerText = `[${time}] ${type || 'info'}: ${message}`;
+                } else {
+                    console.log('showNotification fallback:', type, message);
+                }
+                return;
+            }
+        }
+
+        const notification = document.createElement('div');
+        notification.className = `notification ${type || 'info'}`;
+        notification.style.padding = '10px 14px';
+        notification.style.borderRadius = '8px';
+        notification.style.boxShadow = '0 6px 18px rgba(0,0,0,0.08)';
+        notification.style.background = (type === 'success') ? 'rgba(76,201,240,0.08)' : (type === 'error' ? 'rgba(249,65,68,0.08)' : 'rgba(0,0,0,0.04)');
+        notification.style.color = '#111';
+
+        let icon = 'fa-info-circle';
+        if (type === 'success') icon = 'fa-check-circle';
+        if (type === 'error') icon = 'fa-exclamation-circle';
+
+        notification.innerHTML = `<i class="fas ${icon}" style="margin-right:8px;"></i><span>${message}</span>`;
+
+        notificationContainer.appendChild(notification);
+
+        // Remove notification after 5 seconds
+        setTimeout(() => {
+            try { notification.remove(); } catch (e) {}
+        }, 5000);
+    } catch (e) {
+        try {
+            const debugEl = document.getElementById('ajax-debug');
+            if (debugEl) {
+                const time = new Date().toLocaleTimeString();
+                debugEl.innerText = `[${time}] showNotification error: ${e}`;
+            } else {
+                console.log('showNotification error', e);
+            }
+        } catch (e2) { console.log('showNotification catastrophic error', e2); }
+    }
+}
+
+// Small helper to write to the visible AJAX debug panel if present
+function updateAjaxDebug(msg, obj) {
+    try {
+        const el = document.getElementById('ajax-debug');
+        if (!el) return;
+        const time = new Date().toLocaleTimeString();
+        el.innerText = `[${time}] ${msg}` + (obj ? '\n' + JSON.stringify(obj, null, 2) : '');
+    } catch (e) { console.debug('updateAjaxDebug error', e); }
+}
+
+// Centralized post submit handler (callable from buttons)
+function handlePostSubmit(evt) {
+    if (evt && evt.preventDefault) try { evt.preventDefault(); } catch (e) {}
+    console.debug('handlePostSubmit: start');
+    const form = document.getElementById('post-form');
+    if (!form) return;
+
+    // small helper to show debug info in the page for easier diagnosis
+    function updateDebug(msg, obj) {
+        try {
+            const el = document.getElementById('ajax-debug');
+            if (!el) return;
+            const time = new Date().toLocaleTimeString();
+            el.innerText = `[${time}] ${msg}` + (obj ? '\n' + JSON.stringify(obj, null, 2) : '');
+        } catch (e) { console.debug('updateDebug error', e); }
+    }
+    updateDebug('handlePostSubmit: start');
+
+    // Basic client-side validation: require content or media
+    const contentField = form.querySelector('textarea[name="content"]');
+    const mediaField = form.querySelector('input[name="media"]');
+    const hasContent = contentField && contentField.value && contentField.value.trim().length > 0;
+    const hasMedia = mediaField && mediaField.files && mediaField.files.length > 0;
+    if (!hasContent && !hasMedia) {
+        showNotification('Please write something or attach media before posting.', 'error');
+        return;
+    }
+
+    // Build FormData explicitly to ensure file is appended correctly
+    const formData = new FormData();
+    const contentVal = contentField ? contentField.value.trim() : '';
+    formData.append('content', contentVal);
+    const moodField = form.querySelector('select[name="mood"]') || document.getElementById('mood');
+    if (moodField && moodField.value) formData.append('mood', moodField.value);
+    const tcField = form.querySelector('select[name="time-capsule"]') || document.getElementById('time-capsule');
+    if (tcField && tcField.value) formData.append('time-capsule', tcField.value);
+    const csrfInput = form.querySelector('input[name="csrf_token"]');
+    if (csrfInput && csrfInput.value) formData.append('csrf_token', csrfInput.value);
+    if (mediaField && mediaField.files && mediaField.files.length > 0) {
+        formData.append('media', mediaField.files[0]);
+    }
+
+    console.debug('handlePostSubmit: sending', { content: contentVal, hasMedia });
+    updateDebug('sending...', { content: contentVal, hasMedia });
+
+    // Log FormData keys for debugging (also show in ajax-debug panel)
+    try {
+        const keys = [];
+        for (const k of formData.keys()) keys.push(k);
+        console.debug('FormData keys:', keys);
+        updateAjaxDebug && updateAjaxDebug('FormData keys: ' + keys.join(', '), { keys: keys });
+    } catch (e) { console.debug('FormData inspect error', e); }
+    try {
+        // Include CSRF header as well to satisfy some CSRF middlewares
+        const csrfHeaderVal = (csrfInput && csrfInput.value) ? csrfInput.value : '';
+        const _fetch = fetch('/create_post', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-CSRFToken': csrfHeaderVal
+            },
+            body: formData
+        });
+        return _fetch;
+    .then(async response => {
+        const text = await response.text().catch(() => '');
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (err) {
+            console.error('create_post: invalid JSON response', text);
+            updateDebug('create_post: invalid JSON response', { text: text });
+            showNotification('Unexpected server response. Check the console for details.', 'error');
+            return null;
+        }
+        updateDebug('server responded', { status: response.status, body: data || text });
+        if (!response.ok) {
+            console.error('create_post failed', response.status, data || text);
+            showNotification((data && (data.error || data.message)) || ('Server error: ' + response.status), 'error');
+            return null;
+        }
+        return data;
+    })
+    .then(data => {
+        if (!data) return;
+        if (data.success) {
+            // Clear form and hide selectors
+            try { form.reset(); } catch (e) {}
+            const moodSel = document.getElementById('mood-selector'); if (moodSel) moodSel.style.display = 'none';
+            const tcSel = document.getElementById('time-capsule-selector'); if (tcSel) tcSel.style.display = 'none';
+            // Reset media option label text
+            const mediaSpan = document.querySelector('#media-option span'); if (mediaSpan) { mediaSpan.textContent = 'Photo/Video'; mediaSpan.title = ''; }
+            showNotification('Post created successfully!', 'success');
+            if (typeof window.loadFeedPosts === 'function') {
+                window.loadFeedPosts({reset:true});
+            } else {
+                setTimeout(() => { window.location.reload(); }, 800);
+            }
+        } else {
+            showNotification('Error: ' + (data.error || data.message || 'Unable to create post'), 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error creating post (network):', error);
+        showNotification('Network error creating post. Check your connection.', 'error');
+    });
+}
+
+// Robust wiring: attach listeners after DOM ready, with debug logs and in-flight guard
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        const postForm = document.getElementById('post-form');
+        const inlineBtn = document.getElementById('inline-post-btn');
+        const floatingBtn = document.getElementById('floating-post-btn');
+
+        console.debug('Post wiring init:', { form: !!postForm, inlineBtn: !!inlineBtn, floatingBtn: !!floatingBtn });
+
+        // prevent double submissions by disabling buttons while request in-flight
+        let posting = false;
+
+        function guardedSubmit(evt) {
+            if (posting) {
+                console.debug('Post already in progress, ignoring click');
+                return;
+            }
+            updateAjaxDebug && updateAjaxDebug('guardedSubmit: start');
+            posting = true;
+            // disable buttons visually
+            if (inlineBtn) inlineBtn.disabled = true;
+            if (floatingBtn) floatingBtn.disabled = true;
+
+            // call handler and when complete re-enable buttons
+            try {
+                // show visual posting state
+                if (inlineBtn) { inlineBtn.dataset._orig = inlineBtn.innerHTML; inlineBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...'; }
+                if (floatingBtn) { floatingBtn.dataset._orig = floatingBtn.innerHTML; floatingBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Posting...'; }
+
+                const p = handlePostSubmit(evt);
+                if (p && typeof p.finally === 'function') {
+                    p.finally(() => {
+                        posting = false;
+                        if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.innerHTML = inlineBtn.dataset._orig || inlineBtn.innerHTML; }
+                        if (floatingBtn) { floatingBtn.disabled = false; floatingBtn.innerHTML = floatingBtn.dataset._orig || floatingBtn.innerHTML; }
+                    });
+                } else {
+                    // fallback: re-enable after short timeout
+                    setTimeout(() => { posting = false; if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.innerHTML = inlineBtn.dataset._orig || inlineBtn.innerHTML; } if (floatingBtn) { floatingBtn.disabled = false; floatingBtn.innerHTML = floatingBtn.dataset._orig || floatingBtn.innerHTML; } }, 2500);
+                }
+            } catch (err) {
+                console.error('Error calling handlePostSubmit', err);
+                posting = false;
+                if (inlineBtn) { inlineBtn.disabled = false; inlineBtn.innerHTML = inlineBtn.dataset._orig || inlineBtn.innerHTML; }
+                if (floatingBtn) { floatingBtn.disabled = false; floatingBtn.innerHTML = floatingBtn.dataset._orig || floatingBtn.innerHTML; }
+            }
+        }
+
+        if (postForm) {
+            postForm.addEventListener('submit', function(e) { e.preventDefault(); guardedSubmit(e); });
+        }
+        if (inlineBtn) inlineBtn.addEventListener('click', guardedSubmit);
+        if (floatingBtn) floatingBtn.addEventListener('click', guardedSubmit);
+
+        // Delegated fallback in case elements are recreated dynamically
+        document.body.addEventListener('click', function(ev) {
+            const btn = ev.target.closest && ev.target.closest('#inline-post-btn, #floating-post-btn');
+            if (btn) {
+                ev.preventDefault(); ev.stopPropagation();
+                console.debug('Delegated post button click detected');
+                updateAjaxDebug && updateAjaxDebug('delegated post button click detected');
+                guardedSubmit(ev);
+            }
+        });
+    } catch (e) {
+        console.error('Post wiring failed', e);
+    }
+});
+
+// Media upload
+var _mediaOption = document.getElementById('media-option');
+var _mediaUpload = document.getElementById('media-upload');
+if (_mediaOption && _mediaUpload) {
+    _mediaOption.addEventListener('click', () => { _mediaUpload.click(); });
+    _mediaUpload.addEventListener('change', function(e) {
+        const span = document.querySelector('#media-option span');
+        if (!span) return;
+        if (this.files.length > 0) {
+            const name = this.files[0].name;
+            span.textContent = name;
+            span.title = name; // show full filename on hover
+        } else {
+            span.textContent = 'Photo/Video';
+            span.title = '';
+        }
+    });
+}
+
+// Mood selector toggle
+var _moodOption = document.getElementById('mood-option');
+if (_moodOption) {
+    _moodOption.addEventListener('click', () => {
+        const moodSelector = document.getElementById('mood-selector');
+        if (!moodSelector) return;
+        moodSelector.style.display = moodSelector.style.display === 'none' ? 'flex' : 'none';
+    });
+}
+
+var _tcOption = document.getElementById('time-capsule-option');
+if (_tcOption) {
+    _tcOption.addEventListener('click', () => {
+        const timeCapsuleSelector = document.getElementById('time-capsule-selector');
+        if (!timeCapsuleSelector) return;
+        timeCapsuleSelector.style.display = timeCapsuleSelector.style.display === 'none' ? 'flex' : 'none';
+    });
+}
+
+// Delegated handlers as a fallback in case elements are replaced dynamically
+document.body.addEventListener('click', function(e){
+    const moodBtn = e.target.closest('#mood-option');
+    if (moodBtn) {
+        e.preventDefault();
+        const moodSelector = document.getElementById('mood-selector');
+        if (moodSelector) moodSelector.style.display = (moodSelector.style.display === 'none' || !moodSelector.style.display) ? 'flex' : 'none';
+        return;
+    }
+    const tcBtn = e.target.closest('#time-capsule-option');
+    if (tcBtn) {
+        e.preventDefault();
+        const timeCapsuleSelector = document.getElementById('time-capsule-selector');
+        if (timeCapsuleSelector) timeCapsuleSelector.style.display = (timeCapsuleSelector.style.display === 'none' || !timeCapsuleSelector.style.display) ? 'flex' : 'none';
+        return;
+    }
+});
+
+// Like functionality - FIXED
+function likePost(postId) {
+    fetch(`/like_post/${postId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': 'IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.error) {
+            showNotification(data.error, 'error');
+            return;
+        }
+        
+        const likeBtn = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
+        if (!likeBtn) return;
+        const likeCount = likeBtn.querySelector('.like-count');
+        if (likeCount && data.likes_count !== undefined) {
+            likeCount.textContent = data.likes_count;
+        }
+        if (data.liked) {
+            likeBtn.classList.add('liked');
+        } else {
+            likeBtn.classList.remove('liked');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('An error occurred while liking the post.', 'error');
+    });
+}
+
+// NOTE: Comment toggling is handled by delegated handlers (see handlers added near the end of the file).
+
+// ...existing code...
+
+// Follow functionality
+document.querySelectorAll('.follow-btn, .unfollow-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const userId = this.dataset.userId;
+        if (!userId) return;
+        
+        fetch(`/follow_user/${userId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': 'IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (data.action === 'followed') {
+                    this.textContent = 'Following';
+                    this.classList.add('unfollow-btn');
+                    this.classList.remove('follow-btn');
+                    showNotification('You are now following this user', 'success');
+                } else {
+                    this.textContent = 'Follow';
+                    this.classList.add('follow-btn');
+                    this.classList.remove('unfollow-btn');
+                    showNotification('You have unfollowed this user', 'success');
+                }
+            } else {
+                showNotification(data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while following the user.', 'error');
+        });
+    });
+});
+
+// Edit post functionality
+document.querySelectorAll('.edit-post-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const postElement = document.getElementById(`post-${postId}`);
+        if (!postElement) return;
+        const postContent = postElement.querySelector('.post-content');
+        const editForm = document.getElementById(`edit-form-${postId}`);
+        if (postContent) postContent.style.display = 'none';
+        if (editForm) editForm.style.display = 'block';
+    });
+});
+
+// Save edit functionality
+document.querySelectorAll('.save-edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const editForm = document.getElementById(`edit-form-${postId}`);
+        if (!editForm) return;
+        const textarea = editForm.querySelector('textarea');
+        const newContent = textarea ? textarea.value : '';
+        
+        if (!newContent || !newContent.trim()) {
+            showNotification('Post content cannot be empty', 'error');
+            return;
+        }
+        
+        fetch(`/edit_post/${postId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': 'IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U'
+            },
+            body: `content=${encodeURIComponent(newContent)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const postElement = document.getElementById(`post-${postId}`);
+                if (postElement) {
+                    const postContent = postElement.querySelector('.post-content');
+                    if (postContent) {
+                        const p = postContent.querySelector('p');
+                        if (p) p.textContent = newContent;
+                        postContent.style.display = 'block';
+                    }
+                }
+                if (editForm) editForm.style.display = 'none';
+                
+                showNotification('Post updated successfully', 'success');
+            } else {
+                showNotification('Error updating post: ' + data.error, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('An error occurred while updating the post.', 'error');
+        });
+    });
+});
+
+// Cancel edit functionality
+document.querySelectorAll('.cancel-edit-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        const postElement = document.getElementById(`post-${postId}`);
+        const postContent = postElement ? postElement.querySelector('.post-content') : null;
+        const editForm = document.getElementById(`edit-form-${postId}`);
+        if (postContent) postContent.style.display = 'block';
+        if (editForm) editForm.style.display = 'none';
+    });
+});
+
+// Delete post functionality
+document.querySelectorAll('.delete-post-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const postId = this.dataset.postId;
+        
+        if (confirm('Are you sure you want to delete this post?')) {
+            fetch(`/delete_post/${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': 'IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const pEl = document.getElementById(`post-${postId}`);
+                    if (pEl && pEl.parentNode) pEl.parentNode.removeChild(pEl);
+                    showNotification('Post deleted successfully', 'success');
+                    
+                    // If no posts left, show empty message
+                    if (document.querySelectorAll('.post').length === 0) {
+                        const postsContainer = document.querySelector('.posts');
+                        if (postsContainer) postsContainer.innerHTML = `
+                            <div class="empty-feed">
+                                <i class="fas fa-feather"></i>
+                                <h3>No posts yet</h3>
+                                <p>Be the first to share something with your community!</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    showNotification('Error deleting post: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('An error occurred while deleting the post.', 'error');
+            });
+        }
+    });
+});
+
+// Search functionality
+var _searchBtn = document.getElementById('search-btn');
+var _searchInput = document.getElementById('search-input');
+if (_searchBtn) _searchBtn.addEventListener('click', performSearch);
+if (_searchInput) {
+    _searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') performSearch();
+    });
+}
+
+function performSearch() {
+    const query = document.getElementById('search-input').value.trim();
+    if (!query) return;
+    
+    fetch(`/api/search?q=${encodeURIComponent(query)}`)
+    .then(response => {
+        if (!response.ok) {
+            // Try to parse JSON error body, otherwise throw
+            return response.text().then(text => { throw new Error(text || ('HTTP ' + response.status)); });
+        }
+        return response.json();
+    })
+    .then(data => {
+        // Ensure we always pass a well-formed object to the renderer
+        const safe = {
+            users: Array.isArray(data.users) ? data.users : [],
+            posts: Array.isArray(data.posts) ? data.posts : [],
+            groups: Array.isArray(data.groups) ? data.groups : []
+        };
+        displaySearchResults(safe);
+    })
+    .catch(error => {
+        console.error('Search error:', error);
+        showNotification('An error occurred while searching.', 'error');
+        // clear/hide results on error
+        const resultsContainer = document.getElementById('search-results');
+        if (resultsContainer) { resultsContainer.innerHTML = '<div class="no-results">Search failed</div>'; resultsContainer.style.display = 'block'; }
+    });
+}
+
+function displaySearchResults(results) {
+    const resultsContainer = document.getElementById('search-results');
+    if (!resultsContainer) return;
+    resultsContainer.innerHTML = '';
+    
+    const users = Array.isArray(results.users) ? results.users : [];
+    const posts = Array.isArray(results.posts) ? results.posts : [];
+    const groups = Array.isArray(results.groups) ? results.groups : [];
+
+    if (users.length === 0 && posts.length === 0 && groups.length === 0) {
+        resultsContainer.innerHTML = '<div class="no-results">No results found</div>';
+    } else {
+        // Add users
+        results.users.forEach(user => {
+            const div = document.createElement('div');
+            div.className = 'search-result-item user-result';
+            div.innerHTML = `
+                <div class="user-avatar">${user.username[0].toUpperCase()}</div>
+                <div>
+                    <div class="user-name">${user.username}</div>
+                    <div class="user-type">User</div>
+                </div>
+            `;
+            div.addEventListener('click', () => {
+                window.location.href = `/user/${user.username}`;
+                resultsContainer.style.display = 'none';
+            });
+            resultsContainer.appendChild(div);
+        });
+        
+        // Add posts
+        results.posts.forEach(post => {
+            const div = document.createElement('div');
+            div.className = 'search-result-item post-result';
+            div.innerHTML = `
+                <i class="fas fa-file-alt"></i>
+                <div>
+                    <div class="post-content">${post.content.substring(0, 50)}...</div>
+                    <div class="post-type">Post by ${post.author_username}</div>
+                </div>
+            `;
+            div.addEventListener('click', () => {
+                // Scroll to post
+                const postElement = document.getElementById(`post-${post.id}`);
+                if (postElement) {
+                    postElement.scrollIntoView({ behavior: 'smooth' });
+                    postElement.classList.add('new-content');
+                    setTimeout(() => postElement.classList.remove('new-content'), 2000);
+                }
+                resultsContainer.style.display = 'none';
+            });
+            resultsContainer.appendChild(div);
+        });
+        
+        // Add groups
+        results.groups.forEach(group => {
+            const div = document.createElement('div');
+            div.className = 'search-result-item group-result';
+            div.innerHTML = `
+                <i class="fas fa-users"></i>
+                <div>
+                    <div class="group-name">${group.name}</div>
+                    <div class="group-type">Group • ${group.member_count} members</div>
+                </div>
+            `;
+            div.addEventListener('click', () => {
+                window.location.href = `/groups#group-${group.id}`;
+                resultsContainer.style.display = 'none';
+            });
+            resultsContainer.appendChild(div);
+        });
+    }
+    
+    resultsContainer.style.display = 'block';
+}
+
+// Hide search results when clicking outside
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-container')) {
+        const sr = document.getElementById('search-results');
+        if (sr) sr.style.display = 'none';
+    }
+});
+
+// Group management
+var _discoverGroups = document.getElementById('discover-groups');
+if (_discoverGroups) {
+    _discoverGroups.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.location.href = '/groups';
+    });
+}
+
+// Create group modal
+var _createGroupBtn = document.getElementById('create-group-btn');
+if (_createGroupBtn) {
+    _createGroupBtn.addEventListener('click', () => {
+        var cg = document.getElementById('createGroupModal'); if (cg) cg.style.display = 'block';
+    });
+}
+
+var _cancelCreateGroup = document.getElementById('cancel-create-group');
+if (_cancelCreateGroup) {
+    _cancelCreateGroup.addEventListener('click', () => {
+        var cg = document.getElementById('createGroupModal'); if (cg) cg.style.display = 'none';
+    });
+}
+
+var _createGroupForm = document.getElementById('create-group-form');
+if (_createGroupForm) {
+    _createGroupForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const groupName = document.getElementById('group-name').value;
+    const groupDescription = document.getElementById('group-description').value;
+    const groupPrivacy = document.getElementById('group-privacy').value;
+    
+        fetch('/api/create_group', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRF()
+        },
+        body: JSON.stringify({
+            name: groupName,
+            description: groupDescription,
+            privacy: groupPrivacy
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+            if (data.success) {
+            const cgModal = document.getElementById('createGroupModal'); if (cgModal) cgModal.style.display = 'none';
+            showNotification(`Group "${groupName}" created successfully!`, 'success');
+            loadUserGroups();
+        } else {
+            showNotification('Error creating group: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error creating group:', error);
+        showNotification('Error creating group. Please try again.', 'error');
+    });
+    });
+}
+
+// Load online users
+function loadOnlineUsers() {
+    fetch('/api/online_users')
+    .then(response => response.json())
+    .then(data => {
+        const onlineUsersList = document.getElementById('online-users-list');
+        onlineUsersList.innerHTML = '';
+        
+        if (data.users && data.users.length > 0) {
+            data.users.forEach(user => {
+                const userElement = document.createElement('div');
+                userElement.className = 'user-item';
+                userElement.innerHTML = `
+                    <div class="user-avatar">${user.username[0].toUpperCase()}</div>
+                    <div class="user-info">
+                        <div class="user-name">${user.username}</div>
+                        <div class="user-status">${user.is_online ? 'Online <span class="online-status"></span>' : 'Offline <span class="offline-status"></span>'}</div>
+                    </div>
+                    <a href="#" class="start-chat" data-user-id="${user.id}" title="Start Chat">
+                        <i class="fas fa-comment-dots"></i>
+                    </a>
+                `;
+                
+                onlineUsersList.appendChild(userElement);
+                
+                // Add event listener for chat
+                const startChatEl = userElement.querySelector('.start-chat');
+                if (startChatEl) {
+                    startChatEl.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        openChatWithUser(user.id, user.username);
+                    });
+                }
+            });
+        } else {
+            onlineUsersList.innerHTML = '<p>No users online</p>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading online users:', error);
+    });
+}
+
+// Load user's groups
+function loadUserGroups() {
+    fetch('/api/user_groups')
+    .then(response => response.json())
+    .then(data => {
+        const userGroupsList = document.getElementById('user-groups-list');
+        userGroupsList.innerHTML = '';
+        
+        if (data.groups && data.groups.length > 0) {
+            data.groups.forEach(group => {
+                const groupElement = document.createElement('div');
+                groupElement.className = 'group-card';
+                
+                groupElement.innerHTML = `
+                    <div class="group-header">
+                        <h4>${group.name}</h4>
+                        <div class="group-actions">
+                            <button class="btn btn-primary view-group-btn" data-group-id="${group.id}">View</button>
+                            <button class="btn leave-group-btn" data-group-id="${group.id}">Leave</button>
+                        </div>
+                    </div>
+                    <p class="group-members">${group.member_count} members</p>
+                `;
+                
+                userGroupsList.appendChild(groupElement);
+                
+                // Add event listeners
+                const viewBtn = groupElement.querySelector('.view-group-btn');
+                if (viewBtn) viewBtn.addEventListener('click', function() { window.location.href = `/groups#group-${group.id}`; });
+
+                const leaveBtn = groupElement.querySelector('.leave-group-btn');
+                if (leaveBtn) leaveBtn.addEventListener('click', function() { leaveGroup(group.id); });
+            });
+        } else {
+            userGroupsList.innerHTML = '<p>You are not a member of any groups</p>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading user groups:', error);
+    });
+}
+
+// Leave group function
+function leaveGroup(groupId) {
+    if (confirm('Are you sure you want to leave this group?')) {
+        fetch(`/leave_group/${groupId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': 'IjliZmU1ZDg2NjM5MGVlYzVjYjVhMmEyYmI0ODRkY2RiMDMwNDZiNzMi.aRW5Zg.J-Txssz2_n3DNkJQvN1o18L-7_U'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('You have left the group', 'success');
+                loadUserGroups();
+            } else {
+                showNotification('Error leaving group: ' + data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error leaving group:', error);
+            showNotification('Error leaving group. Please try again.', 'error');
+        });
+    }
+}
+
+// Open chat with user
+function openChatWithUser(userId, username) {
+    // Populate recipient select
+    const recipientSelect = document.getElementById('message-recipient');
+    if (recipientSelect) recipientSelect.innerHTML = `<option value="${userId}">${username}</option>`;
+    
+    const sendMsgModal = document.getElementById('sendMessageModal');
+    if (sendMsgModal) sendMsgModal.style.display = 'block';
+}
+
+// Send message modal
+const _cancelMessageBtn = document.getElementById('cancel-message');
+if (_cancelMessageBtn) {
+    _cancelMessageBtn.addEventListener('click', () => {
+        const sendMsgModal = document.getElementById('sendMessageModal');
+        if (sendMsgModal) sendMsgModal.style.display = 'none';
+    });
+}
+
+const _sendMessageForm = document.getElementById('send-message-form');
+if (_sendMessageForm) {
+    _sendMessageForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const recipient = document.getElementById('message-recipient').value;
+    const content = document.getElementById('message-content').value;
+    
+    if (!recipient || !content) {
+        showNotification('Please select a recipient and write a message', 'error');
+        return;
+    }
+    
+    // In a real app, you would send this to your server
+    showNotification(`Message would be sent to user ID ${recipient} with content: ${content}`, 'info');
+    const sendMsgModal = document.getElementById('sendMessageModal');
+    if (sendMsgModal) sendMsgModal.style.display = 'none';
+});
+
+// Remove Send button from all posts
+document.addEventListener('DOMContentLoaded', function() {
+    // Remove Send button from existing posts
+    document.querySelectorAll('.post-footer .post-action:nth-child(4)').forEach(btn => {
+        btn.remove();
+    });
+});
+
+// Wellness reminder
+document.addEventListener('DOMContentLoaded', function() {
+    const wellnessReminder = document.getElementById('wellnessReminder');
+    const dismissBtn = document.getElementById('dismiss-wellness');
+
+    // Show reminder after 30 seconds for testing (normally would be longer)
+    setTimeout(() => {
+        wellnessReminder.classList.add('show');
+    }, 30000);
+
+    // Dismiss button functionality
+    if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+            if (wellnessReminder) wellnessReminder.classList.remove('show');
+        });
+    }
+
+    // Track inactivity
+    let inactivityTimer;
+    const resetTimer = () => {
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(() => {
+            wellnessReminder.classList.add('show');
+        }, 300000); // 5 minutes
+    };
+    
+    window.addEventListener('load', resetTimer);
+    document.addEventListener('mousemove', resetTimer);
+    document.addEventListener('keypress', resetTimer);
+    document.addEventListener('scroll', resetTimer);
+
+    // Load online users and groups
+    loadOnlineUsers();
+    loadUserGroups();
+
+    // Mood filter functionality
+    document.querySelectorAll('.mood-list a').forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            const mood = this.dataset.mood;
+            
+            if (mood) {
+                filterPostsByMood(mood);
+            } else if (this.id === 'show-all-posts') {
+                showAllPosts();
+            }
+        });
+    });
+});
+
+// Filter posts by mood
+function filterPostsByMood(mood) {
+    document.querySelectorAll('.post').forEach(post => {
+        const hasMood = post.querySelector('.post-mood');
+        if (hasMood && hasMood.classList.contains(`mood-${mood}`)) {
+            post.style.display = 'block';
+        } else {
+            post.style.display = 'none';
+        }
+    });
+}
+
+// Show all posts
+function showAllPosts() {
+    document.querySelectorAll('.post').forEach(post => {
+        post.style.display = 'block';
+    });
+}
+
+// Initialize SocketIO connection
+// socket.on('connect', function() {
+//     console.log('Connected to server');
+//     // Join user's personal room
+//     socket.emit('join_user_room', { user_id: currentUserId });
+// });
+
+// socket.on('disconnect', function() {
+//     console.log('Disconnected from server');
+// });
+</script>
+<!-- End of feed content -->
+
+<script>
+// Delegated handlers for comments and shares (works with server- and client-rendered posts)
+(function(){
+    // Toggle/create comments section when comment button is clicked
+    document.body.addEventListener('click', function(e){
+        const btn = e.target.closest('.comment-btn');
+        if (!btn) return;
+        e.preventDefault(); e.stopPropagation();
+        const postId = btn.getAttribute('data-post-id');
+        if (!postId) return;
+
+        let comments = document.getElementById(`comments-${postId}`);
+        const postsContainer = document.getElementById('posts-container');
+        const postEl = document.getElementById(`post-${postId}`) || btn.closest('.post');
+
+        if (!comments) {
+            try {
+                comments = document.createElement('div');
+                comments.className = 'comments-section';
+                comments.id = `comments-${postId}`;
+                comments.style.display = 'block';
+
+                const commentsList = document.createElement('div');
+                commentsList.id = `comments-list-${postId}`;
+                comments.appendChild(commentsList);
+
+                const form = document.createElement('form');
+                form.className = 'comment-form';
+                form.dataset.postId = postId;
+                const csrfVal = (document.querySelector('input[name="csrf_token"]') || {}).value || '';
+                form.innerHTML = `<input type="hidden" name="csrf_token" value="${csrfVal}"/>`+
+                                 `<textarea placeholder="Write a comment..." required style="width:100%;margin-top:8px;"></textarea>`+
+                                 `<button type="submit" class="btn btn-primary" style="margin-top:6px;">Comment</button>`;
+                comments.appendChild(form);
+
+                if (postEl) {
+                    const footer = postEl.querySelector('.post-footer');
+                    if (footer && footer.parentNode) footer.parentNode.insertBefore(comments, footer.nextSibling);
+                    else if (postsContainer) postsContainer.appendChild(comments);
+                } else if (postsContainer) postsContainer.appendChild(comments);
+
+                // focus textarea
+                const ta = comments.querySelector('textarea'); if (ta) { ta.focus(); ta.scrollIntoView({behavior:'smooth', block:'center'}); }
+            } catch (err) {
+                console.error('Error creating comments section for post', postId, err);
+            }
+            return;
+        }
+
+        // toggle visibility
+        try {
+            const isHidden = window.getComputedStyle(comments).display === 'none';
+            comments.style.display = isHidden ? 'block' : 'none';
+            if (!isHidden) {
+                const ta = comments.querySelector('textarea'); if (ta) { ta.focus(); ta.scrollIntoView({behavior:'smooth', block:'center'}); }
+            }
+        } catch (err) {
+            comments.style.display = (comments.style.display === 'none' ? 'block' : 'none');
+        }
+    });
+
+    // Open share modal when share button clicked
+    document.body.addEventListener('click', function(e){
+        const shareBtn = e.target.closest('.share-btn');
+        if (!shareBtn) return;
+        e.preventDefault(); e.stopPropagation();
+        const postId = shareBtn.getAttribute('data-post-id');
+        if (!postId) return;
+        if (typeof openShareModal === 'function') {
+            openShareModal(postId);
+        } else {
+            console.warn('Share modal is not available');
+        }
+    });
+
+    // Delegated submit handler for comment forms
+    document.body.addEventListener('submit', function(e){
+        const form = e.target.closest('.comment-form');
+        if (!form) return;
+        e.preventDefault();
+
+        const postId = form.dataset.postId;
+        const textarea = form.querySelector('textarea');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (!textarea || !postId) return;
+
+        const content = textarea.value.trim();
+        if (!content) return;
+
+        if (submitBtn) submitBtn.disabled = true;
+
+        const formData = new FormData();
+        formData.append('content', content);
+        const csrfInput = form.querySelector('input[name="csrf_token"]');
+        if (csrfInput && csrfInput.value) formData.append('csrf_token', csrfInput.value);
+
+        fetch(`/add_comment/${postId}`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: formData
+        })
+        .then(async res => {
+            let data = {};
+            try { data = await res.json(); } catch (err) { /* ignore */ }
+            if (!res.ok) {
+                showNotification((data && data.error) || 'Error adding comment', 'error');
+                return;
+            }
+            if (data.success) {
+                const commentsList = document.getElementById(`comments-list-${postId}`);
+                if (commentsList) {
+                    const newComment = document.createElement('div');
+                    newComment.className = 'comment';
+                    newComment.innerHTML = `
+                        <a href="/user/${data.comment.username}" class="user-profile-link">
+                            <strong>${data.comment.username}</strong>
+                        </a>
+                        <p>${data.comment.content}</p>
+                        <span>Just now</span>
+                    `;
+                    commentsList.appendChild(newComment);
+                }
+                textarea.value = '';
+                // update comment count in post footer
+                const countEl = document.querySelector(`.comment-btn[data-post-id="${postId}"] .comment-count`);
+                if (countEl) {
+                    const n = parseInt(countEl.textContent) || 0;
+                    countEl.textContent = n + 1;
+                }
+            } else {
+                showNotification((data && data.error) || 'Error adding comment', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error adding comment:', error);
+            showNotification('An error occurred while adding the comment.', 'error');
+        })
+        .finally(() => { if (submitBtn) submitBtn.disabled = false; });
+    });
+})();
+</script>
+
+
+        </div>
+    </div>
+
+    <script>
+        // Check if user is logged in for protected pages
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const protectedPaths = ['/feed', '/profile', '/groups', '/messages', '/notifications'];
+            const isLoggedIn = false;
+            
+            if (protectedPaths.includes(currentPath) && !isLoggedIn) {
+                window.location.href = "/login";
+                return;
+            }
+            
+            // Auto-hide flash messages after 5 seconds
+            setTimeout(function() {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transition = 'opacity 0.5s ease-out';
+                    setTimeout(() => alert.remove(), 500);
+                });
+            }, 5000);
+        });
+    </script>
+
+    <!-- Add this script at the end of your body -->
+    <script>
+    // Initialize Socket.IO safely: only if the client lib is present and avoid
+    // calling page-specific handlers that may not exist on every page.
+    (function() {
+        if (typeof io === 'undefined') {
+            console.warn('Socket.IO client not found - realtime features disabled');
+            return;
+        }
+
+        // Use a namespaced socket to avoid clobbering page-local variables.
+        // Attach to window so other pages can reuse if needed (window.baseSocket).
+        try {
+            if (!window.baseSocket) {
+                window.baseSocket = io();
+            }
+            const socket = window.baseSocket;
+
+            // Register generic handlers only if the corresponding functions exist.
+            if (typeof addMessageToUI === 'function') {
+                socket.on('new_message', function(data) { try { addMessageToUI(data); } catch (e) { console.warn('addMessageToUI error', e); } });
+            }
+
+            if (typeof showTypingIndicator === 'function') {
+                socket.on('user_typing', function(data) { try { showTypingIndicator(data.user_id, data.username); } catch (e) { console.warn('showTypingIndicator error', e); } });
+                socket.on('user_stop_typing', function(data) { try { hideTypingIndicator(data.user_id); } catch (e) { console.warn('hideTypingIndicator error', e); } });
+            }
+
+            if (typeof updateUserStatus === 'function') {
+                socket.on('user_online', function(data) { try { updateUserStatus(data.user_id, true); } catch (e) { console.warn('updateUserStatus error', e); } });
+                socket.on('user_offline', function(data) { try { updateUserStatus(data.user_id, false); } catch (e) { console.warn('updateUserStatus error', e); } });
+            }
+
+            // Provide safe wrappers for sending events from templates that may call them.
+            window.sendMessage = function(receiverId, content) {
+                if (!socket) return;
+                socket.emit('send_message', { receiver_id: receiverId, content: content });
+            };
+
+            window.startTyping = function(receiverId) { if (socket) socket.emit('typing', { receiver_id: receiverId }); };
+            window.stopTyping = function(receiverId) { if (socket) socket.emit('stop_typing', { receiver_id: receiverId }); };
+
+        } catch (err) {
+            console.warn('Socket.IO init error', err);
+        }
+    })();
+    </script>
+    
+    
+</body>
+</html>
